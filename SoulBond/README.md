@@ -13,7 +13,7 @@ The local web preview uses Supabase email/password authentication and its own `s
 
 For the existing web dashboard, `npm run build` copies the production web files into `dist/`; it does not build the incomplete Expo app. For Vercel, set the project root to `SoulBond` and configure `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` as environment variables for each deployment environment. Use only a publishable or legacy anon key, never a secret or service-role key. The deployed `/api/public-config` function returns these public values to the browser. Add each Vercel origin to Supabase Auth's site URL or redirect allowlist as appropriate. The SQL migrations below must also be applied to the intended Supabase project.
 
-New members complete their profile after signing in. Two members become a match after mutual likes, and matched members can exchange live messages. Sign-up may require email confirmation according to the project's Supabase Auth settings. The existing admin/support screens remain a browser-only demo and are not connected to this dashboard.
+New members complete their profile after signing in. Two members become a match after mutual likes, and matched members can exchange live messages. Sign-up may require email confirmation according to the project's Supabase Auth settings. The support screen remains a browser-only demo and is not connected to this dashboard.
 
 ### Free web features and safety migration
 
@@ -27,15 +27,27 @@ Run `backend/sql/web_nearby.sql` **after** both preceding migrations, then `back
 
 If Discover reports that setup is incomplete, check that all five web SQL scripts above were applied in order to the Supabase project used by the preview, then retry. A stalled discovery request offers a retry after 12 seconds; location lookup errors are shown in Profile rather than replacing discovery errors.
 
-Verification is an administrator review decision, not an automatic identity check. Members cannot mark themselves verified. After reviewing a profile, a trusted administrator may insert its `user_id` into `sb_verified_profiles` using the Supabase SQL Editor; removing that row revokes verification. No verification-review UI is provided, and existing profiles are unverified by default. Recent activity means a recorded dashboard visit within seven days; the app records activity on navigation, at most once every five minutes. It is not a continuous online-status indicator.
+Verification is an administrator review decision, not an automatic identity check. Members cannot mark themselves verified. Existing profiles are unverified by default. Recent activity means a recorded dashboard visit within seven days; the app records activity on navigation, at most once every five minutes. It is not a continuous online-status indicator.
 
-Run `backend/sql/web_account_requests.sql` after `web_dashboard.sql`, first in a test project, to accept verification and deletion requests. A trusted administrator must review pending rows in `sb_account_requests`, complete or reject each request, and update its status. A deletion request does not automatically delete the account or its files; administrators must complete that work separately. The Profile password form uses Supabase Auth's password update.
+Run `backend/sql/web_account_requests.sql` after `web_dashboard.sql`, first in a test project, to accept verification and deletion requests. The Profile password form uses Supabase Auth's password update.
+
+### Admin portal
+
+After all five web SQL scripts and the account-request script above, apply `supabase/migrations/20261210190000_admin_panel.sql` in a test project first. The earlier web scripts are not included in the Supabase migrations folder and must already exist before applying this migration. Create the first admin only through the trusted Supabase SQL Editor:
+
+```sql
+update public.sb_profiles set is_admin = true where id = '<admin auth user UUID>';
+```
+
+Visit `/admin` and sign in with that user's email and password. The portal uses a separate browser session and displays current database counts, users, pending requests, reports and blocks. Verification is backed by `sb_verified_profiles`; banning restricts database and storage access as well as discovery. Existing signed photo URLs remain valid until expiry.
+
+Permanent deletion requires the server-only `SUPABASE_SERVICE_ROLE_KEY` and `EXPO_PUBLIC_SUPABASE_URL` environment variables on Vercel. Never expose the service-role key through a public-prefixed variable, browser code, or source control. The endpoint verifies the caller's Supabase session and administrator status, bans the target, deletes their profile photos, and then deletes the Auth user and related cascading records. Admin accounts cannot be deleted through this endpoint. For local `test-server.js`, supply those two server environment variables before starting the process. A failed deletion may leave the account banned; retry it after resolving the error. A server interruption may leave a deletion request in `processing`; inspect the account and storage before manually returning that request to `pending` in the SQL Editor.
 
 In Profile, a member can choose a country and explicitly enable browser location (HTTPS or localhost and location permission required), or remove the stored location. Coordinates are rounded to 0.1 degrees before upload and stored in a row visible only to its owner. The Discover distance slider prioritizes eligible, unblocked profiles within the selected approximate radius (50 km by default), followed by the selected country and then the world; it does not exclude distant profiles. Distances are approximate and appear only for profiles within that radius with location enabled. The selected country is self-reported, and rounding makes the radius boundary approximate. Other members may still infer someone's general area from proximity or ranking. Profiles without location remain discoverable globally. Matching continues to require mutual likes.
 
 Google sign-in is not currently offered in the web preview.
 
-Reports are stored in `sb_reports` and can be reviewed by a trusted administrator through the Supabase dashboard; there is no moderator inbox or automatic review yet. Blocking has no self-service unblock screen yet. Payments, premium locks, and currency conversion are not enabled in the web dashboard.
+Reports can be resolved in the admin portal; review is not automatic. Blocking has no self-service unblock screen yet. Payments, premium locks, and currency conversion are not enabled in the web dashboard.
 
 ## 🚀 Quick Start
 

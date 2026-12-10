@@ -7,6 +7,8 @@ const files = [
   ['COMPREHENSIVE_APP.html', 'index.html'],
   ['web-dashboard.js', 'web-dashboard.js'],
   ['web-dashboard.css', 'web-dashboard.css'],
+  ['admin-portal.js', 'admin-portal.js'],
+  ['admin-portal.css', 'admin-portal.css'],
   [path.join('node_modules', '@supabase', 'supabase-js', 'dist', 'umd', 'supabase.js'), 'supabase.js']
 ];
 

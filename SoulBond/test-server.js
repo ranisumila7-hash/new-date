@@ -190,10 +190,36 @@ const server = http.createServer((req, res) => {
       res.end(JSON.stringify({ error: 'Supabase configuration is unavailable. Check the server logs.' }));
     }
   }
-  else if (pathname === '/web-dashboard.js' || pathname === '/web-dashboard.css' || pathname === '/supabase.js') {
+  else if (pathname === '/api/admin-delete-user') {
+    let body = '';
+    let oversized = false;
+    req.on('data', chunk => {
+      if (body.length + chunk.length > 4096) oversized = true;
+      else if (!oversized) body += chunk;
+    });
+    req.on('end', async () => {
+      res.status = code => { res.statusCode = code; return res; };
+      res.json = value => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(value)); };
+      if (oversized) return res.status(413).json({ error: 'Request too large.' });
+      try {
+        req.body = body ? JSON.parse(body) : {};
+      } catch (error) {
+        return res.status(400).json({ error: 'Invalid JSON.' });
+      }
+      try {
+        await require('./api/admin-delete-user')(req, res);
+      } catch (error) {
+        console.error('Admin endpoint error:', error.message);
+        if (!res.headersSent) res.status(500).json({ error: 'Admin endpoint failed. Check server logs.' });
+      }
+    });
+  }
+  else if (pathname === '/web-dashboard.js' || pathname === '/web-dashboard.css' || pathname === '/admin-portal.js' || pathname === '/admin-portal.css' || pathname === '/supabase.js') {
     const files = {
       '/web-dashboard.js': ['web-dashboard.js', 'application/javascript'],
       '/web-dashboard.css': ['web-dashboard.css', 'text/css'],
+      '/admin-portal.js': ['admin-portal.js', 'application/javascript'],
+      '/admin-portal.css': ['admin-portal.css', 'text/css'],
       '/supabase.js': [path.join('node_modules', '@supabase', 'supabase-js', 'dist', 'umd', 'supabase.js'), 'application/javascript'],
     };
     const [file, type] = files[pathname];
@@ -289,7 +315,7 @@ const server = http.createServer((req, res) => {
       message: 'Admin dashboard data'
     }));
   }
-  else if (pathname === '/') {
+  else if (pathname === '/' || pathname === '/admin') {
     // Serve the comprehensive app
     fs.readFile(path.join(__dirname, 'COMPREHENSIVE_APP.html'), 'utf8', (err, data) => {
       if (err) {

@@ -12,6 +12,8 @@ test('web build includes the dashboard and its browser assets', () => {
     ['COMPREHENSIVE_APP.html', 'index.html'],
     ['web-dashboard.js', 'web-dashboard.js'],
     ['web-dashboard.css', 'web-dashboard.css'],
+    ['admin-portal.js', 'admin-portal.js'],
+    ['admin-portal.css', 'admin-portal.css'],
     [path.join('node_modules', '@supabase', 'supabase-js', 'dist', 'umd', 'supabase.js'), 'supabase.js']
   ]) {
     assert.deepEqual(fs.readFileSync(path.join(root, 'dist', built)), fs.readFileSync(path.join(root, source)));
@@ -69,7 +71,8 @@ test('SPA rewrite excludes the config endpoint and browser assets', () => {
   const route = config.rewrites[0].source;
   const pattern = new RegExp('^/' + route.slice('/:path('.length, -1) + '$');
   assert.ok(pattern.test('/profile/settings'));
-  for (const url of ['/api/public-config', '/web-dashboard.js', '/web-dashboard.css', '/supabase.js']) {
+  assert.ok(pattern.test('/admin'));
+  for (const url of ['/api/public-config', '/api/admin-delete-user', '/admin-portal.js', '/admin-portal.css', '/web-dashboard.js', '/web-dashboard.css', '/supabase.js']) {
     assert.equal(pattern.test(url), false);
   }
 });

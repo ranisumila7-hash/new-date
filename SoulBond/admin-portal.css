@@ -1,0 +1,28 @@
+body.admin-body { background: #17111a; color: #f9f2f5; font-family: system-ui, sans-serif; }
+.admin-shell { max-width: 1200px; margin: auto; padding: 32px 20px 80px; }
+.admin-login { max-width: 430px; margin: 12vh auto; }
+.admin-body h1, .admin-body h2, .admin-body h3 { color: #fff; margin: 0 0 14px; }
+.admin-body h1 { font-size: 1.8rem; }
+.admin-body p { color: #c5b7c1; line-height: 1.5; }
+.admin-panel { background: #251b28; border: 1px solid #493342; border-radius: 18px; padding: 22px; margin: 18px 0; }
+.admin-body input { background: #18121a; border: 1px solid #614455; color: #fff; }
+.admin-body label { color: #eee1e8; }
+.admin-body button { width: auto; margin: 4px; padding: 9px 13px; font-size: .88rem; background: #c64b70; }
+.admin-body button.secondary { background: #493342; }
+.admin-body button.danger { background: #992e4b; }
+.admin-body button:disabled { opacity: .5; cursor: wait; }
+.admin-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; }
+.admin-stat { background: #2c1e2d; border: 1px solid #503849; border-radius: 14px; padding: 16px; }
+.admin-stat strong { display: block; font-size: 1.7rem; color: #f17d9f; }
+.admin-stat span { font-size: .85rem; color: #d3c3cc; }
+.admin-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-top: 1px solid #493342; padding: 14px 0; }
+.admin-row-info { flex: 1; min-width: 180px; overflow-wrap: anywhere; }
+.admin-row-info strong, .admin-row-info span { display: block; }
+.admin-row-info span { color: #c5b7c1; font-size: .86rem; margin-top: 4px; }
+.admin-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: #493342; }
+.admin-message { padding: 12px; border-radius: 10px; background: #542a3c; margin: 12px 0; }
+.admin-empty { padding: 12px 0; color: #c5b7c1; }
+.admin-toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.admin-toolbar input { flex: 1; min-width: 160px; }
+@media (max-width: 600px) { .admin-shell { padding: 20px 14px 60px; } .admin-header { align-items: flex-start; } }

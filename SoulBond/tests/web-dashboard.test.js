@@ -12,7 +12,7 @@ function harness() {
   const elements = new Map();
   const all = [];
   const storage = new Map();
-  const calls = { signups: [], filters: [], discovery: [], activity: 0, uploads: [], inserts: [], photos: [], qualities: [], swipes: [], locations: [], geolocation: 0, passwordUpdates: [] };
+  const calls = { signups: [], signouts: 0, filters: [], discovery: [], activity: 0, uploads: [], inserts: [], photos: [], qualities: [], swipes: [], locations: [], geolocation: 0, passwordUpdates: [] };
   const me = { id: 'me', name: 'Test User', age: 30, gender: 'Man', interested_in: 'Everyone', bio: 'Hello', photo_path: 'me/photo' };
   const other = { id: 'other', name: 'Other User', age: 28, gender: 'Woman', interested_in: 'Everyone', bio: 'Hi', photo_path: 'other/photo' };
   const match = { id: 'match', user_1: 'me', user_2: 'other' };
@@ -141,6 +141,7 @@ function harness() {
       onAuthStateChange() {},
       getSession: async () => ({ data: { session: null }, error: null }),
       signInWithPassword: async () => ({ data: { user: { id: 'me' } }, error: null }),
+      signOut: async () => { calls.signouts++; return { error: null }; },
       updateUser: async data => { calls.passwordUpdates.push(data); return { error: db.passwordError }; },
       signUp: async data => { calls.signups.push(data); return { data: { session: null }, error: null }; }
     },
@@ -188,7 +189,7 @@ function harness() {
   element('age-min').value = '18';
   element('age-max').value = '45';
   element('distance-max').value = '50';
-  return { context, element, switches, keyed, calls, storage, db, tabs, choices };
+  return { context, element, switches, keyed, calls, storage, db, tabs, choices, me };
 }
 
 test('all marked UI translations exist in three languages and Urdu switches direction', async () => {
@@ -239,6 +240,17 @@ test('signup supports optional phone and validates international phone boundarie
   assert.equal(h.element('signup-other-code').hidden, false);
   await h.context.createAccount();
   assert.equal(h.calls.signups[3].options.data.mobile, '+358123456');
+});
+
+test('a suspended member is signed out rather than entering the dashboard', async () => {
+  const h = harness();
+  h.me.is_banned = true;
+  h.element('signin-identity').value = 'test@example.invalid';
+  h.element('signin-password').value = 'password123';
+  await h.context.signIn();
+  assert.equal(h.calls.signouts, 1);
+  assert.match(h.element('signin-status').textContent, /suspended/i);
+  assert.equal(h.calls.discovery.length, 0);
 });
 
 test('password changes require matching valid passwords and report Supabase errors', async () => {
@@ -410,6 +422,10 @@ test('authentication screen offers email without the Google button or divider', 
   assert.match(html, /id="signup-email"/);
   assert.match(html, /id="signin-password"/);
   assert.match(html, /id="signup-password"/);
+});
+
+test('obsolete demo admin login and subscription pages are not present', () => {
+  assert.doesNotMatch(html, /id="admin-panel"|function adminLogin|admin@123|id="payment-modal"|function selectPlan/);
 });
 
 test('Likes cards preview a real profile and like back through the swipe RPC', async () => {

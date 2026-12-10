@@ -3,6 +3,6 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/:path((?!api/|web-dashboard\\.js$|web-dashboard\\.css$|supabase\\.js$).*)", "destination": "/index.html" }
+    { "source": "/:path((?!api/|web-dashboard\\.js$|web-dashboard\\.css$|admin-portal\\.js$|admin-portal\\.css$|supabase\\.js$).*)", "destination": "/index.html" }
   ]
 }

@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SoulBond - Dating App</title>
+    <script>if (window.location.pathname === '/admin') document.documentElement.classList.add('admin-route');</script>
     <style>
+        html.admin-route body { visibility: hidden; }
         :root { --rose: #c94f68; --ink: #2d2437; --muted: #756c7c; --cream: #fbf8f7; --line: #eee5e7; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--cream); color: var(--ink); }
@@ -96,10 +98,6 @@
         .support-status { display: grid; gap: 10px; margin-top: 18px; }
         .support-ticket { background: #fff8f9; border: 1px solid #f1dce1; border-radius: 12px; padding: 14px; }
         .support-ticket strong { display: block; margin-bottom: 5px; }
-        .admin-tickets { display: grid; gap: 12px; margin-top: 18px; }
-        .admin-ticket { border: 1px solid #eadfe3; border-radius: 12px; padding: 16px; }
-        .admin-ticket textarea { margin-bottom: 6px; }
-        .admin-ticket button { margin: 4px 0 0; }
         @media (max-width: 850px) {
             .navbar { padding: 14px 20px; }
             .landing-shell, .auth-layout, .story-grid, .support-layout { grid-template-columns: 1fr; gap: 28px; }
@@ -502,36 +500,6 @@
         </form>
     </dialog>
 
-    <!-- ADMIN LOGIN PAGE -->
-    <div id="admin" class="page">
-        <div class="container">
-            <div class="card">
-                <h2>Admin Dashboard Login</h2>
-                <div class="form-group">
-                    <label>Admin Email</label>
-                    <input type="email" id="admin-email" value="admin@soulbond.com">
-                </div>
-                <div class="form-group">
-                    <label>Password</label>
-                    <input type="password" id="admin-password" value="admin@123">
-                </div>
-                <button onclick="adminLogin()">Login</button>
-                <div id="admin-status" style="margin-top: 15px;"></div>
-                <div id="admin-panel" style="display: none; margin-top: 30px;">
-                    <h3>Admin Dashboard</h3>
-                    <div class="stats">
-                        <div class="stat-card"><h4>₹1,24,500</h4><p>Total Revenue</p></div>
-                        <div class="stat-card"><h4>2,340</h4><p>Active Users</p></div>
-                        <div class="stat-card"><h4>1,205</h4><p>Subscriptions</p></div>
-                        <div class="stat-card"><h4>340</h4><p>Matches</p></div>
-                    </div>
-                    <h3>Support inbox</h3>
-                    <div id="admin-tickets" class="admin-tickets"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- CREATE PROFILE PAGE -->
     <div id="profile" class="page">
         <div class="container">
@@ -618,63 +586,6 @@
                     <button onclick="sendMessage()">Send Message</button>
                     <button class="btn-secondary" onclick="startVideoCall()">Video Call</button>
                     <button class="btn-secondary" onclick="startAudioCall()">Audio Call</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- PAYMENT PAGE -->
-    <div id="payment" class="page">
-        <div class="container">
-            <div class="card">
-                <h2>Subscription Plans</h2>
-                
-                <div class="profile-card">
-                    <strong>1 Month - ₹499</strong><br>
-                    Unlimited Likes, See Likes, Video Calls
-                    <button onclick="selectPlan(499)">Buy Now</button>
-                </div>
-                
-                <div class="profile-card">
-                    <strong>3 Months - ₹1,199 (Popular)</strong><br>
-                    + Profile Boost, Priority Messages
-                    <button onclick="selectPlan(1199)">Buy Now</button>
-                </div>
-                
-                <div class="profile-card">
-                    <strong>6 Months - ₹1,999 (Best Value)</strong><br>
-                    + Direct Messages, Income Filter
-                    <button onclick="selectPlan(1999)">Buy Now</button>
-                </div>
-                
-                <h3>Add-Ons</h3>
-                <div class="profile-card">
-                    <strong>Profile Boost - ₹99</strong><br>
-                    30 mins top visibility
-                    <button onclick="selectPlan(99)">Buy</button>
-                </div>
-                
-                <div class="profile-card">
-                    <strong>Super Likes (5) - ₹149</strong><br>
-                    Stand out to matches
-                    <button onclick="selectPlan(149)">Buy</button>
-                </div>
-                
-                <div id="payment-modal" style="display: none; margin-top: 20px; padding: 20px; background: #f5f5f5; border-radius: 10px;">
-                    <h3>Payment Options</h3>
-                    <p id="amount-display" style="font-weight: bold;"></p>
-                    <button onclick="payUPI()">UPI (GPay, PhonePe, Paytm)</button>
-                    <button class="btn-secondary" onclick="payQR()">Scan QR Code</button>
-                    <button class="btn-secondary" onclick="payCard()">Credit/Debit Card</button>
-                    <button class="btn-secondary" onclick="payNetBanking()">Net Banking</button>
-                    
-                    <div id="qr-display" style="margin-top: 20px; display: none;">
-                        <p style="text-align: center; font-weight: bold;">Scan QR Code to Pay</p>
-                        <div class="qr-code">
-                            <svg width="250" height="250"><rect fill="#fff" width="250" height="250"/><rect fill="#000" x="20" y="20" width="210" height="210"/><text x="125" y="130" text-anchor="middle" fill="#fff" font-size="20">QR CODE</text></svg>
-                        </div>
-                        <p style="text-align: center; color: #666;">Amount: <strong id="qr-amount"></strong></p>
-                    </div>
                 </div>
             </div>
         </div>
@@ -767,18 +678,6 @@
             setTimeout(() => switchPage('profile'), 1500);
         }
 
-        function adminLogin() {
-            const email = document.getElementById('admin-email').value;
-            const password = document.getElementById('admin-password').value;
-            if (email === 'admin@soulbond.com' && password === 'admin@123') {
-                document.getElementById('admin-status').innerHTML = '<div class="success">✓ Login successful!</div>';
-                document.getElementById('admin-panel').style.display = 'block';
-                renderAdminTickets();
-            } else {
-                document.getElementById('admin-status').innerHTML = '<div class="error">❌ Invalid credentials</div>';
-            }
-        }
-
         function saveProfile() {
             const name = document.getElementById('name').value;
             if (!name) {
@@ -829,21 +728,6 @@
         function startVideoCall() { alert('📹 Starting video call...'); }
         function startAudioCall() { alert('📞 Starting audio call...'); }
 
-        function selectPlan(amount) {
-            document.getElementById('payment-modal').style.display = 'block';
-            document.getElementById('amount-display').innerHTML = 'Amount to Pay: <strong>₹' + amount + '</strong>';
-        }
-
-        function payUPI() { alert('💳 Opening UPI payment...'); }
-        function payCard() { alert('💳 Redirecting to card payment...'); }
-        function payNetBanking() { alert('🏦 Redirecting to net banking...'); }
-        
-        function payQR() {
-            document.getElementById('qr-display').style.display = 'block';
-            const amount = document.getElementById('amount-display').textContent.match(/₹\d+/);
-            document.getElementById('qr-amount').textContent = amount ? amount[0] : '₹0';
-        }
-
         function submitSupport() {
             const name = document.getElementById('support-name').value.trim();
             const contact = document.getElementById('support-contact').value.trim();
@@ -880,38 +764,12 @@
             `).join('');
         }
 
-        function renderAdminTickets() {
-            const container = document.getElementById('admin-tickets');
-            if (!container) return;
-            const tickets = JSON.parse(localStorage.getItem('soulbond-support') || '[]');
-            if (!tickets.length) {
-                container.innerHTML = '<div class="support-ticket">No support messages yet.</div>';
-                return;
-            }
-            container.innerHTML = tickets.map((ticket, index) => `
-                <div class="admin-ticket">
-                    <strong>${ticket.name}</strong>
-                    <div>${ticket.category} · ${ticket.contact}</div>
-                    <p style="margin:10px 0;">${ticket.message}</p>
-                    ${ticket.reply ? '<div class="success">Replied: ' + ticket.reply + '</div>' : `
-                        <textarea id="reply-${ticket.id}" rows="2" placeholder="Write a reply..."></textarea>
-                        <button onclick="replyToSupport(${ticket.id})">Send reply</button>
-                    `}
-                </div>
-            `).join('');
-        }
-
-        function replyToSupport(ticketId) {
-            const replyInput = document.getElementById('reply-' + ticketId);
-            if (!replyInput || !replyInput.value.trim()) return;
-            const tickets = JSON.parse(localStorage.getItem('soulbond-support') || '[]');
-            const ticket = tickets.find(item => item.id === ticketId);
-            if (ticket) ticket.reply = replyInput.value.trim();
-            localStorage.setItem('soulbond-support', JSON.stringify(tickets));
-            renderAdminTickets();
-        }
     </script>
     <script src="/supabase.js"></script>
-    <script src="/web-dashboard.js"></script>
+    <script>
+        const appScript = document.createElement('script');
+        appScript.src = window.location.pathname === '/admin' ? '/admin-portal.js' : '/web-dashboard.js';
+        document.body.appendChild(appScript);
+    </script>
 </body>
 </html>

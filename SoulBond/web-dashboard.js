@@ -229,6 +229,13 @@
         status('location-status', '');
         const { data, error } = await (await client()).from('sb_profiles').select('*').eq('id', user.id).maybeSingle();
         if (error) throw new Error('Could not load your profile. Make sure the Supabase setup SQL has been run.');
+        if (data?.is_banned) {
+            const result = await (await client()).auth.signOut();
+            if (result.error) throw result.error;
+            state.user = null;
+            state.profile = null;
+            throw new Error('This account has been suspended. Please contact support.');
+        }
         state.profile = data;
         if (!data) {
             state.editing = false;
