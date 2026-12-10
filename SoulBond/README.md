@@ -11,6 +11,8 @@ The local web preview uses Supabase email/password authentication and its own `s
 3. Configure the Supabase Auth site URL and redirect allowlist for the preview origin, such as `http://localhost:3001/`, so email confirmation and password recovery links return to the app.
 4. Start the preview with `node test-server.js`. The default port is 3000; in PowerShell, use `$env:PORT='3001'; node test-server.js` to select another port.
 
+For the existing web dashboard, `npm run build` copies the production web files into `dist/`; it does not build the incomplete Expo app. For Vercel, set the project root to `SoulBond` and configure `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` as environment variables for each deployment environment. Use only a publishable or legacy anon key, never a secret or service-role key. The deployed `/api/public-config` function returns these public values to the browser. Add each Vercel origin to Supabase Auth's site URL or redirect allowlist as appropriate. The SQL migrations below must also be applied to the intended Supabase project.
+
 New members complete their profile after signing in. Two members become a match after mutual likes, and matched members can exchange live messages. Sign-up may require email confirmation according to the project's Supabase Auth settings. The existing admin/support screens remain a browser-only demo and are not connected to this dashboard.
 
 ### Free web features and safety migration

@@ -10,6 +10,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const url = require('url');
+const { publicSupabaseConfig } = require('./public-config');
 
 // Mock Data Storage
 let mockData = {
@@ -151,30 +152,14 @@ let mockData = {
 
 const PORT = Number(process.env.PORT || 3000);
 
-function publicSupabaseConfig() {
+function localSupabaseConfig() {
   const contents = fs.readFileSync(path.join(__dirname, '.env.local'), 'utf8');
   const values = {};
   for (const line of contents.split(/\r?\n/)) {
     const match = line.match(/^\s*(EXPO_PUBLIC_SUPABASE_URL|EXPO_PUBLIC_SUPABASE_ANON_KEY)\s*=\s*(.*?)\s*$/);
     if (match) values[match[1]] = match[2].replace(/^(['"])(.*)\1$/, '$2');
   }
-  const projectUrl = values.EXPO_PUBLIC_SUPABASE_URL;
-  const publicKey = values.EXPO_PUBLIC_SUPABASE_ANON_KEY;
-  if (!projectUrl || !publicKey || /your-project|your-anon-key/i.test(projectUrl + publicKey)) {
-    throw new Error('Configure the Supabase URL and publishable key in .env.local');
-  }
-  if (publicKey.startsWith('sb_secret_')) {
-    throw new Error('Use a publishable key, not a secret key, for EXPO_PUBLIC_SUPABASE_ANON_KEY');
-  }
-  if (publicKey.startsWith('eyJ')) {
-    try {
-      const payload = JSON.parse(Buffer.from(publicKey.split('.')[1], 'base64url').toString('utf8'));
-      if (payload.role !== 'anon') throw new Error('key is not an anon key');
-    } catch (error) {
-      throw new Error('Use a publishable or legacy anon key, not a privileged key');
-    }
-  }
-  return { url: projectUrl, key: publicKey };
+  return publicSupabaseConfig(values);
 }
 
 const server = http.createServer((req, res) => {
@@ -196,8 +181,9 @@ const server = http.createServer((req, res) => {
   // API Routes
   if (pathname === '/api/public-config') {
     try {
+      const config = localSupabaseConfig();
       res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-      res.end(JSON.stringify(publicSupabaseConfig()));
+      res.end(JSON.stringify(config));
     } catch (error) {
       console.error('Public configuration error:', error.message);
       res.writeHead(503, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
