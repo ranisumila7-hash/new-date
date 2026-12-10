@@ -84,6 +84,20 @@
         likes: ['Likes', 'पसंद', 'پسند'], likesCopy: ['People who would like to get to know you.', 'वे लोग जो आपको जानना चाहते हैं।', 'وہ لوگ جو آپ کو جاننا چاہتے ہیں۔'],
         yourStory: ['YOUR STORY', 'आपकी कहानी', 'آپ کی کہانی'], myProfile: ['My profile', 'मेरी प्रोफ़ाइल', 'میرا پروفائل'], profileCopy: ['Your details and discovery preferences.', 'आपकी जानकारी और खोज प्राथमिकताएँ।', 'آپ کی معلومات اور تلاش کی ترجیحات۔'],
         language: ['Language', 'भाषा', 'زبان'], editProfile: ['Edit profile & preferences', 'प्रोफ़ाइल और प्राथमिकताएँ बदलें', 'پروفائل اور ترجیحات تبدیل کریں'], logout: ['Log out', 'लॉग आउट', 'لاگ آؤٹ'], profile: ['Profile', 'प्रोफ़ाइल', 'پروفائل'],
+        accountSecurity: ['Account security', 'खाता सुरक्षा', 'اکاؤنٹ کی حفاظت'],
+        confirmPassword: ['Confirm new password', 'नए पासवर्ड की पुष्टि करें', 'نئے پاس ورڈ کی تصدیق کریں'],
+        passwordsMismatch: ['Passwords do not match.', 'पासवर्ड मेल नहीं खाते।', 'پاس ورڈ ایک جیسے نہیں ہیں۔'],
+        passwordChanged: ['Password updated.', 'पासवर्ड बदल दिया गया।', 'پاس ورڈ تبدیل ہو گیا۔'],
+        verification: ['Verification', 'सत्यापन', 'تصدیق'],
+        verificationHelp: ['Request verification for an administrator to review. A request does not automatically verify your profile.', 'व्यवस्थापक से सत्यापन की समीक्षा का अनुरोध करें। अनुरोध से प्रोफ़ाइल स्वतः सत्यापित नहीं होती।', 'منتظم سے تصدیق کے جائزے کی درخواست کریں۔ درخواست سے پروفائل خودکار طور پر تصدیق نہیں ہوتا۔'],
+        getVerified: ['Get verified', 'सत्यापन का अनुरोध करें', 'تصدیق کی درخواست دیں'],
+        accountManagement: ['Account management', 'खाता प्रबंधन', 'اکاؤنٹ کا انتظام'],
+        deleteAccount: ['Delete account', 'खाता हटाएँ', 'اکاؤنٹ حذف کریں'],
+        deletionHelp: ['Request account deletion. An administrator must review and complete it; your account remains active until then.', 'खाता हटाने का अनुरोध करें। व्यवस्थापक की समीक्षा और कार्रवाई तक खाता सक्रिय रहेगा।', 'اکاؤنٹ حذف کرنے کی درخواست دیں۔ منتظم کے جائزے اور کارروائی تک اکاؤنٹ فعال رہے گا۔'],
+        deletionConfirm: ['Send an account deletion request? An administrator must complete it, and your account remains active until then.', 'खाता हटाने का अनुरोध भेजें? व्यवस्थापक की कार्रवाई तक खाता सक्रिय रहेगा।', 'اکاؤنٹ حذف کرنے کی درخواست بھیجیں؟ منتظم کی کارروائی تک اکاؤنٹ فعال رہے گا۔'],
+        sendDeletionRequest: ['Send deletion request', 'हटाने का अनुरोध भेजें', 'حذف کی درخواست بھیجیں'],
+        requestSent: ['Request sent for administrator review.', 'अनुरोध व्यवस्थापक की समीक्षा के लिए भेज दिया गया।', 'درخواست منتظم کے جائزے کے لیے بھیج دی گئی۔'],
+        requestPending: ['A request is already awaiting review.', 'एक अनुरोध पहले से समीक्षा की प्रतीक्षा में है।', 'ایک درخواست پہلے ہی جائزے کی منتظر ہے۔'],
         reportReason: ['Reason for report', 'रिपोर्ट का कारण', 'رپورٹ کی وجہ'], reportPlaceholder: ['Describe your concern', 'अपनी चिंता बताएँ', 'اپنی تشویش بیان کریں'],
         care: ['SoulBond Care', 'SoulBond सहायता', 'SoulBond مدد'], listen: ['We are here to listen.', 'हम सुनने के लिए यहाँ हैं।', 'ہم سننے کے لیے حاضر ہیں۔'],
         supportDemo: ['This form is a local demo and does not send messages to a support team.', 'यह फ़ॉर्म स्थानीय डेमो है और सहायता टीम को संदेश नहीं भेजता।', 'یہ فارم مقامی ڈیمو ہے اور سپورٹ ٹیم کو پیغام نہیں بھیجتا۔'],
@@ -148,12 +162,15 @@
         themeButton.textContent = theme === 'dark' ? '☀' : '☾';
         themeButton.setAttribute('aria-label', label);
         themeButton.title = label;
+        $('profile-theme-toggle').textContent = label;
     }
-    themeButton.addEventListener('click', () => {
+    function toggleTheme() {
         theme = theme === 'dark' ? 'light' : 'dark';
         localStorage.setItem('soulbond-theme', theme);
         renderTheme();
-    });
+    }
+    themeButton.addEventListener('click', toggleTheme);
+    $('profile-theme-toggle').addEventListener('click', toggleTheme);
     document.querySelectorAll('.language-switch').forEach(element => element.addEventListener('change', renderTheme));
     renderTheme();
     const defaultFilters = () => ({ gender: 'Everyone', intention: 'Any', vibes: [], verified: false, active: false });
@@ -445,6 +462,51 @@
         $('onboarding').querySelector('.setup-shell').append($('profile-form'));
         dashboardTab('profile');
     });
+    $('change-password-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        const password = $('change-password').value;
+        if (password.length < 8) return status('change-password-status', t('passwordInvalid'));
+        if (password !== $('confirm-password').value) return status('change-password-status', t('passwordsMismatch'));
+        const button = $('change-password-submit');
+        button.disabled = true;
+        try {
+            const { error } = await (await client()).auth.updateUser({ password });
+            if (error) throw error;
+            $('change-password').value = '';
+            $('confirm-password').value = '';
+            status('change-password-status', t('passwordChanged'), 'success');
+        } catch (error) { displayError('change-password-status', error); }
+        finally { button.disabled = false; }
+    });
+    async function submitAccountRequest(kind, statusId, button, errorStatusId = statusId) {
+        if (button.disabled) return false;
+        button.disabled = true;
+        try {
+            const { error } = await (await client()).from('sb_account_requests').insert({ user_id: state.user.id, kind });
+            if (error && error.code === '23505') {
+                status(statusId, t('requestPending'), 'success');
+            } else if (error) {
+                throw error;
+            } else {
+                status(statusId, t('requestSent'), 'success');
+            }
+            return true;
+        } catch (error) {
+            displayError(errorStatusId, error);
+            return false;
+        } finally { button.disabled = false; }
+    }
+    $('verification-request').addEventListener('click', () => submitAccountRequest('verification', 'verification-status', $('verification-request')));
+    $('delete-account').addEventListener('click', () => {
+        status('delete-account-dialog-status', '');
+        $('delete-account-dialog').showModal();
+    });
+    $('delete-account-cancel').addEventListener('click', () => $('delete-account-dialog').close());
+    $('delete-account-confirm').addEventListener('click', async () => {
+        if (await submitAccountRequest('deletion', 'delete-account-status', $('delete-account-confirm'), 'delete-account-dialog-status')) {
+            $('delete-account-dialog').close();
+        }
+    });
     const regionCodes = ('AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW').split(' ');
     function populateCountries() {
         const select = $('location-country');
@@ -528,6 +590,12 @@
             state.user = null;
             state.profile = null;
             state.nearby = false;
+            $('change-password').value = '';
+            $('confirm-password').value = '';
+            status('change-password-status', '');
+            status('verification-status', '');
+            status('delete-account-status', '');
+            if ($('delete-account-dialog').open) $('delete-account-dialog').close();
             if ($('like-preview').open) $('like-preview').close();
             if ($('filter-dialog').open) $('filter-dialog').close();
             state.editing = false;

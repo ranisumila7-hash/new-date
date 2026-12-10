@@ -400,6 +400,7 @@
                 <div id="profile-edit-slot"></div>
                 <label for="profile-language" data-i18n="language">Language</label>
                 <select id="profile-language" class="language-switch"><option value="en">English</option><option value="hi">हिंदी</option><option value="ur">اردو</option></select>
+                <button type="button" id="profile-theme-toggle" class="btn-secondary"></button>
                 <section class="location-settings">
                     <h2 data-i18n="nearbyTitle">Nearby discovery</h2>
                     <p data-i18n="locationHelp">Optional: choose your country and share your location, rounded to 0.1 degrees before upload and stored until removed. Other members may infer your general area. Nearby profiles appear first, then your country, then the world. Matches still require mutual likes.</p>
@@ -410,6 +411,29 @@
                     <div id="location-status" role="status" aria-live="polite"></div>
                 </section>
                 <button id="edit-profile" data-i18n="editProfile">Edit profile &amp; preferences</button>
+                <section class="account-settings">
+                    <h2 data-i18n="accountSecurity">Account security</h2>
+                    <form id="change-password-form">
+                        <label for="change-password" data-i18n="newPassword">New password</label>
+                        <input id="change-password" type="password" minlength="8" autocomplete="new-password" required>
+                        <label for="confirm-password" data-i18n="confirmPassword">Confirm new password</label>
+                        <input id="confirm-password" type="password" minlength="8" autocomplete="new-password" required>
+                        <button type="submit" id="change-password-submit" data-i18n="updatePassword">Update password</button>
+                        <div id="change-password-status" role="status" aria-live="polite"></div>
+                    </form>
+                </section>
+                <section class="account-settings">
+                    <h2 data-i18n="verification">Verification</h2>
+                    <p data-i18n="verificationHelp">Request verification for an administrator to review. A request does not automatically verify your profile.</p>
+                    <button type="button" id="verification-request" data-i18n="getVerified">Get verified</button>
+                    <div id="verification-status" role="status" aria-live="polite"></div>
+                </section>
+                <section class="account-settings">
+                    <h2 data-i18n="accountManagement">Account management</h2>
+                    <p data-i18n="deletionHelp">Request account deletion. An administrator must review and complete it; your account remains active until then.</p>
+                    <button type="button" id="delete-account" class="btn-secondary" data-i18n="deleteAccount">Delete account</button>
+                    <div id="delete-account-status" role="status" aria-live="polite"></div>
+                </section>
                 <button id="logout" class="btn-secondary" data-i18n="logout">Log out</button>
             </section>
         </main>
@@ -420,6 +444,14 @@
             <button type="button" data-tab="profile" onclick="dashboardTab('profile')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0H4.5Z"/></svg><span data-i18n="profile">Profile</span></button>
         </nav>
     </div>
+
+    <dialog id="delete-account-dialog" aria-labelledby="delete-account-title">
+        <h2 id="delete-account-title" data-i18n="deleteAccount">Delete account</h2>
+        <p data-i18n="deletionConfirm">Send an account deletion request? An administrator must complete it, and your account remains active until then.</p>
+        <div id="delete-account-dialog-status" role="status" aria-live="polite"></div>
+        <button type="button" id="delete-account-confirm" data-i18n="sendDeletionRequest">Send deletion request</button>
+        <button type="button" id="delete-account-cancel" class="btn-secondary" data-i18n="cancel">Cancel</button>
+    </dialog>
 
     <dialog id="filter-dialog" class="filter-dialog" aria-labelledby="filter-title">
         <div class="filter-sheet-header"><button type="button" id="reset-filters" class="filter-reset" data-i18n="reset">Reset</button><h2 id="filter-title" data-i18n="filterTitle">Discovery filters</h2><button type="button" id="close-filters" class="filter-close" aria-label="Close" data-i18n-aria-label="close">×</button></div>

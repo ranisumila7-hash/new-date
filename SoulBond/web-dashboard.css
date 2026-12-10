@@ -182,7 +182,10 @@ body.member-view #dashboard, body.member-view #onboarding {
 }
 html[data-theme="dark"] body.member-view #dashboard, html[data-theme="dark"] body.member-view #onboarding { background: radial-gradient(ellipse at 85% 0%, #74354f50, transparent 40%), var(--app-bg); }
 body.member-view .dashboard-shell, body.member-view .setup-shell { max-width: 100%; padding: 24px 20px 118px; }
-body.member-view .dashboard-shell { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+body.member-view .dashboard-shell { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+body.member-view .account-settings { margin: 18px 0; padding: 18px; border: 1px solid var(--app-line); border-radius: 20px; background: var(--app-surface); color: var(--app-ink); }
+body.member-view .account-settings h2 { color: var(--app-ink); }
+body.member-view .account-settings p { color: var(--app-muted); line-height: 1.5; }
 body.member-view .dashboard-header { gap: 8px; padding-bottom: 18px; border-color: var(--app-line); }
 body.member-view .dashboard-brand { display: flex; align-items: center; gap: 6px; color: var(--app-ink); font-size: 1.13em; letter-spacing: -.04em; white-space: nowrap; }
 .dashboard-brand span { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 11px; color: #fff; background: #c05878; font-size: .9em; }

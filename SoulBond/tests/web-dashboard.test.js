@@ -12,7 +12,7 @@ function harness() {
   const elements = new Map();
   const all = [];
   const storage = new Map();
-  const calls = { signups: [], filters: [], discovery: [], activity: 0, uploads: [], inserts: [], photos: [], qualities: [], swipes: [], locations: [], geolocation: 0 };
+  const calls = { signups: [], filters: [], discovery: [], activity: 0, uploads: [], inserts: [], photos: [], qualities: [], swipes: [], locations: [], geolocation: 0, passwordUpdates: [] };
   const me = { id: 'me', name: 'Test User', age: 30, gender: 'Man', interested_in: 'Everyone', bio: 'Hello', photo_path: 'me/photo' };
   const other = { id: 'other', name: 'Other User', age: 28, gender: 'Woman', interested_in: 'Everyone', bio: 'Hi', photo_path: 'other/photo' };
   const match = { id: 'match', user_1: 'me', user_2: 'other' };
@@ -124,7 +124,7 @@ function harness() {
     }
     delete() { this.deleting = true; return this; }
     single() { return Promise.resolve({ data: me, error: null }); }
-    insert(value) { calls.inserts.push([this.table, value]); return Promise.resolve({ error: null }); }
+    insert(value) { calls.inserts.push([this.table, value]); return Promise.resolve({ error: this.table === 'sb_account_requests' ? db.accountRequestError : null }); }
     then(resolve, reject) {
       let data = [];
       if (this.table === 'sb_profiles') {
@@ -141,9 +141,10 @@ function harness() {
       onAuthStateChange() {},
       getSession: async () => ({ data: { session: null }, error: null }),
       signInWithPassword: async () => ({ data: { user: { id: 'me' } }, error: null }),
+      updateUser: async data => { calls.passwordUpdates.push(data); return { error: db.passwordError }; },
       signUp: async data => { calls.signups.push(data); return { data: { session: null }, error: null }; }
     },
-    locationRow: null, locationError: null, incomingLikes: [], nearbyError: null, discoveryProfiles: [other], nearbyProfiles: [{ ...other, distance_km: 20 }],
+    locationRow: null, locationError: null, accountRequestError: null, passwordError: null, incomingLikes: [], nearbyError: null, discoveryProfiles: [other], nearbyProfiles: [{ ...other, distance_km: 20 }],
     from: table => new Query(table),
     storage: { from: () => ({
       createSignedUrl: async (name, ttl) => { calls.photos.push([name, ttl]); return { data: { signedUrl: 'https://example.invalid/photo' }, error: null }; },
@@ -238,6 +239,52 @@ test('signup supports optional phone and validates international phone boundarie
   assert.equal(h.element('signup-other-code').hidden, false);
   await h.context.createAccount();
   assert.equal(h.calls.signups[3].options.data.mobile, '+358123456');
+});
+
+test('password changes require matching valid passwords and report Supabase errors', async () => {
+  const h = harness();
+  h.element('change-password').value = 'password123';
+  h.element('confirm-password').value = 'different123';
+  await h.element('change-password-form').emit('submit');
+  assert.equal(h.calls.passwordUpdates.length, 0);
+  assert.match(h.element('change-password-status').textContent, /match/i);
+  h.element('confirm-password').value = 'password123';
+  h.db.passwordError = new Error('Password update rejected');
+  await h.element('change-password-form').emit('submit');
+  assert.match(h.element('change-password-status').textContent, /rejected/i);
+  h.db.passwordError = null;
+  await h.element('change-password-form').emit('submit');
+  assert.equal(h.calls.passwordUpdates.length, 2);
+  assert.equal(h.element('change-password').value, '');
+  assert.equal(h.element('confirm-password').value, '');
+  assert.match(h.element('change-password-status').textContent, /updated/i);
+});
+
+test('verification and deletion requests are explicit and deletion requires confirmation', async () => {
+  const h = harness();
+  h.element('signin-identity').value = 'test@example.invalid';
+  h.element('signin-password').value = 'password123';
+  await h.context.signIn();
+  await h.element('verification-request').emit('click');
+  assert.equal(h.calls.inserts[0][1].kind, 'verification');
+  await h.element('delete-account').emit('click');
+  assert.equal(h.element('delete-account-dialog').open, true);
+  assert.equal(h.calls.inserts.length, 1);
+  await h.element('delete-account-cancel').emit('click');
+  assert.equal(h.calls.inserts.length, 1);
+  await h.element('delete-account').emit('click');
+  await h.element('delete-account-confirm').emit('click');
+  assert.equal(h.calls.inserts[1][1].kind, 'deletion');
+  assert.equal(h.element('delete-account-dialog').open, false);
+  assert.match(h.element('delete-account-status').textContent, /review/i);
+  h.db.accountRequestError = { code: '23505', message: 'duplicate' };
+  await h.element('verification-request').emit('click');
+  assert.match(h.element('verification-status').textContent, /already/i);
+  h.db.accountRequestError = new Error('table unavailable');
+  await h.element('delete-account').emit('click');
+  await h.element('delete-account-confirm').emit('click');
+  assert.equal(h.element('delete-account-dialog').open, true);
+  assert.match(h.element('delete-account-dialog-status').textContent, /unavailable/i);
 });
 
 test('age filter narrows discovery and rejects inverted ranges', async () => {
