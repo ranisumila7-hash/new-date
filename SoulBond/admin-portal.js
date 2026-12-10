@@ -1,5 +1,7 @@
 (function () {
   'use strict';
+  if (window.location.pathname !== '/admin') return;
+
   const link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = '/admin-portal.css';
@@ -9,14 +11,23 @@
   document.documentElement.classList.remove('admin-route');
   document.title = 'SoulBond Admin Portal';
 
-  const root = document.createElement('main');
+  const root = document.createElement('div');
   root.className = 'admin-shell';
   document.body.appendChild(root);
-  let db;
-  let message;
-  let search = '';
-  const pages = { users: 0, requests: 0, reports: 0, blocks: 0 };
   const pageSize = 25;
+  const navigation = [
+    ['dashboard', 'Overview', 'Dashboard', '▦'],
+    ['users', 'People', 'Users & Roles', '◎'],
+    ['verifications', 'People', 'Verifications', '◇'],
+    ['matches', 'Moderation', 'Matches & Activity', '♡'],
+    ['safety', 'Moderation', 'Safety & Reports', '⚑'],
+    ['deletions', 'Moderation', 'Deletion Requests', '▤']
+  ];
+  const state = { view: 'dashboard', userFilter: 'all', search: '', safety: 'reports', pages: {} };
+  let db;
+  let actor;
+  let message;
+  let content;
 
   function node(tag, className, text) {
     const element = document.createElement(tag);
@@ -35,6 +46,7 @@
     return element;
   }
   function showError(error) {
+    console.error('Admin portal:', error);
     if (message) {
       message.textContent = error.message || 'An unexpected error occurred.';
       message.hidden = false;
@@ -49,31 +61,66 @@
     const element = node('input');
     element.type = type;
     element.placeholder = placeholder;
-    element.required = true;
+    element.setAttribute('aria-label', placeholder);
     return element;
   }
+  function date(value) {
+    return value ? new Date(value).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : 'Unknown';
+  }
+  function section(title, subtitle) {
+    const element = node('section', 'admin-panel');
+    const heading = node('div', 'admin-panel-heading');
+    heading.append(node('h2', '', title));
+    if (subtitle) heading.append(node('p', '', subtitle));
+    element.append(heading);
+    return element;
+  }
+  function row(title, detail) {
+    const element = node('div', 'admin-row');
+    const info = node('div', 'admin-row-info');
+    info.append(node('strong', '', title), node('span', '', detail));
+    element.append(info);
+    return element;
+  }
+  function empty(element, text) { element.append(node('p', 'admin-empty', text)); }
+  function page(key) { return state.pages[key] || 0; }
+  function paging(element, key, rows) {
+    const controls = node('div', 'admin-pagination');
+    controls.append(button('← Previous', async () => { state.pages[key] = page(key) - 1; await render(); }, 'admin-button secondary'));
+    controls.firstChild.disabled = page(key) === 0;
+    controls.append(node('span', '', `Page ${page(key) + 1}`));
+    const next = button('Next →', async () => { state.pages[key] = page(key) + 1; await render(); }, 'admin-button secondary');
+    next.disabled = rows.length < pageSize;
+    controls.append(next);
+    element.append(controls);
+  }
+  function range(query, key) {
+    return query.range(page(key) * pageSize, (page(key) + 1) * pageSize - 1);
+  }
   async function checkAdmin(user) {
-    const result = checked(await db.from('sb_profiles').select('is_admin,is_banned').eq('id', user.id).maybeSingle());
+    const result = checked(await db.from('sb_profiles').select('id,name,is_admin,is_banned').eq('id', user.id).maybeSingle());
     if (!result.data || !result.data.is_admin || result.data.is_banned) {
       checked(await db.auth.signOut());
-      throw new Error('Access Denied. This account is not an active administrator.');
+      throw new Error('Access denied. This account is not an active administrator.');
     }
+    actor = result.data;
   }
   function login(notice) {
     root.replaceChildren();
+    root.className = 'admin-shell admin-login-shell';
     const panel = node('section', 'admin-panel admin-login');
-    panel.append(node('h1', '', 'SoulBond Admin Portal'), node('p', '', 'Sign in with your administrator account.'));
+    panel.append(node('div', 'admin-brand-mark', 'S'), node('h1', '', 'Admin sign in'),
+      node('p', '', 'Welcome back. Sign in to manage SoulBond.'));
     message = node('div', 'admin-message', notice || '');
     message.hidden = !notice;
     message.setAttribute('role', 'alert');
-    const form = node('form');
-    const email = input('email', 'Email');
+    const form = node('form', 'admin-login-form');
+    const email = input('email', 'Email address');
     const password = input('password', 'Password');
+    email.required = password.required = true;
     email.autocomplete = 'username';
     password.autocomplete = 'current-password';
-    email.setAttribute('aria-label', 'Email');
-    password.setAttribute('aria-label', 'Password');
-    const submit = node('button', '', 'Sign in');
+    const submit = node('button', 'admin-button primary', 'Sign in');
     submit.type = 'submit';
     submit.disabled = !db;
     form.append(email, password, submit);
@@ -84,7 +131,7 @@
       try {
         const result = checked(await db.auth.signInWithPassword({ email: email.value.trim(), password: password.value }));
         await checkAdmin(result.data.user);
-        await dashboard();
+        await render();
       } catch (error) { showError(error); }
       finally { submit.disabled = false; password.value = ''; }
     };
@@ -96,27 +143,27 @@
     for (const [column, value] of filters || []) query = query.eq(column, value);
     return checked(await query).count;
   }
-  function addPaging(section, key, rows) {
-    const controls = node('div', 'admin-toolbar');
-    if (pages[key] > 0) controls.append(button('Previous', async () => { pages[key]--; await dashboard(); }, 'secondary'));
-    controls.append(node('span', '', `Page ${pages[key] + 1}`));
-    if (rows.length === pageSize) controls.append(button('Next', async () => { pages[key]++; await dashboard(); }, 'secondary'));
-    section.append(controls);
+  async function signedPhoto(path, className, alt) {
+    if (!path) return node('div', `${className} admin-photo-placeholder`, '—');
+    const photo = checked(await db.storage.from('soulbond-profile-photos').createSignedUrl(path, 300));
+    const image = node('img', className);
+    image.alt = alt;
+    image.src = photo.data.signedUrl;
+    return image;
   }
-  function row(title, detail) {
-    const container = node('div', 'admin-row');
-    const info = node('div', 'admin-row-info');
-    info.append(node('strong', '', title), node('span', '', detail));
-    container.append(info);
-    return container;
+  async function loadUsers(filter, offset, limit, search) {
+    return checked(await db.rpc('sb_admin_list_users', {
+      search_term: search || '', user_filter: filter, page_offset: offset, page_limit: limit
+    })).data;
   }
-  function section(title) {
-    const element = node('section', 'admin-panel');
-    element.append(node('h2', '', title));
-    return element;
+  async function updateOne(table, values, filters) {
+    let query = db.from(table).update(values);
+    for (const [column, value] of filters) query = query.eq(column, value);
+    const result = checked(await query.select('*').maybeSingle());
+    if (!result.data) throw new Error('This item changed or is no longer available. Refresh and try again.');
   }
   async function deleteAccount(userId, requestId) {
-    if (!window.confirm('Permanently delete this account, its photos and related data? This cannot be undone.')) return;
+    if (!window.confirm('Permanently delete this account, its photos and related data? This cannot be undone.')) return false;
     const session = checked(await db.auth.getSession()).data.session;
     if (!session) throw new Error('Your session expired. Sign in again.');
     const response = await fetch('/api/admin-delete-user', {
@@ -126,145 +173,305 @@
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Account deletion failed.');
-    await dashboard();
+    await render();
+    return true;
   }
-  async function dashboard() {
-    message.hidden = true;
-    const counts = await Promise.all([
-      count('sb_profiles'), count('sb_verified_profiles'), count('sb_matches'),
-      count('sb_account_requests', [['kind', 'verification'], ['status', 'pending']]),
-      count('sb_account_requests', [['kind', 'deletion'], ['status', 'pending']]),
-      count('sb_reports', [['status', 'open']])
-    ]);
-    let usersQuery = db.from('sb_profiles').select('id,name,age,gender,photo_path,is_admin,is_banned').order('created_at', { ascending: false });
-    if (search) usersQuery = usersQuery.ilike('name', `%${search.replace(/[%_\\]/g, '\\$&')}%`);
-    const [usersResult, requestsResult, reportsResult, blocksResult] = await Promise.all([
-      usersQuery.range(pages.users * pageSize, (pages.users + 1) * pageSize - 1),
-      db.from('sb_account_requests').select('*').eq('status', 'pending').order('created_at', { ascending: false }).range(pages.requests * pageSize, (pages.requests + 1) * pageSize - 1),
-      db.from('sb_reports').select('*').eq('status', 'open').order('created_at', { ascending: false }).range(pages.reports * pageSize, (pages.reports + 1) * pageSize - 1),
-      db.from('sb_blocks').select('*').order('created_at', { ascending: false }).range(pages.blocks * pageSize, (pages.blocks + 1) * pageSize - 1)
-    ]);
-    const users = checked(usersResult).data;
-    const requests = checked(requestsResult).data;
-    const reports = checked(reportsResult).data;
-    const blocks = checked(blocksResult).data;
-    const verified = users.length
-      ? checked(await db.from('sb_verified_profiles').select('user_id').in('user_id', users.map(user => user.id))).data
-      : [];
-    const verifiedIds = new Set(verified.map(item => item.user_id));
+  function buildShell() {
     root.replaceChildren();
-    const header = node('header', 'admin-header');
-    header.append(node('h1', '', 'SoulBond Admin Portal'), button('Sign out', async () => {
-      checked(await db.auth.signOut());
-      login();
-    }, 'secondary'));
-    root.append(header);
+    root.className = 'admin-shell';
+    const sidebar = node('aside', 'admin-sidebar');
+    const brand = node('div', 'admin-brand');
+    const brandText = node('div');
+    brandText.append(node('strong', '', 'SoulBond'), node('span', '', 'ADMIN WORKSPACE'));
+    brand.append(node('div', 'admin-brand-mark', 'S'), brandText);
+    sidebar.append(brand, node('div', 'admin-sidebar-label', 'WORKSPACE'));
+    const nav = node('nav', 'admin-nav');
+    nav.setAttribute('aria-label', 'Admin navigation');
+    let lastGroup = 'Overview';
+    for (const [key, group, label, icon] of navigation) {
+      if (group !== lastGroup) nav.append(node('div', 'admin-sidebar-label', group.toUpperCase()));
+      lastGroup = group;
+      const item = button('', async () => { state.view = key; await render(); }, `admin-nav-item${state.view === key ? ' active' : ''}`);
+      item.append(node('span', 'admin-nav-icon', icon), node('span', '', label));
+      if (state.view === key) item.setAttribute('aria-current', 'page');
+      nav.append(item);
+    }
+    sidebar.append(nav);
+    const footer = node('div', 'admin-sidebar-footer');
+    footer.append(node('div', 'admin-footer-avatar', (actor.name || 'A').charAt(0).toUpperCase()));
+    const info = node('div', 'admin-footer-info');
+    info.append(node('strong', '', actor.name || 'Administrator'), node('span', '', 'Administrator'));
+    footer.append(info, button('Sign out', async () => { checked(await db.auth.signOut()); login(); }, 'admin-signout'));
+    sidebar.append(footer);
+    const main = node('main', 'admin-main');
+    const top = node('header', 'admin-topbar');
+    const current = navigation.find(item => item[0] === state.view);
+    top.append(node('div', 'admin-breadcrumb', `Workspace  /  ${current[2]}`),
+      node('span', 'admin-top-badge', '●  Admin portal'));
+    content = node('div', 'admin-content');
     message = node('div', 'admin-message');
     message.hidden = true;
     message.setAttribute('role', 'alert');
-    root.append(message);
+    main.append(top, message, content);
+    root.append(sidebar, main);
+  }
+  function pageHeading(title, description) {
+    const heading = node('div', 'admin-page-heading');
+    const text = node('div');
+    text.append(node('div', 'admin-eyebrow', 'SOULBOND ADMIN'), node('h1', '', title), node('p', '', description));
+    heading.append(text, button('↻  Refresh', render, 'admin-button secondary'));
+    content.append(heading);
+  }
+  function bar(label, value, total, color) {
+    const item = node('div', 'admin-bar-item');
+    const labelRow = node('div', 'admin-bar-label');
+    labelRow.append(node('span', '', label), node('strong', '', String(value)));
+    const track = node('div', 'admin-bar-track');
+    const fill = node('div', `admin-bar-fill ${color}`);
+    fill.style.width = `${total ? Math.min(100, value / total * 100) : 0}%`;
+    track.append(fill);
+    item.append(labelRow, track);
+    return item;
+  }
+  async function dashboard() {
+    pageHeading('Dashboard', 'A snapshot of your community and what needs attention.');
+    const [total, verified, matches, pending, reports, men, women, nonbinary, banned, recent] = await Promise.all([
+      count('sb_profiles'), count('sb_verified_profiles'), count('sb_matches'),
+      count('sb_account_requests', [['kind', 'verification'], ['status', 'pending']]),
+      count('sb_reports', [['status', 'open']]), count('sb_profiles', [['gender', 'Man']]),
+      count('sb_profiles', [['gender', 'Woman']]), count('sb_profiles', [['gender', 'Non-binary']]),
+      count('sb_profiles', [['is_banned', true]]), loadUsers('all', 0, 5, '')
+    ]);
     const stats = node('div', 'admin-stats');
-    ['Total users', 'Verified users', 'Total matches', 'Pending verifications', 'Pending deletions', 'Open reports'].forEach((label, index) => {
+    [
+      ['Total users', total, '◎', 'Community members'],
+      ['Verified', verified, '✦', 'Trusted profiles'],
+      ['Matches', matches, '♡', 'Connections made'],
+      ['Pending verifications', pending, '◇', 'Awaiting review'],
+      ['Open reports', reports, '⚑', 'Need attention']
+    ].forEach(([label, value, icon, caption]) => {
       const card = node('div', 'admin-stat');
-      card.append(node('strong', '', String(counts[index])), node('span', '', label));
+      const head = node('div', 'admin-stat-head');
+      head.append(node('span', '', label), node('span', 'admin-stat-icon', icon));
+      card.append(head, node('strong', '', String(value)), node('small', '', caption));
       stats.append(card);
     });
-    root.append(stats);
-
-    const people = section('Users');
-    const toolbar = node('form', 'admin-toolbar');
-    const searchInput = input('search', 'Search by name');
-    searchInput.required = false;
-    searchInput.value = search;
-    searchInput.setAttribute('aria-label', 'Search users by name');
-    const searchButton = node('button', '', 'Search');
-    searchButton.type = 'submit';
-    toolbar.append(searchInput, searchButton);
-    toolbar.onsubmit = async event => {
+    content.append(stats);
+    const grid = node('div', 'admin-overview-grid');
+    const gender = section('Gender breakdown', 'Community distribution');
+    gender.append(bar('Men', men, total, 'pink'), bar('Women', women, total, 'purple'), bar('Non-binary', nonbinary, total, 'blue'));
+    const status = section('Account status', 'Current member standing');
+    status.append(bar('Active', total - banned, total, 'green'), bar('Banned', banned, total, 'red'), bar('Verified', verified, total, 'purple'));
+    grid.append(gender, status);
+    content.append(grid);
+    const signups = section('Recent signups', 'The newest members of your community');
+    if (!recent.length) empty(signups, 'No signups yet.');
+    for (const user of recent) {
+      const item = row(user.name, `${user.gender} · Joined ${date(user.created_at)}`);
+      item.prepend(await signedPhoto(user.photo_path, 'admin-avatar', ''));
+      item.append(node('span', `admin-pill ${user.is_banned ? 'warning' : 'success'}`, user.is_banned ? 'Banned' : 'Active'));
+      signups.append(item);
+    }
+    content.append(signups);
+  }
+  function tabs(items, active, onSelect) {
+    const wrap = node('div', 'admin-tabs');
+    for (const [key, label] of items) {
+      const tab = button(label, () => onSelect(key), `admin-tab${key === active ? ' active' : ''}`);
+      if (key === active) tab.setAttribute('aria-current', 'page');
+      wrap.append(tab);
+    }
+    return wrap;
+  }
+  async function profileDrawer(user) {
+    const overlay = node('div', 'admin-overlay');
+    const drawer = node('section', 'admin-drawer');
+    drawer.setAttribute('role', 'dialog');
+    drawer.setAttribute('aria-modal', 'true');
+    drawer.setAttribute('aria-label', `Profile of ${user.name}`);
+    const close = () => { overlay.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = event => { if (event.key === 'Escape') close(); };
+    overlay.onclick = event => { if (event.target === overlay) close(); };
+    const head = node('div', 'admin-drawer-head');
+    head.append(node('h2', '', 'Member profile'), button('✕', close, 'admin-icon-button'));
+    drawer.append(head, await signedPhoto(user.photo_path, 'admin-profile-photo', `Photo of ${user.name}`),
+      node('h2', 'admin-profile-name', `${user.name}, ${user.age}`),
+      node('p', 'admin-profile-id', user.id));
+    for (const [label, value] of [
+      ['Bio', user.bio], ['City', 'Not collected'], ['Interests', (user.vibes || []).join(', ') || 'Not provided'],
+      ['Looking for', user.looking_for], ['Interested in', user.interested_in], ['Gender', user.gender], ['Joined', date(user.created_at)]
+    ]) {
+      const field = node('div', 'admin-profile-field');
+      field.append(node('span', '', label), node('p', '', value || 'Not provided'));
+      drawer.append(field);
+    }
+    const actions = node('div', 'admin-drawer-actions');
+    actions.append(button(user.verified ? 'Revoke blue tick' : 'Grant blue tick', async () => {
+      if (!window.confirm(`${user.verified ? 'Revoke' : 'Grant'} the blue tick for ${user.name}?`)) return;
+      checked(user.verified
+        ? await db.from('sb_verified_profiles').delete().eq('user_id', user.id)
+        : await db.from('sb_verified_profiles').insert({ user_id: user.id }));
+      close();
+      await render();
+    }, 'admin-button secondary'));
+    const roleLabel = node('label', 'admin-role-label', 'Role');
+    const select = node('select');
+    select.setAttribute('aria-label', 'Change role');
+    for (const role of ['user', 'moderator', 'admin']) {
+      const option = node('option', '', role);
+      option.value = role;
+      option.selected = role === user.role;
+      select.append(option);
+    }
+    select.disabled = user.id === actor.id;
+    roleLabel.append(select);
+    const changeRole = button('Change role', async () => {
+      if (select.value === user.role) return;
+      if (!window.confirm(`Change ${user.name}'s role to ${select.value}?`)) return;
+      await updateOne('sb_profiles', { role: select.value }, [['id', user.id], ['role', user.role]]);
+      close();
+      await render();
+    }, 'admin-button secondary');
+    changeRole.disabled = user.id === actor.id;
+    actions.append(roleLabel, changeRole);
+    if (!user.is_admin) {
+      actions.append(button(user.is_banned ? 'Unban' : 'Ban', async () => {
+        if (!window.confirm(`${user.is_banned ? 'Unban' : 'Ban'} ${user.name}?`)) return;
+        await updateOne('sb_profiles', { is_banned: !user.is_banned }, [['id', user.id], ['is_admin', false], ['is_banned', user.is_banned]]);
+        close();
+        await render();
+      }, 'admin-button secondary'));
+      actions.append(button('Delete account', async () => { if (await deleteAccount(user.id)) close(); }, 'admin-button danger'));
+    }
+    drawer.append(actions);
+    overlay.append(drawer);
+    document.body.append(overlay);
+    document.addEventListener('keydown', onKey);
+    head.querySelector('button').focus();
+  }
+  async function users() {
+    pageHeading('Users & Roles', 'Manage members, verification and account access.');
+    const panel = section('All members', 'Search and review profiles in your community');
+    panel.append(tabs([['all', 'All'], ['verified', 'Verified'], ['banned', 'Banned'], ['admins', 'Admins']], state.userFilter, async key => {
+      state.userFilter = key; state.pages.users = 0; await render();
+    }));
+    const form = node('form', 'admin-search');
+    const search = input('search', 'Search members by name');
+    search.value = state.search;
+    const submit = node('button', 'admin-button primary', 'Search');
+    submit.type = 'submit';
+    form.append(search, submit);
+    form.onsubmit = async event => {
       event.preventDefault();
-      search = searchInput.value.trim();
-      pages.users = 0;
-      try { await dashboard(); } catch (error) { showError(error); }
+      state.search = search.value.trim(); state.pages.users = 0;
+      try { await render(); } catch (error) { showError(error); }
     };
-    people.append(toolbar);
-    if (!users.length) people.append(node('p', 'admin-empty', 'No users found.'));
-    for (const user of users) {
-      const isVerified = verifiedIds.has(user.id);
-      const item = row(`${user.name}, ${user.age}`, `${user.gender} · ${isVerified ? 'Verified' : 'Not verified'} · ${user.is_banned ? 'Banned' : 'Active'}`);
-      if (user.photo_path) {
-        const image = node('img', 'admin-avatar');
-        image.alt = '';
-        const photo = await db.storage.from('soulbond-profile-photos').createSignedUrl(user.photo_path, 60);
-        if (photo.error) item.append(node('span', '', 'Photo unavailable'));
-        else {
-          image.src = photo.data.signedUrl;
-          item.prepend(image);
-        }
-      }
-      item.append(button(isVerified ? 'Revoke tick' : 'Grant tick', async () => {
-        checked(isVerified
-          ? await db.from('sb_verified_profiles').delete().eq('user_id', user.id)
-          : await db.from('sb_verified_profiles').insert({ user_id: user.id }));
-        await dashboard();
-      }, 'secondary'));
-      if (!user.is_admin) {
-        item.append(button(user.is_banned ? 'Unban' : 'Ban', async () => {
-          checked(await db.from('sb_profiles').update({ is_banned: !user.is_banned }).eq('id', user.id).eq('is_admin', false));
-          await dashboard();
-        }, 'secondary'));
-        item.append(button('Delete', () => deleteAccount(user.id), 'danger'));
-      }
-      people.append(item);
+    panel.append(form);
+    const list = await loadUsers(state.userFilter, page('users') * pageSize, pageSize, state.search);
+    if (!list.length) empty(panel, 'No members found.');
+    for (const user of list) {
+      const item = row(`${user.name}, ${user.age}`, `${user.gender} · ${user.role} · Joined ${date(user.created_at)}`);
+      item.prepend(await signedPhoto(user.photo_path, 'admin-avatar', ''));
+      if (user.verified) item.append(node('span', 'admin-pill verified', '✦ Verified'));
+      item.append(node('span', `admin-pill ${user.is_banned ? 'warning' : 'success'}`, user.is_banned ? 'Banned' : 'Active'));
+      item.append(button('View profile', () => profileDrawer(user), 'admin-button secondary'));
+      panel.append(item);
     }
-    addPaging(people, 'users', users);
-    root.append(people);
-
-    const queue = section('Pending requests');
-    if (!requests.length) queue.append(node('p', 'admin-empty', 'No pending requests.'));
-    for (const request of requests) {
-      const item = row(request.kind === 'verification' ? 'Verification request' : 'Deletion request', `${request.user_id} · ${new Date(request.created_at).toLocaleString()}`);
+    paging(panel, 'users', list);
+    content.append(panel);
+  }
+  async function requests(kind) {
+    const verification = kind === 'verification';
+    pageHeading(verification ? 'Verifications' : 'Deletion Requests',
+      verification ? 'Review blue tick requests and verify member profiles.' : 'Review requests to permanently remove accounts.');
+    const panel = section(verification ? 'Verification queue' : 'Deletion queue', 'Pending requests');
+    const key = kind;
+    const list = checked(await range(db.from('sb_account_requests').select('*').eq('kind', kind).eq('status', 'pending')
+      .order('created_at', { ascending: false }), key)).data;
+    if (!list.length) empty(panel, 'No pending requests.');
+    for (const request of list) {
+      const profile = checked(await db.from('sb_profiles').select('id,name,photo_path').eq('id', request.user_id).maybeSingle()).data;
+      const item = row(profile ? profile.name : request.user_id, `Requested ${date(request.created_at)} · ${request.user_id}`);
+      if (verification && profile) item.prepend(await signedPhoto(profile.photo_path, 'admin-request-photo', `Photo of ${profile.name}`));
       item.append(button('Approve', async () => {
-        if (request.kind === 'deletion') return deleteAccount(request.user_id, request.id);
+        if (!verification) return deleteAccount(request.user_id, request.id);
+        if (!window.confirm('Approve this verification request?')) return;
         checked(await db.rpc('sb_admin_review_verification', { request_id: request.id, approve: true }));
-        await dashboard();
-      }));
+        await render();
+      }, 'admin-button primary'));
       item.append(button('Reject', async () => {
-        if (request.kind === 'verification') checked(await db.rpc('sb_admin_review_verification', { request_id: request.id, approve: false }));
-        else checked(await db.from('sb_account_requests').update({ status: 'rejected' }).eq('id', request.id).eq('status', 'pending'));
-        await dashboard();
-      }, 'secondary'));
-      queue.append(item);
+        if (!window.confirm('Reject this request?')) return;
+        if (verification) checked(await db.rpc('sb_admin_review_verification', { request_id: request.id, approve: false }));
+        else await updateOne('sb_account_requests', { status: 'rejected' }, [['id', request.id], ['kind', kind], ['status', 'pending']]);
+        await render();
+      }, 'admin-button secondary'));
+      panel.append(item);
     }
-    addPaging(queue, 'requests', requests);
-    root.append(queue);
-
-    const safety = section('Safety reports');
-    if (!reports.length) safety.append(node('p', 'admin-empty', 'No open reports.'));
-    for (const report of reports) {
-      const item = row(report.reason, `Reporter: ${report.reporter_id} · Reported: ${report.reported_id}`);
-      item.append(button('Resolve', async () => {
-        checked(await db.from('sb_reports').update({ status: 'resolved' }).eq('id', report.id));
-        await dashboard();
-      }, 'secondary'));
-      safety.append(item);
+    paging(panel, key, list);
+    content.append(panel);
+  }
+  async function matches() {
+    pageHeading('Matches & Activity', 'Review recent connections and conversation activity.');
+    const panel = section('Recent matches', 'Message counts are shown without conversation content');
+    const list = checked(await range(db.from('sb_matches').select('id,user_1,user_2,created_at')
+      .order('created_at', { ascending: false }), 'matches')).data;
+    const counts = list.length ? checked(await db.rpc('sb_admin_message_counts', { match_ids: list.map(match => match.id) })).data : [];
+    const byMatch = new Map(counts.map(item => [item.match_id, item.message_count]));
+    if (!list.length) empty(panel, 'No matches yet.');
+    for (const match of list) {
+      const item = row(`${match.user_1}  ↔  ${match.user_2}`, `Matched ${date(match.created_at)} · ${match.id}`);
+      item.append(node('span', 'admin-pill verified', `${byMatch.get(match.id) || 0} messages`));
+      panel.append(item);
     }
-    addPaging(safety, 'reports', reports);
-    root.append(safety);
-
-    const blockSection = section('Blocks');
-    if (!blocks.length) blockSection.append(node('p', 'admin-empty', 'No blocks.'));
-    for (const block of blocks) {
-      const item = row('Blocked profile', `${block.blocker_id} → ${block.blocked_id}`);
-      item.append(button('Remove block', async () => {
-        if (!window.confirm('Remove this block?')) return;
-        checked(await db.from('sb_blocks').delete().eq('blocker_id', block.blocker_id).eq('blocked_id', block.blocked_id));
-        await dashboard();
-      }, 'secondary'));
-      blockSection.append(item);
+    paging(panel, 'matches', list);
+    content.append(panel);
+  }
+  async function banReported(userId) {
+    if (!window.confirm('Ban this account? Administrators cannot be banned here.')) return;
+    await updateOne('sb_profiles', { is_banned: true }, [['id', userId], ['is_admin', false], ['is_banned', false]]);
+    await render();
+  }
+  async function safety() {
+    pageHeading('Safety & Reports', 'Keep your community safe with moderation tools.');
+    const panel = section('Safety center', 'Review open reports and member blocks');
+    panel.append(tabs([['reports', 'Reports'], ['blocks', 'Blocks']], state.safety, async key => {
+      state.safety = key; await render();
+    }));
+    const reports = state.safety === 'reports';
+    let query = db.from(reports ? 'sb_reports' : 'sb_blocks').select('*').order('created_at', { ascending: false });
+    if (reports) query = query.eq('status', 'open');
+    const list = checked(await range(query, state.safety)).data;
+    if (!list.length) empty(panel, reports ? 'No open reports.' : 'No blocks.');
+    for (const entry of list) {
+      if (reports) {
+        const item = row(entry.reason, `Reporter: ${entry.reporter_id} · Reported: ${entry.reported_id} · ${date(entry.created_at)}`);
+        for (const [label, status] of [['Resolve', 'resolved'], ['Dismiss', 'dismissed']]) {
+          item.append(button(label, async () => {
+            await updateOne('sb_reports', { status }, [['id', entry.id], ['status', 'open']]); await render();
+          }, 'admin-button secondary'));
+        }
+        item.append(button('Ban reported', () => banReported(entry.reported_id), 'admin-button danger'));
+        panel.append(item);
+      } else {
+        const item = row('Blocked profile', `${entry.blocker_id} → ${entry.blocked_id} · ${date(entry.created_at)}`);
+        item.append(button('Ban blocked user', () => banReported(entry.blocked_id), 'admin-button danger'));
+        item.append(button('Remove block', async () => {
+          if (!window.confirm('Remove this member-created block?')) return;
+          const result = checked(await db.from('sb_blocks').delete().eq('blocker_id', entry.blocker_id)
+            .eq('blocked_id', entry.blocked_id).select('*').maybeSingle());
+          if (!result.data) throw new Error('This block is no longer available.');
+          await render();
+        }, 'admin-button secondary'));
+        panel.append(item);
+      }
     }
-    addPaging(blockSection, 'blocks', blocks);
-    root.append(blockSection);
-    root.append(button('Refresh', dashboard, 'secondary'));
+    paging(panel, state.safety, list);
+    content.append(panel);
+  }
+  async function render() {
+    buildShell();
+    const views = { dashboard, users, verifications: () => requests('verification'), matches, safety, deletions: () => requests('deletion') };
+    await views[state.view]();
   }
   async function start() {
     login('Connecting to Supabase...');
@@ -276,8 +483,11 @@
       const session = checked(await db.auth.getSession()).data.session;
       if (!session) { login(); return; }
       await checkAdmin(session.user);
-      await dashboard();
-    } catch (error) { login(error.message || 'Unable to start the admin portal.'); }
+      await render();
+    } catch (error) {
+      if (actor) showError(error);
+      else login(error.message || 'Unable to start the admin portal.');
+    }
   }
   start();
 }());

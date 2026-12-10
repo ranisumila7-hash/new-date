@@ -155,4 +155,37 @@ $$;
 revoke all on function public.sb_admin_review_verification(bigint, boolean) from public;
 grant execute on function public.sb_admin_review_verification(bigint, boolean) to authenticated;
 
+-- A real, confirmed account and completed profile are required; do not invent
+-- dating-profile fields or let an unverified email claim administrator access.
+do $$
+declare
+  admin_id uuid;
+  confirmed_at timestamptz;
+  banned boolean;
+begin
+  begin
+    select id, email_confirmed_at into strict admin_id, confirmed_at
+    from auth.users
+    where pg_catalog.lower(email) = 'ranisumila7@gmail.com'
+    for update;
+  exception
+    when no_data_found then
+      raise exception 'Create and confirm the designated admin account and complete its profile before applying this migration';
+    when too_many_rows then
+      raise exception 'Multiple accounts match the designated admin email; resolve the ambiguity before applying this migration';
+  end;
+  if confirmed_at is null then
+    raise exception 'Confirm the designated admin account email before applying this migration';
+  end if;
+  select is_banned into banned from public.sb_profiles where id = admin_id for update;
+  if not found then
+    raise exception 'Complete the designated admin account profile before applying this migration';
+  end if;
+  if banned then
+    raise exception 'The designated admin account is banned; review its status before applying this migration';
+  end if;
+  update public.sb_profiles set is_admin = true where id = admin_id;
+end;
+$$;
+
 commit;

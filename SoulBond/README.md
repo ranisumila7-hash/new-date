@@ -33,13 +33,11 @@ Run `backend/sql/web_account_requests.sql` after `web_dashboard.sql`, first in a
 
 ### Admin portal
 
-After all five web SQL scripts and the account-request script above, apply `supabase/migrations/20261210190000_admin_panel.sql` in a test project first. The earlier web scripts are not included in the Supabase migrations folder and must already exist before applying this migration. Create the first admin only through the trusted Supabase SQL Editor:
+After all five web SQL scripts and the account-request script above, apply `supabase/migrations/20261210190000_admin_panel.sql` in a test project first. The earlier web scripts are not included in the Supabase migrations folder and must already exist before applying this migration. Before applying it, create and confirm the designated admin email account and complete its profile through onboarding. The migration promotes that existing profile without changing its details. It rolls back if the account is missing, unconfirmed, banned, ambiguous, or has no profile; it does not create an account or invent profile details.
 
-```sql
-update public.sb_profiles set is_admin = true where id = '<admin auth user UUID>';
-```
+Apply `supabase/migrations/20261210200000_admin_roles.sql` next, first in a test project. It migrates existing administrators to the `admin` role and keeps the legacy `is_admin` flag in sync. Only active administrators can access the portal and change roles or moderation flags. The `moderator` role is a label for now; it does not grant admin access or moderation permissions.
 
-Visit `/admin` and sign in with that user's email and password. The portal uses a separate browser session and displays current database counts, users, pending requests, reports and blocks. Verification is backed by `sb_verified_profiles`; banning restricts database and storage access as well as discovery. Existing signed photo URLs remain valid until expiry.
+Visit `/admin` and sign in with that user's email and password. The portal uses a separate browser session and provides dashboard, member, verification, match activity, safety and deletion views. Match activity exposes message counts, not message content. The member profile currently stores one photo and no city; its interests come from profile vibes. Verification is backed by `sb_verified_profiles`; banning restricts database and storage access as well as discovery. Existing signed photo URLs remain valid until expiry.
 
 Permanent deletion requires the server-only `SUPABASE_SERVICE_ROLE_KEY` and `EXPO_PUBLIC_SUPABASE_URL` environment variables on Vercel. Never expose the service-role key through a public-prefixed variable, browser code, or source control. The endpoint verifies the caller's Supabase session and administrator status, bans the target, deletes their profile photos, and then deletes the Auth user and related cascading records. Admin accounts cannot be deleted through this endpoint. For local `test-server.js`, supply those two server environment variables before starting the process. A failed deletion may leave the account banned; retry it after resolving the error. A server interruption may leave a deletion request in `processing`; inspect the account and storage before manually returning that request to `pending` in the SQL Editor.
 
