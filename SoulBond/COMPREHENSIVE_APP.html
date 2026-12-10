@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoulBond - Dating App</title>
+    <style>
+        :root { --rose: #c94f68; --ink: #2d2437; --muted: #756c7c; --cream: #fbf8f7; --line: #eee5e7; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--cream); color: var(--ink); }
+        .navbar { background: #fdfafa; padding: 17px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: none; position: relative; z-index: 20; }
+        .brand { width: auto; margin: 0; padding: 8px 0; background: none; font-size: 1.05em; color: #2d2437; text-transform: uppercase; letter-spacing: .8px; white-space: nowrap; }
+        .nav-links { display: flex; gap: 4px; align-items: center; }
+        .nav-links button { width: auto; margin: 0; background: transparent; color: #5f5666; border: none; padding: 9px 11px; border-radius: 8px; cursor: pointer; font-size: .88em; font-weight: 700; }
+        .nav-links button:hover, .nav-links button.active { background: #f7ecef; color: var(--rose); }
+        .page { display: none; }
+        .page.active { display: block; }
+        .container { max-width: 1180px; margin: 0 auto; padding: 32px 20px; }
+        .card { background: white; border-radius: 18px; padding: 28px; margin: 20px 0; box-shadow: 0 12px 35px rgba(70,49,78,.08); }
+        input, textarea, select { width: 100%; padding: 13px 14px; margin: 8px 0 14px; border: 1px solid #dfd7df; border-radius: 10px; font-size: 1em; background: #fff; color: var(--ink); }
+        input:focus, textarea:focus, select:focus { outline: 2px solid rgba(201,79,104,.16); border-color: var(--rose); }
+        button { width: 100%; padding: 13px 16px; margin: 10px 0; background: var(--rose); color: white; border: none; border-radius: 10px; cursor: pointer; font-size: 1em; font-weight: 800; }
+        button:hover { opacity: .92; transform: translateY(-1px); }
+        .btn-secondary { background: #f1edf2; color: var(--ink); }
+        .error { color: #b22c43; background: #fff0f2; padding: 10px 12px; border-radius: 8px; font-size: .9em; }
+        .success { color: #23744a; background: #edf8f1; padding: 10px 12px; border-radius: 8px; font-size: .9em; }
+        .text-center { text-align: center; }
+        .profile-card { background: white; border-radius: 15px; padding: 20px; margin: 15px 0; border: 2px solid #eadde1; }
+        .badge { display: inline-block; background: #4caf50; color: white; padding: 5px 10px; border-radius: 20px; font-size: .8em; margin: 5px 2px; }
+        .chat-box { background: white; border-radius: 10px; padding: 15px; margin: 10px 0; max-height: 300px; overflow-y: auto; border: 1px solid #ddd; }
+        .message { background: #f0f0f0; padding: 10px; margin: 5px 0; border-radius: 8px; }
+        .message.own { background: var(--rose); color: white; }
+        .qr-code { text-align: center; margin: 20px 0; }
+        .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; }
+        .stat-card { background: linear-gradient(135deg, var(--rose), #7c4d74); color: white; padding: 20px; border-radius: 10px; text-align: center; }
+        .stat-card h4 { font-size: 1.5em; }
+        .stat-card p { font-size: .9em; opacity: .9; }
+        h2 { color: var(--ink); margin-bottom: 20px; }
+        h3 { color: #1E3A5F; margin-top: 15px; margin-bottom: 10px; }
+        .form-group { margin: 15px 0; }
+        label { display: block; font-weight: 800; margin-bottom: 5px; color: #4e4654; }
+        small { display: block; color: #999; margin-top: 5px; }
+        #home { min-height: 610px; background: radial-gradient(circle at 82% 40%, rgba(255,255,255,.12), transparent 20%), linear-gradient(135deg, #ff5a63 0%, #ef4d57 58%, #d84a57 100%); overflow: hidden; }
+        .landing-shell { max-width: 1180px; min-height: 610px; margin: 0 auto; display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 20px; padding: 48px 28px 64px; }
+        .eyebrow { color: rgba(255,255,255,.85); font-size: .78em; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 18px; }
+        .hero-title { font-family: 'Brush Script MT', 'Segoe Script', cursive; font-size: clamp(62px, 7vw, 94px); line-height: .96; letter-spacing: -3px; color: white; margin-bottom: 18px; max-width: 680px; }
+        .hero-title em { color: white; font-style: normal; }
+        .hero-copy { max-width: 500px; color: rgba(255,255,255,.88); font-size: 1.08em; line-height: 1.55; margin-bottom: 22px; }
+        .hero-actions { display: flex; gap: 12px; max-width: 340px; }
+        .hero-actions button { margin: 0; }
+        .hero-actions button:first-child { background: white; color: #df4e5a; }
+        .outline-button { background: transparent; color: white; border: 1px solid rgba(255,255,255,.75); }
+        .trust-row { display: flex; gap: 24px; margin-top: 30px; color: rgba(255,255,255,.9); font-size: .86em; font-weight: 700; }
+        .trust-row span { display: flex; align-items: center; gap: 7px; }
+        .hero-visual { position: relative; min-height: 515px; display: flex; align-items: center; justify-content: center; }
+        .hero-visual::before { content: ''; position: absolute; width: 130px; height: 130px; left: 0; top: 55px; background: rgba(255,255,255,.15); border-radius: 50%; box-shadow: 45px -20px 0 8px rgba(255,255,255,.10), 95px 10px 0 -30px rgba(255,255,255,.18); }
+        .hero-visual::after { content: '♥  ♥  ♥'; position: absolute; left: 10px; bottom: 92px; color: rgba(255,255,255,.95); font-size: 46px; letter-spacing: 18px; transform: rotate(-8deg); text-shadow: 0 10px 20px rgba(149,40,57,.12); }
+        .photo-card { width: 268px; height: 470px; overflow: hidden; border: 9px solid #32323a; border-radius: 38px; background: linear-gradient(145deg,#ffadb5,#d85867); box-shadow: 18px 25px 0 rgba(99,46,54,.12), 0 28px 55px rgba(99,46,54,.28); position: relative; transform: rotate(8deg); z-index: 2; }
+        .photo-card::before { content: ''; position: absolute; z-index: 3; top: 0; left: 82px; width: 86px; height: 20px; background: #32323a; border-radius: 0 0 12px 12px; }
+        .photo-card::after { content: 'SOULBOND'; position: absolute; z-index: 3; left: 0; right: 0; top: 44px; color: white; text-align: center; font-size: 11px; letter-spacing: 2px; font-weight: 900; }
+        .photo-card img { width: 100%; height: 58%; margin-top: 138px; object-fit: cover; display: block; filter: grayscale(.12) contrast(1.02); }
+        .match-chip { display: none; }
+        .auth-layout { max-width: 1080px; min-height: calc(100vh - 68px); margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 65px; padding: 38px 24px; }
+        .auth-card { background: white; border: 1px solid #f0e7ea; border-radius: 20px; box-shadow: 0 18px 50px rgba(74,48,83,.10); padding: 34px; max-width: 470px; width: 100%; justify-self: end; }
+        .auth-card h2 { font-family: Georgia, serif; font-size: 36px; margin-bottom: 8px; }
+        .auth-card .subtitle { color: var(--muted); margin-bottom: 22px; }
+        .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #f6f1f3; border-radius: 10px; padding: 4px; margin-bottom: 20px; }
+        .auth-tabs button { margin: 0; background: transparent; color: #766c79; border-radius: 8px; }
+        .auth-tabs button.active { background: white; color: var(--rose); box-shadow: 0 2px 8px rgba(70,48,70,.08); }
+        .auth-panel { display: none; }
+        .auth-panel.active { display: block; }
+        .password-row { position: relative; }
+        .password-row input { padding-right: 48px; }
+        .forgot-link { display: block; text-align: right; color: var(--rose); background: none; width: auto; margin: -5px 0 12px auto; padding: 4px; font-size: .86em; }
+        .auth-aside { max-width: 460px; }
+        .auth-aside h2 { font-family: Georgia, serif; font-size: 48px; line-height: 1.08; }
+        .auth-aside p { color: var(--muted); line-height: 1.7; margin: 18px 0; }
+        .feature-list { display: grid; gap: 12px; }
+        .feature-list div { background: white; border: 1px solid #efe6e9; border-radius: 12px; padding: 14px 16px; font-weight: 800; }
+        .story-section { min-height: calc(100vh - 70px); background: #fff; padding: 82px 28px; }
+        .story-grid { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 65px; align-items: center; }
+        .story-copy .eyebrow { color: var(--rose); }
+        .story-copy h2 { font-family: Georgia, serif; font-size: 52px; line-height: 1.05; margin-bottom: 20px; }
+        .story-copy p { color: var(--muted); line-height: 1.8; font-size: 1.02em; }
+        .story-copy p + p { margin-top: 16px; }
+        .story-copy button { width: auto; margin-top: 24px; padding: 14px 22px; }
+        .story-photos { height: 420px; position: relative; }
+        .story-photo { position: absolute; width: 55%; height: 360px; object-fit: cover; border-radius: 28px; box-shadow: 0 18px 45px rgba(73,48,70,.16); }
+        .story-photo.woman { right: 0; top: 60px; }
+        .story-photo.man { left: 0; top: 0; }
+        .support-layout { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: .8fr 1.2fr; gap: 28px; }
+        .support-intro { background: linear-gradient(135deg, #ff6570, #d94b62); color: white; border-radius: 18px; padding: 30px; }
+        .support-intro h2 { color: white; }
+        .support-intro p { line-height: 1.7; opacity: .9; }
+        .support-box { background: white; border: 1px solid #eee2e6; border-radius: 18px; padding: 28px; box-shadow: 0 12px 35px rgba(70,49,78,.08); }
+        .support-status { display: grid; gap: 10px; margin-top: 18px; }
+        .support-ticket { background: #fff8f9; border: 1px solid #f1dce1; border-radius: 12px; padding: 14px; }
+        .support-ticket strong { display: block; margin-bottom: 5px; }
+        .admin-tickets { display: grid; gap: 12px; margin-top: 18px; }
+        .admin-ticket { border: 1px solid #eadfe3; border-radius: 12px; padding: 16px; }
+        .admin-ticket textarea { margin-bottom: 6px; }
+        .admin-ticket button { margin: 4px 0 0; }
+        @media (max-width: 850px) {
+            .navbar { padding: 14px 20px; }
+            .landing-shell, .auth-layout, .story-grid, .support-layout { grid-template-columns: 1fr; gap: 28px; }
+            .landing-shell { min-height: auto; padding: 55px 24px; }
+            .hero-title { font-size: clamp(50px, 11vw, 70px); }
+            .hero-visual { min-height: 400px; }
+            .photo-card { width: 220px; height: 380px; }
+            .photo-card::before { left: 58px; }
+            .photo-card img { margin-top: 110px; }
+            .story-section { padding: 55px 24px; }
+            .story-copy h2 { font-size: clamp(36px, 9vw, 52px); }
+            .story-photos { height: 340px; }
+            .story-photo { height: 280px; }
+            .auth-aside { display: none; }
+            .auth-card { justify-self: center; }
+        }
+        @media (max-width: 400px) {
+            .navbar { padding: 12px; }
+            .nav-links button { padding: 9px 7px; }
+            .hero-actions { flex-direction: column; }
+            .trust-row { flex-wrap: wrap; gap: 12px; }
+            .auth-card, .support-box { padding: 22px; }
+        }
+    </style>
+    <link rel="stylesheet" href="/web-dashboard.css">
+</head>
+<body>
+    <div class="navbar">
+        <button class="brand" onclick="switchPage('home')" aria-label="SoulBond home">♥ SoulBond</button>
+        <div class="nav-links">
+            <button onclick="switchPage('discover')" class="nav-btn" data-i18n="discover">Discover</button>
+            <button onclick="switchPage('support')" class="nav-btn" data-i18n="support">Support</button>
+            <select class="language-switch" aria-label="Language"><option value="en">English</option><option value="hi">हिंदी</option><option value="ur">اردو</option></select>
+        </div>
+    </div>
+
+    <!-- HOME PAGE -->
+    <div id="home" class="page active">
+        <main class="landing-shell">
+            <section>
+                <div class="eyebrow hero-eyebrow"><span class="hero-eyebrow-dot"></span><span data-i18n="meaningful">Meaningful relationships</span></div>
+                <h1 class="hero-title" data-i18n="heroTitle">A love story waiting to begin.</h1>
+                <p class="hero-copy" data-i18n="heroCopy">Sometimes one honest conversation changes everything. SoulBond brings together people ready for trust, commitment, and a life shared.</p>
+                <div id="home-status" role="status" aria-live="polite"></div>
+                <div class="hero-actions">
+                    <button onclick="openAuth('signup')" data-i18n="createAccount">Create your account</button>
+                    <button class="outline-button" onclick="switchPage('support')" data-i18n="needHelp">Need help?</button>
+                </div>
+                <div class="trust-row">
+                    <span data-i18n="connections">✓ Meaningful connections</span>
+                    <span data-i18n="intentions">♥ Serious intentions</span>
+                </div>
+            </section>
+            <section class="hero-visual" aria-label="Featured match">
+                <div class="hero-glow"></div>
+                <div class="hero-profile">
+                    <img src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=900&q=88" alt="Couple holding hands in a loving moment">
+                    <div class="hero-profile-overlay">
+                        <span class="hero-example" data-i18n="examplePreview">A little preview</span>
+                        <strong data-i18n="heroCardTitle">A good story starts here.</strong>
+                        <span data-i18n="heroCardCopy">Make room for something real.</span>
+                    </div>
+                </div>
+                <div class="hero-note hero-note-top"><span class="hero-note-icon">✦</span><div><strong data-i18n="heroNoteTitle">A new connection</strong><small data-i18n="heroNoteCopy">Someone worth getting to know</small></div></div>
+                <div class="hero-note hero-note-bottom"><span class="hero-note-heart">♥</span><div><strong data-i18n="heroNoteSecond">Your kind of connection</strong><small data-i18n="examplePreview">A little preview</small></div></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- DISCOVER PAGE -->
+    <div id="discover" class="page">
+        <section class="story-section">
+            <div class="story-grid">
+                <div class="story-copy">
+                    <div class="eyebrow" data-i18n="why">Why SoulBond</div>
+                    <h2 data-i18n="storyTitle">More than a match. A reason to stay.</h2>
+                    <p data-i18n="storyOne">After a long day, it is comforting to have someone who listens, shares your laughter, and stays beside you through uncertain moments. Small acts of kindness can begin a beautiful story.</p>
+                    <p data-i18n="storyTwo">A partnership built on respect, trust, and shared dreams gives both people room to grow and support one another.</p>
+                    <div class="story-values">
+                        <div><span>✦</span><strong data-i18n="valueOne">Be yourself</strong><small data-i18n="valueOneCopy">Show up as you are.</small></div>
+                        <div><span>♡</span><strong data-i18n="valueTwo">Connect with care</strong><small data-i18n="valueTwoCopy">Make space for real conversation.</small></div>
+                    </div>
+                    <button onclick="openAuth('signup')" data-i18n="startStory">Start your story</button>
+                </div>
+                <div class="story-photos">
+                    <img class="story-photo man" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=700&q=85" alt="Thoughtful man">
+                    <img class="story-photo woman" src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=700&q=85" alt="Confident woman">
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- USER LOGIN PAGE -->
+    <div id="login" class="page">
+        <div class="auth-layout">
+            <aside class="auth-aside">
+                <div class="eyebrow" data-i18n="startReal">Start something real</div>
+                <h2 data-i18n="partner">Your life partner may be closer than you think.</h2>
+                <p data-i18n="partnerCopy">Create a profile and discover meaningful connections.</p>
+                <div class="feature-list">
+                    <div data-i18n="featureOne">✓ Meaningful matches</div>
+                    <div data-i18n="featureTwo">✓ Conversations with your matches</div>
+                    <div data-i18n="featureThree">✓ Built for serious relationships</div>
+                </div>
+                <div class="auth-photo-card" aria-hidden="true">
+                    <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&amp;fit=crop&amp;w=400&amp;q=80" alt="">
+                    <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&amp;fit=crop&amp;w=400&amp;q=80" alt="">
+                    <span>♥</span>
+                </div>
+            </aside>
+            <div class="auth-card">
+                <h2 data-i18n="welcome">Welcome to SoulBond</h2>
+                <p class="subtitle" data-i18n="authSubtitle">Sign in or create a new account.</p>
+                <div class="auth-tabs">
+                    <button id="signin-tab" class="active" onclick="showAuthPanel('signin')" data-i18n="signIn">Sign in</button>
+                    <button id="signup-tab" onclick="showAuthPanel('signup')" data-i18n="createAccount">Create account</button>
+                </div>
+
+                <div id="signin-panel" class="auth-panel active">
+                    <div class="form-group">
+                        <label for="signin-identity" data-i18n="email">Email address</label>
+                        <input type="email" id="signin-identity" placeholder="you@example.com" autocomplete="email">
+                    </div>
+                    <div class="form-group password-row">
+                        <label data-i18n="password">Password</label>
+                        <input type="password" id="signin-password" placeholder="Enter your password" data-i18n-placeholder="enterPassword" autocomplete="current-password">
+                    </div>
+                    <button class="forgot-link" onclick="showAuthPanel('forgot')" data-i18n="forgot">Forgot password?</button>
+                    <button onclick="signIn()" data-i18n="signIn">Sign in</button>
+                    <div id="signin-status" style="margin-top:12px;"></div>
+                </div>
+
+                <div id="signup-panel" class="auth-panel">
+                    <div class="form-group">
+                        <label data-i18n="fullName">Full name</label>
+                        <input type="text" id="signup-name" placeholder="Enter your full name" data-i18n-placeholder="enterName">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="email">Email address</label>
+                        <input type="email" id="signup-email" placeholder="you@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-mobile" data-i18n="mobile">Mobile number (Optional)</label>
+                        <div class="phone-input">
+                            <select id="signup-country-code" aria-label="Country calling code">
+                                <option value="" data-i18n="code">Code</option>
+                                <option value="+1">+1 (US/Canada)</option>
+                                <option value="+7">+7 (Russia/Kazakhstan)</option>
+                                <option value="+20">+20 (Egypt)</option>
+                                <option value="+27">+27 (South Africa)</option>
+                                <option value="+31">+31 (Netherlands)</option>
+                                <option value="+33">+33 (France)</option>
+                                <option value="+34">+34 (Spain)</option>
+                                <option value="+39">+39 (Italy)</option>
+                                <option value="+41">+41 (Switzerland)</option>
+                                <option value="+43">+43 (Austria)</option>
+                                <option value="+44">+44 (UK)</option>
+                                <option value="+46">+46 (Sweden)</option>
+                                <option value="+49">+49 (Germany)</option>
+                                <option value="+52">+52 (Mexico)</option>
+                                <option value="+55">+55 (Brazil)</option>
+                                <option value="+60">+60 (Malaysia)</option>
+                                <option value="+61">+61 (Australia)</option>
+                                <option value="+62">+62 (Indonesia)</option>
+                                <option value="+63">+63 (Philippines)</option>
+                                <option value="+64">+64 (New Zealand)</option>
+                                <option value="+65">+65 (Singapore)</option>
+                                <option value="+66">+66 (Thailand)</option>
+                                <option value="+81">+81 (Japan)</option>
+                                <option value="+82">+82 (South Korea)</option>
+                                <option value="+86">+86 (China)</option>
+                                <option value="+90">+90 (Turkey)</option>
+                                <option value="+91">+91 (India)</option>
+                                <option value="+92">+92 (Pakistan)</option>
+                                <option value="+93">+93 (Afghanistan)</option>
+                                <option value="+94">+94 (Sri Lanka)</option>
+                                <option value="+98">+98 (Iran)</option>
+                                <option value="+234">+234 (Nigeria)</option>
+                                <option value="+254">+254 (Kenya)</option>
+                                <option value="+353">+353 (Ireland)</option>
+                                <option value="+351">+351 (Portugal)</option>
+                                <option value="+880">+880 (Bangladesh)</option>
+                                <option value="+855">+855 (Cambodia)</option>
+                                <option value="+852">+852 (Hong Kong)</option>
+                                <option value="+960">+960 (Maldives)</option>
+                                <option value="+966">+966 (Saudi Arabia)</option>
+                                <option value="+971">+971 (UAE)</option>
+                                <option value="+974">+974 (Qatar)</option>
+                                <option value="+977">+977 (Nepal)</option>
+                                <option value="other" data-i18n="otherCode">Other code</option>
+                            </select>
+                            <input type="text" id="signup-other-code" placeholder="+123" aria-label="Other country calling code" maxlength="4" hidden>
+                            <input type="tel" id="signup-mobile" placeholder="Enter phone number" data-i18n-placeholder="mobilePlaceholder" inputmode="numeric" maxlength="15" autocomplete="tel-national">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="createPassword">Create password</label>
+                        <input type="password" id="signup-password" placeholder="At least 8 characters" data-i18n-placeholder="passwordLength">
+                    </div>
+                    <button onclick="createAccount()" data-i18n="createAccount">Create account</button>
+                    <div id="signup-status" style="margin-top:12px;"></div>
+                </div>
+
+                <div id="forgot-panel" class="auth-panel">
+                    <div class="form-group">
+                        <label for="forgot-identity" data-i18n="registeredEmail">Registered email address</label>
+                        <input type="email" id="forgot-identity" placeholder="you@example.com" autocomplete="email">
+                    </div>
+                    <button onclick="sendResetLink()" data-i18n="sendReset">Send reset link</button>
+                    <button class="btn-secondary" onclick="showAuthPanel('signin')" data-i18n="backSignIn">Back to sign in</button>
+                    <div id="forgot-status" style="margin-top:12px;"></div>
+                </div>
+                <div id="reset-panel" class="auth-panel">
+                    <label for="reset-password" data-i18n="newPassword">New password</label>
+                    <input type="password" id="reset-password" autocomplete="new-password" placeholder="At least 8 characters" data-i18n-placeholder="passwordLength">
+                    <button onclick="updatePassword()" data-i18n="updatePassword">Update password</button>
+                    <div id="reset-status" role="status" aria-live="polite"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="onboarding" class="page">
+        <main class="setup-shell">
+            <div class="setup-header">
+                <select class="language-switch" aria-label="Language"><option value="en">English</option><option value="hi">हिंदी</option><option value="ur">اردو</option></select>
+                <span data-i18n="profileKicker">YOUR SOULBOND PROFILE</span>
+                <h1 id="setup-title" data-i18n="setupTitle">Let your story begin.</h1>
+                <p data-i18n="setupCopy">Tell us a little about yourself so others can get to know you.</p>
+            </div>
+            <form id="profile-form" class="setup-card">
+                <label for="profile-photo" data-i18n="profilePhoto">Profile photo</label>
+                <div class="photo-upload">
+                    <img id="photo-preview" alt="Profile photo preview" hidden>
+                    <div><input id="profile-photo" type="file" accept="image/jpeg,image/png,image/webp">
+                    <small data-i18n="photoHelp">JPEG, PNG or WebP, up to 5 MB. Photos are compressed before upload.</small></div>
+                </div>
+                <label for="profile-name" data-i18n="fullName">Full name</label>
+                <input id="profile-name" type="text" maxlength="100" required autocomplete="name">
+                <label for="profile-age" data-i18n="age">Age</label>
+                <input id="profile-age" type="number" min="18" max="120" required>
+                <div class="setup-row">
+                    <div><label for="profile-gender" data-i18n="gender">Gender</label>
+                    <select id="profile-gender" required><option value="" data-i18n="select">Select</option><option value="Man" data-i18n="man">Man</option><option value="Woman" data-i18n="woman">Woman</option><option value="Non-binary" data-i18n="nonbinary">Non-binary</option></select></div>
+                    <div><label for="profile-interest" data-i18n="interested">Interested in</label>
+                    <select id="profile-interest" required><option value="" data-i18n="select">Select</option><option value="Man" data-i18n="man">Man</option><option value="Woman" data-i18n="woman">Woman</option><option value="Non-binary" data-i18n="nonbinary">Non-binary</option><option value="Everyone" data-i18n="everyone">Everyone</option></select></div>
+                </div>
+                <label for="profile-bio" data-i18n="aboutYou">A little about you</label>
+                <textarea id="profile-bio" rows="4" maxlength="1000" required placeholder="Share what makes you, you..." data-i18n-placeholder="bioPlaceholder"></textarea>
+                <label for="profile-intention" data-i18n="lookingFor">Looking for</label>
+                <select id="profile-intention"><option value="" data-i18n="notSpecified">Not specified</option><option value="Serious Relationship" data-i18n="seriousRelationship">Serious relationship</option><option value="Marriage" data-i18n="marriage">Marriage</option><option value="Casual" data-i18n="casual">Casual</option><option value="Friends" data-i18n="friends">Friends</option></select>
+                <fieldset class="choice-field"><legend data-i18n="yourVibes">Your interests</legend><div class="filter-chips">
+                    <label><input type="checkbox" name="profile-vibe" value="Travel"><span data-i18n="travel">Travel</span></label><label><input type="checkbox" name="profile-vibe" value="Coffee"><span data-i18n="coffee">Coffee</span></label><label><input type="checkbox" name="profile-vibe" value="Fitness"><span data-i18n="fitness">Fitness</span></label><label><input type="checkbox" name="profile-vibe" value="Music"><span data-i18n="music">Music</span></label><label><input type="checkbox" name="profile-vibe" value="Movies"><span data-i18n="movies">Movies</span></label><label><input type="checkbox" name="profile-vibe" value="Foodie"><span data-i18n="foodie">Foodie</span></label><label><input type="checkbox" name="profile-vibe" value="Art"><span data-i18n="art">Art</span></label><label><input type="checkbox" name="profile-vibe" value="Gaming"><span data-i18n="gaming">Gaming</span></label>
+                </div></fieldset>
+                <button type="submit" id="profile-save" data-i18n="saveContinue">Save &amp; continue</button>
+                <button type="button" class="btn-secondary" id="profile-cancel" hidden data-i18n="cancel">Cancel</button>
+                <div id="profile-form-status" role="status" aria-live="polite"></div>
+            </form>
+        </main>
+    </div>
+
+    <div id="dashboard" class="page">
+        <main class="dashboard-shell">
+            <header class="dashboard-header"><button class="dashboard-brand" onclick="dashboardTab('discover')"><span>♥</span> soulbond</button><div class="dashboard-header-actions"><span id="dashboard-greeting"></span><button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch to dark theme" title="Switch to dark theme">☾</button><select class="language-switch" aria-label="Language"><option value="en">EN</option><option value="hi">हिंदी</option><option value="ur">اردو</option></select></div></header>
+            <div id="dashboard-status" role="status" aria-live="polite"></div>
+            <section id="dash-discover" class="dash-panel">
+                <div class="dash-heading discover-heading"><div><span class="dash-kicker" data-i18n="discoverKicker">A LITTLE CLOSER TO LOVE</span><h1 data-i18n="discover">Discover</h1></div><button type="button" id="open-filters" class="filter-trigger" aria-label="Discovery filters" data-i18n-aria-label="filterTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3m4 0h9M4 17h9m4 0h3"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button></div>
+                <div id="discovery-card"></div>
+            </section>
+            <section id="dash-matches" class="dash-panel" hidden>
+                <div id="matches-heading" class="dash-heading"><span class="dash-kicker" data-i18n="chatKicker">MEANINGFUL CONVERSATIONS</span><h1 data-i18n="matches">Matches &amp; chat</h1><p data-i18n="matchesCopy">Your mutual connections live here.</p></div>
+                <div id="matches-overview">
+                    <div id="match-rail-section" hidden>
+                        <h2 class="section-label" data-i18n="yourConnections">Your connections</h2>
+                        <div id="match-rail" class="match-rail"></div>
+                        <h2 class="section-label" data-i18n="conversations">Conversations</h2>
+                    </div>
+                    <div id="matches-list"></div>
+                </div>
+                <div id="chat-panel" class="conversation" hidden>
+                    <button class="chat-back" onclick="closeDashboardChat()" data-i18n="backMatches">← Back to matches</button>
+                    <div class="conversation-header">
+                        <img id="conversation-avatar" alt="">
+                        <div><h2 id="conversation-title"></h2><span data-i18n="yourMatch">Your match</span></div>
+                    </div>
+                    <div class="safety-actions"><button type="button" id="block-user" class="btn-secondary" data-i18n="block">Block user</button><button type="button" id="report-user" class="btn-secondary" data-i18n="report">Report user</button></div>
+                    <div id="conversation-messages" class="conversation-messages" aria-live="polite"></div>
+                    <form id="conversation-form" class="conversation-form"><input id="conversation-input" maxlength="2000" required placeholder="Write a message..." data-i18n-placeholder="messagePlaceholder" aria-label="Message"><button type="submit" data-i18n="send">Send</button></form>
+                </div>
+            </section>
+            <section id="dash-likes" class="dash-panel" hidden>
+                <div class="dash-heading"><span class="dash-kicker" data-i18n="likesKicker">A LITTLE SPARK</span><h1 data-i18n="likes">Likes</h1><p data-i18n="likesCopy">People who would like to get to know you.</p></div>
+                <div id="likes-list"></div>
+            </section>
+            <section id="dash-profile" class="dash-panel" hidden>
+                <div class="dash-heading"><span class="dash-kicker" data-i18n="yourStory">YOUR STORY</span><h1 data-i18n="myProfile">My profile</h1><p data-i18n="profileCopy">Your details and discovery preferences.</p></div>
+                <div id="dashboard-profile"></div>
+                <div id="profile-edit-slot"></div>
+                <label for="profile-language" data-i18n="language">Language</label>
+                <select id="profile-language" class="language-switch"><option value="en">English</option><option value="hi">हिंदी</option><option value="ur">اردو</option></select>
+                <section class="location-settings">
+                    <h2 data-i18n="nearbyTitle">Nearby discovery</h2>
+                    <p data-i18n="locationHelp">Optional: choose your country and share your location, rounded to 0.1 degrees before upload and stored until removed. Other members may infer your general area. Nearby profiles appear first, then your country, then the world. Matches still require mutual likes.</p>
+                    <label for="location-country" data-i18n="country">Country</label>
+                    <select id="location-country"></select>
+                    <button type="button" id="location-enable" data-i18n="enableNearby">Enable nearby discovery</button>
+                    <button type="button" id="location-disable" class="btn-secondary" data-i18n="removeLocation">Remove location &amp; use global</button>
+                    <div id="location-status" role="status" aria-live="polite"></div>
+                </section>
+                <button id="edit-profile" data-i18n="editProfile">Edit profile &amp; preferences</button>
+                <button id="logout" class="btn-secondary" data-i18n="logout">Log out</button>
+            </section>
+        </main>
+        <nav class="bottom-nav" aria-label="Dashboard navigation">
+            <button type="button" data-tab="discover" onclick="dashboardTab('discover')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5 13.9 8l5.6 1.9-5.6 1.9-1.9 5.6-1.9-5.6L4.5 9.9 10.1 8 12 2.5Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg><span data-i18n="discover">Discover</span></button>
+            <button type="button" data-tab="matches" onclick="dashboardTab('matches')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><span data-i18n="matches">Matches &amp; Chat</span></button>
+            <button type="button" data-tab="likes" onclick="dashboardTab('likes')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 4.9a5.4 5.4 0 0 0-7.6 0L12 6.1l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.5a5.4 5.4 0 0 0 0-7.6Z"/></svg><span data-i18n="likes">Likes</span></button>
+            <button type="button" data-tab="profile" onclick="dashboardTab('profile')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0H4.5Z"/></svg><span data-i18n="profile">Profile</span></button>
+        </nav>
+    </div>
+
+    <dialog id="filter-dialog" class="filter-dialog" aria-labelledby="filter-title">
+        <div class="filter-sheet-header"><button type="button" id="reset-filters" class="filter-reset" data-i18n="reset">Reset</button><h2 id="filter-title" data-i18n="filterTitle">Discovery filters</h2><button type="button" id="close-filters" class="filter-close" aria-label="Close" data-i18n-aria-label="close">×</button></div>
+        <form id="age-filter">
+            <fieldset class="choice-field"><legend data-i18n="showMe">Show me</legend><div class="filter-chips segmented">
+                <label><input type="radio" name="filter-gender" value="Woman"><span data-i18n="women">Women</span></label><label><input type="radio" name="filter-gender" value="Man"><span data-i18n="men">Men</span></label><label><input type="radio" name="filter-gender" value="Everyone" checked><span data-i18n="everyone">Everyone</span></label>
+            </div><small data-i18n="genderHelp">Your profile preferences still apply.</small></fieldset>
+            <fieldset class="choice-field"><legend data-i18n="lookingFor">Looking for</legend><div class="filter-chips">
+                <label><input type="radio" name="filter-intention" value="Any" checked><span data-i18n="any">Any</span></label><label><input type="radio" name="filter-intention" value="Serious Relationship"><span data-i18n="seriousRelationship">Serious relationship</span></label><label><input type="radio" name="filter-intention" value="Marriage"><span data-i18n="marriage">Marriage</span></label><label><input type="radio" name="filter-intention" value="Casual"><span data-i18n="casual">Casual</span></label><label><input type="radio" name="filter-intention" value="Friends"><span data-i18n="friends">Friends</span></label>
+            </div></fieldset>
+            <fieldset class="choice-field"><legend data-i18n="vibes">Interests / vibes</legend><div class="filter-chips">
+                <label><input type="checkbox" name="filter-vibe" value="Travel"><span data-i18n="travel">Travel</span></label><label><input type="checkbox" name="filter-vibe" value="Coffee"><span data-i18n="coffee">Coffee</span></label><label><input type="checkbox" name="filter-vibe" value="Fitness"><span data-i18n="fitness">Fitness</span></label><label><input type="checkbox" name="filter-vibe" value="Music"><span data-i18n="music">Music</span></label><label><input type="checkbox" name="filter-vibe" value="Movies"><span data-i18n="movies">Movies</span></label><label><input type="checkbox" name="filter-vibe" value="Foodie"><span data-i18n="foodie">Foodie</span></label><label><input type="checkbox" name="filter-vibe" value="Art"><span data-i18n="art">Art</span></label><label><input type="checkbox" name="filter-vibe" value="Gaming"><span data-i18n="gaming">Gaming</span></label>
+            </div><small data-i18n="vibesHelp">Profiles matching at least one selected interest.</small></fieldset>
+            <h3 data-i18n="ageRange">Age range</h3>
+            <div class="filter-ages"><div><label for="age-min" data-i18n="minAge">Minimum age</label><input id="age-min" type="number" min="18" max="80" value="18" required></div><div><label for="age-max" data-i18n="maxAge">Maximum age</label><input id="age-max" type="number" min="18" max="80" value="45" required></div></div>
+            <div class="distance-header"><label for="distance-max" data-i18n="maxDistance">Max distance</label><output id="distance-value" for="distance-max">50 km</output></div>
+            <input id="distance-max" type="range" min="10" max="500" step="10" value="50" aria-describedby="distance-help">
+            <p id="distance-help"></p>
+            <label class="filter-switch"><span data-i18n="verifiedOnly">Verified profiles only (✓)</span><input id="filter-verified" type="checkbox" role="switch"></label>
+            <label class="filter-switch"><span data-i18n="activeOnly">Active recently</span><input id="filter-active" type="checkbox" role="switch" aria-describedby="active-help"></label>
+            <small id="active-help" data-i18n="activeHelp">Active in the last 7 days.</small>
+            <div id="filter-status" role="status" aria-live="polite"></div>
+            <button type="submit" data-i18n="applyFilter">Apply filter</button>
+        </form>
+    </dialog>
+
+    <dialog id="like-preview" class="like-preview">
+        <button type="button" id="like-preview-close" class="like-preview-close" aria-label="Close" data-i18n-aria-label="close">×</button>
+        <img id="like-preview-photo" alt="">
+        <div class="like-preview-content">
+            <h2 id="like-preview-name"></h2>
+            <h3 data-i18n="aboutYou">A little about you</h3>
+            <p id="like-preview-bio"></p>
+            <button type="button" id="like-preview-back" data-i18n="likeBack">Like back</button>
+        </div>
+    </dialog>
+
+    <dialog id="safety-dialog">
+        <form id="safety-form">
+            <h2 id="safety-title"></h2>
+            <p id="safety-copy"></p>
+            <div id="report-fields" hidden>
+                <label for="report-reason" data-i18n="reportReason">Reason for report</label>
+                <textarea id="report-reason" maxlength="1000" rows="4" data-i18n-placeholder="reportPlaceholder" placeholder="Describe your concern"></textarea>
+            </div>
+            <div id="safety-status" role="status" aria-live="polite"></div>
+            <div class="safety-actions"><button type="button" id="safety-cancel" class="btn-secondary" data-i18n="cancel">Cancel</button><button type="submit" id="safety-submit"></button></div>
+        </form>
+    </dialog>
+
+    <!-- ADMIN LOGIN PAGE -->
+    <div id="admin" class="page">
+        <div class="container">
+            <div class="card">
+                <h2>Admin Dashboard Login</h2>
+                <div class="form-group">
+                    <label>Admin Email</label>
+                    <input type="email" id="admin-email" value="admin@soulbond.com">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="admin-password" value="admin@123">
+                </div>
+                <button onclick="adminLogin()">Login</button>
+                <div id="admin-status" style="margin-top: 15px;"></div>
+                <div id="admin-panel" style="display: none; margin-top: 30px;">
+                    <h3>Admin Dashboard</h3>
+                    <div class="stats">
+                        <div class="stat-card"><h4>₹1,24,500</h4><p>Total Revenue</p></div>
+                        <div class="stat-card"><h4>2,340</h4><p>Active Users</p></div>
+                        <div class="stat-card"><h4>1,205</h4><p>Subscriptions</p></div>
+                        <div class="stat-card"><h4>340</h4><p>Matches</p></div>
+                    </div>
+                    <h3>Support inbox</h3>
+                    <div id="admin-tickets" class="admin-tickets"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CREATE PROFILE PAGE -->
+    <div id="profile" class="page">
+        <div class="container">
+            <div class="card">
+                <h2>Create Your Profile</h2>
+                <input type="text" id="name" placeholder="Full Name">
+                <input type="number" id="age" placeholder="Age" min="18">
+                <select id="gender">
+                    <option>Select Gender</option>
+                    <option>Male</option>
+                    <option>Female</option>
+                </select>
+                <input type="text" id="city" placeholder="City">
+                <input type="number" id="height" placeholder="Height (cm)">
+                <select id="religion">
+                    <option>Select Religion</option>
+                    <option>Hindu</option>
+                    <option>Muslim</option>
+                    <option>Christian</option>
+                    <option>Sikh</option>
+                </select>
+                <input type="text" id="profession" placeholder="Profession">
+                <input type="text" id="income" placeholder="Annual Income (LPA)">
+                <textarea id="bio" rows="3" placeholder="About yourself..."></textarea>
+                <button onclick="saveProfile()">Save Profile</button>
+                <div id="profile-status" style="margin-top: 15px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KYC VERIFICATION PAGE -->
+    <div id="kyc" class="page">
+        <div class="container">
+            <div class="card">
+                <h2>KYC Verification</h2>
+                <p style="color: #666; margin: 15px 0;">Complete to get Verified badge</p>
+                
+                <h3>Step 1: Upload Photos (min 3)</h3>
+                <input type="file" id="photos" multiple accept="image/*">
+                
+                <h3>Step 2: Live Selfie</h3>
+                <button onclick="takeSelfie()">Take Selfie Now</button>
+                <div id="selfie-status"></div>
+                
+                <h3>Step 3: Government ID</h3>
+                <select id="id-type">
+                    <option>Select ID Type</option>
+                    <option>Aadhar</option>
+                    <option>PAN</option>
+                    <option>Passport</option>
+                </select>
+                <input type="file" id="id-doc" accept="image/*">
+                
+                <h3>Step 4: Mobile Verification</h3>
+                <input type="tel" id="kyc-mobile" placeholder="Mobile Number" maxlength="10">
+                <button onclick="sendKYCOTP()">Send OTP</button>
+                <input type="text" id="kyc-otp" placeholder="OTP" maxlength="6" style="display: none;">
+                <button onclick="completeKYC()" style="display: none;" id="kyc-submit">Complete KYC</button>
+                <div id="kyc-status" style="margin-top: 15px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHAT PAGE -->
+    <div id="chat" class="page">
+        <div class="container">
+            <div class="card">
+                <h2>Chat with Matches</h2>
+                <select id="match-select" onchange="loadChat()">
+                    <option>Select a match...</option>
+                    <option value="priya">Priya Sharma (26F)</option>
+                    <option value="rahul">Rahul Verma (28M)</option>
+                    <option value="anjali">Anjali Gupta (25F)</option>
+                </select>
+                
+                <div id="chat-container" style="display: none; margin-top: 20px;">
+                    <h3 id="chat-title"></h3>
+                    <div class="chat-box" id="chat-history">
+                        <div class="message">Hi! How are you?</div>
+                        <div class="message own">Great! How about you?</div>
+                        <div class="message">Perfect! Let's know each other</div>
+                    </div>
+                    <textarea id="message-input" rows="2" placeholder="Type message..."></textarea>
+                    <button onclick="sendMessage()">Send Message</button>
+                    <button class="btn-secondary" onclick="startVideoCall()">Video Call</button>
+                    <button class="btn-secondary" onclick="startAudioCall()">Audio Call</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAYMENT PAGE -->
+    <div id="payment" class="page">
+        <div class="container">
+            <div class="card">
+                <h2>Subscription Plans</h2>
+                
+                <div class="profile-card">
+                    <strong>1 Month - ₹499</strong><br>
+                    Unlimited Likes, See Likes, Video Calls
+                    <button onclick="selectPlan(499)">Buy Now</button>
+                </div>
+                
+                <div class="profile-card">
+                    <strong>3 Months - ₹1,199 (Popular)</strong><br>
+                    + Profile Boost, Priority Messages
+                    <button onclick="selectPlan(1199)">Buy Now</button>
+                </div>
+                
+                <div class="profile-card">
+                    <strong>6 Months - ₹1,999 (Best Value)</strong><br>
+                    + Direct Messages, Income Filter
+                    <button onclick="selectPlan(1999)">Buy Now</button>
+                </div>
+                
+                <h3>Add-Ons</h3>
+                <div class="profile-card">
+                    <strong>Profile Boost - ₹99</strong><br>
+                    30 mins top visibility
+                    <button onclick="selectPlan(99)">Buy</button>
+                </div>
+                
+                <div class="profile-card">
+                    <strong>Super Likes (5) - ₹149</strong><br>
+                    Stand out to matches
+                    <button onclick="selectPlan(149)">Buy</button>
+                </div>
+                
+                <div id="payment-modal" style="display: none; margin-top: 20px; padding: 20px; background: #f5f5f5; border-radius: 10px;">
+                    <h3>Payment Options</h3>
+                    <p id="amount-display" style="font-weight: bold;"></p>
+                    <button onclick="payUPI()">UPI (GPay, PhonePe, Paytm)</button>
+                    <button class="btn-secondary" onclick="payQR()">Scan QR Code</button>
+                    <button class="btn-secondary" onclick="payCard()">Credit/Debit Card</button>
+                    <button class="btn-secondary" onclick="payNetBanking()">Net Banking</button>
+                    
+                    <div id="qr-display" style="margin-top: 20px; display: none;">
+                        <p style="text-align: center; font-weight: bold;">Scan QR Code to Pay</p>
+                        <div class="qr-code">
+                            <svg width="250" height="250"><rect fill="#fff" width="250" height="250"/><rect fill="#000" x="20" y="20" width="210" height="210"/><text x="125" y="130" text-anchor="middle" fill="#fff" font-size="20">QR CODE</text></svg>
+                        </div>
+                        <p style="text-align: center; color: #666;">Amount: <strong id="qr-amount"></strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOMER SUPPORT PAGE -->
+    <div id="support" class="page">
+        <div class="container">
+            <div class="support-layout">
+                <aside class="support-intro">
+                    <div class="eyebrow" data-i18n="care">SoulBond Care</div>
+                    <h2 data-i18n="listen">We are here to listen.</h2>
+                    <p data-i18n="supportDemo">This support form is a local demo and does not send messages to a support team.</p>
+                    <p><strong>Email:</strong> support@soulbond.com</p>
+                </aside>
+                <div class="support-box">
+                    <h2 data-i18n="contactSupport">Contact support</h2>
+                    <div class="form-group">
+                        <label data-i18n="yourName">Your name</label>
+                        <input type="text" id="support-name" placeholder="Enter your name" data-i18n-placeholder="enterName">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="contact">Email or mobile number</label>
+                        <input type="text" id="support-contact" placeholder="How can we reach you?" data-i18n-placeholder="contactPlaceholder">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="helpWith">What do you need help with?</label>
+                        <select id="support-category">
+                            <option value="Account issue" data-i18n="accountIssue">Account issue</option>
+                            <option value="Profile or verification" data-i18n="profileIssue">Profile or verification</option>
+                            <option value="Safety concern" data-i18n="safetyIssue">Safety concern</option>
+                            <option value="Technical issue" data-i18n="technicalIssue">Technical issue</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="message">Message</label>
+                        <textarea id="support-message" rows="5" placeholder="Describe what happened..." data-i18n-placeholder="describe"></textarea>
+                    </div>
+                    <button onclick="submitSupport()" data-i18n="saveDemo">Save demo message</button>
+                    <div id="support-status" class="support-status"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchPage(pageName) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const page = document.getElementById(pageName);
+            if (page) page.classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                const target = b.getAttribute('onclick');
+                if (target && target.includes("'" + pageName + "'")) b.classList.add('active');
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openAuth(panel) {
+            switchPage('login');
+            showAuthPanel(panel);
+        }
+
+        function showAuthPanel(panel) {
+            document.querySelectorAll('.auth-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.auth-tabs button').forEach(b => b.classList.remove('active'));
+            const target = document.getElementById(panel + '-panel');
+            if (target) target.classList.add('active');
+            const tab = document.getElementById(panel + '-tab');
+            if (tab) tab.classList.add('active');
+        }
+
+        function sendOTP() {
+            const mobile = document.getElementById('mobile').value;
+            if (!mobile || mobile.length !== 10) {
+                document.getElementById('login-status').innerHTML = '<div class="error">❌ Enter valid 10-digit number</div>';
+                return;
+            }
+            document.getElementById('otp-section').style.display = 'block';
+            document.getElementById('login-status').innerHTML = '<div class="success">✓ OTP sent to +91' + mobile + '</div>';
+        }
+
+        function verifyOTP() {
+            const otp = document.getElementById('otp').value;
+            if (!otp || otp.length !== 6) {
+                document.getElementById('login-status').innerHTML = '<div class="error">❌ Invalid OTP</div>';
+                return;
+            }
+            document.getElementById('login-status').innerHTML = '<div class="success">✓ Login successful!</div>';
+            setTimeout(() => switchPage('profile'), 1500);
+        }
+
+        function adminLogin() {
+            const email = document.getElementById('admin-email').value;
+            const password = document.getElementById('admin-password').value;
+            if (email === 'admin@soulbond.com' && password === 'admin@123') {
+                document.getElementById('admin-status').innerHTML = '<div class="success">✓ Login successful!</div>';
+                document.getElementById('admin-panel').style.display = 'block';
+                renderAdminTickets();
+            } else {
+                document.getElementById('admin-status').innerHTML = '<div class="error">❌ Invalid credentials</div>';
+            }
+        }
+
+        function saveProfile() {
+            const name = document.getElementById('name').value;
+            if (!name) {
+                document.getElementById('profile-status').innerHTML = '<div class="error">❌ Fill all fields</div>';
+                return;
+            }
+            document.getElementById('profile-status').innerHTML = '<div class="success">✓ Profile saved! Complete KYC for verified badge</div>';
+        }
+
+        function takeSelfie() {
+            document.getElementById('selfie-status').innerHTML = '<div class="success">✓ Selfie captured!</div>';
+        }
+
+        function sendKYCOTP() {
+            const mobile = document.getElementById('kyc-mobile').value;
+            if (mobile.length === 10) {
+                document.getElementById('kyc-otp').style.display = 'block';
+                document.getElementById('kyc-submit').style.display = 'block';
+                alert('OTP sent to +91' + mobile);
+            }
+        }
+
+        function completeKYC() {
+            alert('✓ KYC verified! You now have the verified badge!');
+        }
+
+        function loadChat() {
+            const match = document.getElementById('match-select').value;
+            if (match) {
+                const names = { priya: 'Priya Sharma', rahul: 'Rahul Verma', anjali: 'Anjali Gupta' };
+                document.getElementById('chat-title').textContent = 'Chat with ' + names[match];
+                document.getElementById('chat-container').style.display = 'block';
+            }
+        }
+
+        function sendMessage() {
+            const msg = document.getElementById('message-input').value;
+            if (msg) {
+                const chatBox = document.getElementById('chat-history');
+                const msgDiv = document.createElement('div');
+                msgDiv.className = 'message own';
+                msgDiv.textContent = msg;
+                chatBox.appendChild(msgDiv);
+                document.getElementById('message-input').value = '';
+            }
+        }
+
+        function startVideoCall() { alert('📹 Starting video call...'); }
+        function startAudioCall() { alert('📞 Starting audio call...'); }
+
+        function selectPlan(amount) {
+            document.getElementById('payment-modal').style.display = 'block';
+            document.getElementById('amount-display').innerHTML = 'Amount to Pay: <strong>₹' + amount + '</strong>';
+        }
+
+        function payUPI() { alert('💳 Opening UPI payment...'); }
+        function payCard() { alert('💳 Redirecting to card payment...'); }
+        function payNetBanking() { alert('🏦 Redirecting to net banking...'); }
+        
+        function payQR() {
+            document.getElementById('qr-display').style.display = 'block';
+            const amount = document.getElementById('amount-display').textContent.match(/₹\d+/);
+            document.getElementById('qr-amount').textContent = amount ? amount[0] : '₹0';
+        }
+
+        function submitSupport() {
+            const name = document.getElementById('support-name').value.trim();
+            const contact = document.getElementById('support-contact').value.trim();
+            const category = document.getElementById('support-category').value;
+            const message = document.getElementById('support-message').value.trim();
+            const status = document.getElementById('support-status');
+            if (!name || !contact || !message) {
+                status.innerHTML = '<div class="error">Please complete every support field.</div>';
+                return;
+            }
+            const tickets = JSON.parse(localStorage.getItem('soulbond-support') || '[]');
+            const ticket = { id: Date.now(), name, contact, category, message, reply: '', createdAt: new Date().toLocaleString() };
+            tickets.unshift(ticket);
+            localStorage.setItem('soulbond-support', JSON.stringify(tickets));
+            status.innerHTML = '<div class="success">✓ Saved in this browser only. It was not sent to a support team.</div>';
+            document.getElementById('support-name').value = '';
+            document.getElementById('support-contact').value = '';
+            document.getElementById('support-message').value = '';
+            renderSupportStatus();
+        }
+
+        function renderSupportStatus() {
+            const status = document.getElementById('support-status');
+            if (!status) return;
+            const contact = document.getElementById('support-contact').value.trim();
+            const tickets = JSON.parse(localStorage.getItem('soulbond-support') || '[]');
+            const recent = tickets.slice(0, 3);
+            status.innerHTML = recent.map(ticket => `
+                <div class="support-ticket">
+                    <strong>${ticket.category}</strong>
+                    <span>${ticket.message}</span>
+                    ${ticket.reply ? '<div class="success" style="margin-top:8px;">Admin reply: ' + ticket.reply + '</div>' : '<div style="margin-top:8px;color:#8a7f8d;">Waiting for a support reply</div>'}
+                </div>
+            `).join('');
+        }
+
+        function renderAdminTickets() {
+            const container = document.getElementById('admin-tickets');
+            if (!container) return;
+            const tickets = JSON.parse(localStorage.getItem('soulbond-support') || '[]');
+            if (!tickets.length) {
+                container.innerHTML = '<div class="support-ticket">No support messages yet.</div>';
+                return;
+            }
+            container.innerHTML = tickets.map((ticket, index) => `
+                <div class="admin-ticket">
+                    <strong>${ticket.name}</strong>
+                    <div>${ticket.category} · ${ticket.contact}</div>
+                    <p style="margin:10px 0;">${ticket.message}</p>
+                    ${ticket.reply ? '<div class="success">Replied: ' + ticket.reply + '</div>' : `
+                        <textarea id="reply-${ticket.id}" rows="2" placeholder="Write a reply..."></textarea>
+                        <button onclick="replyToSupport(${ticket.id})">Send reply</button>
+                    `}
+                </div>
+            `).join('');
+        }
+
+        function replyToSupport(ticketId) {
+            const replyInput = document.getElementById('reply-' + ticketId);
+            if (!replyInput || !replyInput.value.trim()) return;
+            const tickets = JSON.parse(localStorage.getItem('soulbond-support') || '[]');
+            const ticket = tickets.find(item => item.id === ticketId);
+            if (ticket) ticket.reply = replyInput.value.trim();
+            localStorage.setItem('soulbond-support', JSON.stringify(tickets));
+            renderAdminTickets();
+        }
+    </script>
+    <script src="/supabase.js"></script>
+    <script src="/web-dashboard.js"></script>
+</body>
+</html>

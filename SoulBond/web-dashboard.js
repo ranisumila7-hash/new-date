@@ -1,0 +1,986 @@
+/* global supabase, switchPage, openAuth, showAuthPanel */
+(() => {
+    'use strict';
+
+    const $ = id => document.getElementById(id);
+    const translations = {
+        discover: ['Discover', 'खोजें', 'دریافت'], support: ['Support', 'सहायता', 'مدد'],
+        meaningful: ['Meaningful relationships', 'सार्थक रिश्ते', 'بامعنی رشتے'],
+        heroTitle: ['Meet someone who feels like home.', 'किसी ऐसे से मिलें जो अपना सा लगे।', 'کسی ایسے سے ملیں جو اپنا سا لگے۔'],
+        heroCopy: ['Less small talk. More conversations that stay with you. Find your kind of connection on SoulBond.', 'औपचारिक बातों से आगे बढ़ें। ऐसी बातचीत करें जो याद रह जाए। SoulBond पर अपना खास संबंध खोजें।', 'رسمی باتوں سے آگے بڑھیں۔ ایسی گفتگو کریں جو یاد رہ جائے۔ SoulBond پر اپنا خاص تعلق تلاش کریں۔'],
+        examplePreview: ['A little preview', 'एक छोटी झलक', 'ایک چھوٹی سی جھلک'],
+        heroCardTitle: ['A good story starts here.', 'एक अच्छी कहानी यहाँ शुरू होती है।', 'ایک خوبصورت کہانی یہاں شروع ہوتی ہے۔'],
+        heroCardCopy: ['Make room for something real.', 'कुछ सच्चा होने की जगह बनाएँ।', 'کسی سچی شروعات کو جگہ دیں۔'],
+        heroNoteTitle: ['A new connection', 'एक नया रिश्ता', 'ایک نیا تعلق'],
+        heroNoteCopy: ['Someone worth getting to know', 'कोई जिसे जानना खास हो', 'کوئی جسے جاننا خاص ہو'],
+        heroNoteSecond: ['Your kind of connection', 'आपके जैसा रिश्ता', 'آپ کی پسند کا تعلق'],
+        valueOne: ['Be yourself', 'जैसे हैं वैसे रहें', 'جیسے ہیں ویسے رہیں'],
+        valueOneCopy: ['Show up as you are.', 'अपनी असली पहचान दिखाएँ।', 'اپنی اصل پہچان دکھائیں۔'],
+        valueTwo: ['Connect with care', 'अपनेपन से जुड़ें', 'خلوص سے جڑیں'],
+        valueTwoCopy: ['Make space for real conversation.', 'सच्ची बातचीत के लिए जगह बनाएँ।', 'سچی گفتگو کے لیے جگہ بنائیں۔'],
+        createAccount: ['Create account', 'खाता बनाएँ', 'اکاؤنٹ بنائیں'], needHelp: ['Need help?', 'मदद चाहिए?', 'مدد چاہیے؟'],
+        connections: ['✓ Meaningful connections', '✓ सार्थक संबंध', '✓ بامعنی تعلقات'], intentions: ['♥ Serious intentions', '♥ गंभीर इरादे', '♥ سنجیدہ ارادے'],
+        why: ['Why SoulBond', 'SoulBond क्यों', 'SoulBond کیوں'],
+        storyTitle: ['More than a match. A reason to stay.', 'सिर्फ मेल नहीं, साथ निभाने की वजह।', 'صرف ایک میچ نہیں، ساتھ نبھانے کی وجہ۔'],
+        storyOne: ['Someone who listens and shares your laughter can make difficult days easier. Small acts of kindness can begin a beautiful story.', 'कोई सुनने और हँसी बाँटने वाला मुश्किल दिन आसान बना सकता है। छोटी मेहरबानियों से सुंदर कहानी शुरू होती है।', 'سننے اور خوشی بانٹنے والا شخص مشکل دن آسان بنا سکتا ہے۔ چھوٹی مہربانیاں خوبصورت کہانی شروع کرتی ہیں۔'],
+        storyTwo: ['Respect, trust, and shared dreams give both people room to grow and support one another.', 'सम्मान, भरोसा और साझा सपने दोनों को आगे बढ़ने और एक-दूसरे का साथ देने का अवसर देते हैं।', 'احترام، اعتماد اور مشترکہ خواب دونوں کو بڑھنے اور ایک دوسرے کا ساتھ دینے کا موقع دیتے ہیں۔'],
+        startStory: ['Start your story', 'अपनी कहानी शुरू करें', 'اپنی کہانی شروع کریں'],
+        startReal: ['Start something real', 'सच्ची शुरुआत करें', 'ایک سچی شروعات کریں'],
+        partner: ['Your life partner may be closer than you think.', 'आपका जीवनसाथी आपके सोचने से करीब हो सकता है।', 'آپ کا شریکِ حیات آپ کی سوچ سے قریب ہو سکتا ہے۔'],
+        partnerCopy: ['Create a profile and discover meaningful connections.', 'प्रोफ़ाइल बनाएँ और सार्थक संबंध खोजें।', 'پروفائل بنائیں اور بامعنی تعلقات تلاش کریں۔'],
+        featureOne: ['✓ Meaningful matches', '✓ सार्थक मेल', '✓ بامعنی میچ'], featureTwo: ['✓ Conversations with your matches', '✓ अपने मैचों से बातचीत', '✓ اپنے میچز سے گفتگو'], featureThree: ['✓ Built for serious relationships', '✓ गंभीर रिश्तों के लिए', '✓ سنجیدہ رشتوں کے لیے'],
+        welcome: ['Welcome to SoulBond', 'SoulBond में आपका स्वागत है', 'SoulBond میں خوش آمدید'], authSubtitle: ['Sign in or create a new account.', 'साइन इन करें या नया खाता बनाएँ।', 'سائن ان کریں یا نیا اکاؤنٹ بنائیں۔'],
+        signIn: ['Sign in', 'साइन इन', 'سائن ان'], email: ['Email address', 'ईमेल पता', 'ای میل پتہ'], password: ['Password', 'पासवर्ड', 'پاس ورڈ'],
+        close: ['Close', 'बंद करें', 'بند کریں'],
+        previewProfile: ['View profile', 'प्रोफ़ाइल देखें', 'پروفائل دیکھیں'],
+        nearbyTitle: ['Nearby discovery', 'आस-पास खोजें', 'آس پاس تلاش کریں'],
+        locationHelp: ['Optional: choose your country and share your location, rounded to 0.1 degrees before upload and stored until removed. Other members may infer your general area. Nearby profiles appear first, then your country, then the world. Matches still require mutual likes.', 'वैकल्पिक: अपना देश चुनें और स्थान साझा करें। अपलोड से पहले इसे 0.1 डिग्री तक गोल किया जाता है और हटाने तक रखा जाता है। दूसरे सदस्य आपके सामान्य क्षेत्र का अनुमान लगा सकते हैं। पहले आस-पास, फिर अपने देश और फिर दुनिया के प्रोफ़ाइल दिखेंगे। मैच के लिए आपसी पसंद ज़रूरी है।', 'اختیاری: اپنا ملک منتخب کریں اور مقام شیئر کریں۔ اپ لوڈ سے پہلے اسے 0.1 درجے تک گول کیا جاتا ہے اور ہٹانے تک محفوظ رکھا جاتا ہے۔ دوسرے اراکین آپ کے عمومی علاقے کا اندازہ لگا سکتے ہیں۔ پہلے قریبی، پھر اپنے ملک اور پھر دنیا کے پروفائل نظر آئیں گے۔ میچ کے لیے باہمی پسند ضروری ہے۔'],
+        country: ['Country', 'देश', 'ملک'], selectCountry: ['Select your country', 'अपना देश चुनें', 'اپنا ملک منتخب کریں'],
+        enableNearby: ['Enable nearby discovery', 'आस-पास की खोज चालू करें', 'قریبی تلاش فعال کریں'], removeLocation: ['Remove location & use global', 'स्थान हटाएँ और वैश्विक खोज करें', 'مقام ہٹائیں اور عالمی تلاش استعمال کریں'],
+        chooseCountry: ['Choose your country first.', 'पहले अपना देश चुनें।', 'پہلے اپنا ملک منتخب کریں۔'],
+        nearbyOn: ['Nearby discovery is enabled for your account.', 'आपके खाते के लिए आस-पास की खोज चालू है।', 'آپ کے اکاؤنٹ کے لیے قریبی تلاش فعال ہے۔'],
+        nearbyOff: ['Location removed. Global discovery is active.', 'स्थान हटा दिया गया। वैश्विक खोज चालू है।', 'مقام ہٹا دیا گیا۔ عالمی تلاش فعال ہے۔'],
+        geoUnavailable: ['Location is unavailable. Use HTTPS or localhost and enable location permissions.', 'स्थान उपलब्ध नहीं है। HTTPS या localhost का उपयोग करें और स्थान की अनुमति दें।', 'مقام دستیاب نہیں۔ HTTPS یا localhost استعمال کریں اور مقام کی اجازت دیں۔'],
+        geoDenied: ['Could not get your location. Check your browser permissions and try again.', 'स्थान प्राप्त नहीं हो सका। ब्राउज़र की अनुमतियाँ जाँचकर फिर कोशिश करें।', 'مقام حاصل نہیں ہو سکا۔ براؤزر کی اجازتیں چیک کریں اور دوبارہ کوشش کریں۔'],
+        aboutDistance: ['Approximately {distance} km away', 'लगभग {distance} किमी दूर', 'تقریباً {distance} کلومیٹر دور'],
+        enterPassword: ['Enter your password', 'अपना पासवर्ड दर्ज करें', 'اپنا پاس ورڈ درج کریں'], forgot: ['Forgot password?', 'पासवर्ड भूल गए?', 'پاس ورڈ بھول گئے؟'],
+        fullName: ['Full name', 'पूरा नाम', 'پورا نام'], enterName: ['Enter your name', 'अपना नाम दर्ज करें', 'اپنا نام درج کریں'],
+        mobile: ['Mobile number (Optional)', 'मोबाइल नंबर (वैकल्पिक)', 'موبائل نمبر (اختیاری)'], code: ['Code', 'कोड', 'کوڈ'], otherCode: ['Other code', 'अन्य कोड', 'دیگر کوڈ'], mobilePlaceholder: ['Enter phone number', 'फ़ोन नंबर दर्ज करें', 'فون نمبر درج کریں'],
+        createPassword: ['Create password', 'पासवर्ड बनाएँ', 'پاس ورڈ بنائیں'], passwordLength: ['At least 8 characters', 'कम से कम 8 अक्षर', 'کم از کم 8 حروف'],
+        registeredEmail: ['Registered email address', 'पंजीकृत ईमेल पता', 'رجسٹرڈ ای میل پتہ'], sendReset: ['Send reset link', 'रीसेट लिंक भेजें', 'ری سیٹ لنک بھیجیں'], backSignIn: ['Back to sign in', 'साइन इन पर वापस', 'سائن ان پر واپس'],
+        newPassword: ['New password', 'नया पासवर्ड', 'نیا پاس ورڈ'], updatePassword: ['Update password', 'पासवर्ड बदलें', 'پاس ورڈ تبدیل کریں'],
+        profileKicker: ['YOUR SOULBOND PROFILE', 'आपकी SOULBOND प्रोफ़ाइल', 'آپ کا SOULBOND پروفائل'], setupTitle: ['Let your story begin.', 'अपनी कहानी शुरू करें।', 'اپنی کہانی شروع کریں۔'],
+        editTitle: ['Edit your profile.', 'अपनी प्रोफ़ाइल बदलें।', 'اپنا پروفائل تبدیل کریں۔'], setupCopy: ['Tell us a little about yourself.', 'अपने बारे में कुछ बताएँ।', 'اپنے بارے میں کچھ بتائیں۔'],
+        profilePhoto: ['Profile photo', 'प्रोफ़ाइल फ़ोटो', 'پروفائل تصویر'], photoHelp: ['JPEG, PNG or WebP up to 5 MB; compressed before upload.', 'JPEG, PNG या WebP, 5 MB तक; अपलोड से पहले संपीड़ित होगा।', 'JPEG، PNG یا WebP، زیادہ سے زیادہ 5 MB؛ اپ لوڈ سے پہلے سکیڑ دیا جائے گا۔'],
+        age: ['Age', 'उम्र', 'عمر'], gender: ['Gender', 'लिंग', 'جنس'], interested: ['Interested in', 'किसमें रुचि है', 'کس میں دلچسپی ہے'],
+        select: ['Select', 'चुनें', 'منتخب کریں'], man: ['Man', 'पुरुष', 'مرد'], woman: ['Woman', 'महिला', 'عورت'], nonbinary: ['Non-binary', 'नॉन-बाइनरी', 'نان بائنری'], everyone: ['Everyone', 'सभी', 'سب'],
+        aboutYou: ['A little about you', 'अपने बारे में', 'اپنے بارے میں'], bioPlaceholder: ['Share what makes you, you...', 'अपने बारे में कुछ लिखें...', 'اپنے بارے میں کچھ لکھیں...'],
+        saveContinue: ['Save & continue', 'सहेजें और आगे बढ़ें', 'محفوظ کریں اور آگے بڑھیں'], cancel: ['Cancel', 'रद्द करें', 'منسوخ کریں'],
+        discoverKicker: ['A LITTLE CLOSER TO LOVE', 'प्यार के थोड़ा और करीब', 'محبت کے کچھ اور قریب'], discoverCopy: ['Meet someone who shares your intentions.', 'अपने जैसे इरादों वाले किसी व्यक्ति से मिलें।', 'اپنے جیسے ارادے رکھنے والے کسی شخص سے ملیں۔'],
+        minAge: ['Minimum age', 'न्यूनतम उम्र', 'کم از کم عمر'], maxAge: ['Maximum age', 'अधिकतम उम्र', 'زیادہ سے زیادہ عمر'], applyFilter: ['Apply filter', 'फ़िल्टर लगाएँ', 'فلٹر لگائیں'],
+        filterTitle: ['Discovery filters', 'खोज फ़िल्टर', 'تلاش کے فلٹر'], ageRange: ['Age range', 'उम्र सीमा', 'عمر کی حد'],
+        maxDistance: ['Max distance', 'अधिकतम दूरी', 'زیادہ سے زیادہ فاصلہ'],
+        reset: ['Reset', 'रीसेट', 'ری سیٹ'], showMe: ['Show me', 'मुझे दिखाएँ', 'مجھے دکھائیں'], women: ['Women', 'महिलाएँ', 'خواتین'], men: ['Men', 'पुरुष', 'مرد'],
+        genderHelp: ['Your profile preferences still apply.', 'आपकी प्रोफ़ाइल प्राथमिकताएँ भी लागू होंगी।', 'آپ کی پروفائل ترجیحات بھی لاگو ہوں گی۔'],
+        lookingFor: ['Looking for', 'किस तरह का रिश्ता', 'کس قسم کا رشتہ'], notSpecified: ['Not specified', 'नहीं बताया', 'نہیں بتایا'],
+        any: ['Any', 'कोई भी', 'کوئی بھی'], seriousRelationship: ['Serious relationship', 'गंभीर रिश्ता', 'سنجیدہ رشتہ'], marriage: ['Marriage', 'शादी', 'شادی'], casual: ['Casual', 'सामान्य', 'غیر سنجیدہ'], friends: ['Friends', 'दोस्ती', 'دوستی'],
+        vibes: ['Interests / vibes', 'रुचियाँ', 'دلچسپیاں'], yourVibes: ['Your interests', 'आपकी रुचियाँ', 'آپ کی دلچسپیاں'],
+        travel: ['Travel', 'यात्रा', 'سفر'], coffee: ['Coffee', 'कॉफ़ी', 'کافی'], fitness: ['Fitness', 'फिटनेस', 'فٹنس'], music: ['Music', 'संगीत', 'موسیقی'], movies: ['Movies', 'फ़िल्में', 'فلمیں'], foodie: ['Foodie', 'खाना', 'کھانا'], art: ['Art', 'कला', 'فن'], gaming: ['Gaming', 'गेमिंग', 'گیمنگ'],
+        vibesHelp: ['Profiles matching at least one selected interest.', 'चुनी गई कम से कम एक रुचि से मेल खाने वाली प्रोफ़ाइल।', 'کم از کم ایک منتخب دلچسپی سے ملنے والے پروفائل۔'],
+        verifiedOnly: ['Verified profiles only (✓)', 'केवल सत्यापित प्रोफ़ाइल (✓)', 'صرف تصدیق شدہ پروفائل (✓)'],
+        activeOnly: ['Active recently', 'हाल ही में सक्रिय', 'حال ہی میں فعال'], activeHelp: ['Active in the last 7 days.', 'पिछले 7 दिनों में सक्रिय।', 'گزشتہ 7 دنوں میں فعال۔'],
+        relaxFilters: ['Relax filters', 'फ़िल्टर कम करें', 'فلٹر کم کریں'],
+        distancePriority: ['Profiles within this approximate distance appear first, followed by your country and the world.', 'इस अनुमानित दूरी के प्रोफ़ाइल पहले दिखेंगे, फिर आपके देश और दुनिया के।', 'اس اندازاً فاصلے کے پروفائل پہلے، پھر آپ کے ملک اور دنیا کے پروفائل نظر آئیں گے۔'],
+        distanceDisabled: ['Enable nearby discovery in Profile to prioritize by distance.', 'दूरी के अनुसार प्राथमिकता देने के लिए प्रोफ़ाइल में आस-पास की खोज चालू करें।', 'فاصلے کی بنیاد پر ترجیح کے لیے پروفائل میں قریبی تلاش فعال کریں۔'],
+        distanceInvalid: ['Choose a distance from 10 to 500 km.', '10 से 500 किमी के बीच दूरी चुनें।', '10 سے 500 کلومیٹر کے درمیان فاصلہ منتخب کریں۔'],
+        seenNearby: ["You've seen everyone nearby", 'आपने आस-पास सभी को देख लिया', 'آپ آس پاس سب کو دیکھ چکے ہیں'],
+        noSearchProfiles: ['No more profiles in your search', 'आपकी खोज में और प्रोफ़ाइल नहीं हैं', 'آپ کی تلاش میں مزید پروفائل نہیں ہیں'],
+        expandSearchCopy: ['Adjust your preferences or check back later.', 'अपनी प्राथमिकताएँ बदलें या बाद में देखें।', 'اپنی ترجیحات تبدیل کریں یا بعد میں دیکھیں۔'],
+        expandSearch: ['Refresh / Expand Search', 'रीफ़्रेश करें / खोज बढ़ाएँ', 'ریفریش کریں / تلاش بڑھائیں'],
+        chatKicker: ['MEANINGFUL CONVERSATIONS', 'सार्थक बातचीत', 'بامعنی گفتگو'], matches: ['Matches & chat', 'मैच और चैट', 'میچز اور چیٹ'], matchesCopy: ['Your mutual connections live here.', 'आपके आपसी मैच यहाँ हैं।', 'آپ کے باہمی میچز یہاں ہیں۔'],
+        yourConnections: ['Your connections', 'आपके संबंध', 'آپ کے تعلقات'], conversations: ['Conversations', 'बातचीत', 'گفتگو'], yourMatch: ['Your match', 'आपका मैच', 'آپ کا میچ'],
+        backMatches: ['← Back to matches', '← मैच पर वापस', '← میچز پر واپس'], block: ['Block user', 'उपयोगकर्ता को ब्लॉक करें', 'صارف کو بلاک کریں'], report: ['Report user', 'उपयोगकर्ता की रिपोर्ट करें', 'صارف کی رپورٹ کریں'],
+        messagePlaceholder: ['Write a message...', 'संदेश लिखें...', 'پیغام لکھیں...'], send: ['Send', 'भेजें', 'بھیجیں'], likesKicker: ['A LITTLE SPARK', 'एक छोटी सी चिंगारी', 'ایک چھوٹی سی چنگاری'],
+        likes: ['Likes', 'पसंद', 'پسند'], likesCopy: ['People who would like to get to know you.', 'वे लोग जो आपको जानना चाहते हैं।', 'وہ لوگ جو آپ کو جاننا چاہتے ہیں۔'],
+        yourStory: ['YOUR STORY', 'आपकी कहानी', 'آپ کی کہانی'], myProfile: ['My profile', 'मेरी प्रोफ़ाइल', 'میرا پروفائل'], profileCopy: ['Your details and discovery preferences.', 'आपकी जानकारी और खोज प्राथमिकताएँ।', 'آپ کی معلومات اور تلاش کی ترجیحات۔'],
+        language: ['Language', 'भाषा', 'زبان'], editProfile: ['Edit profile & preferences', 'प्रोफ़ाइल और प्राथमिकताएँ बदलें', 'پروفائل اور ترجیحات تبدیل کریں'], logout: ['Log out', 'लॉग आउट', 'لاگ آؤٹ'], profile: ['Profile', 'प्रोफ़ाइल', 'پروفائل'],
+        reportReason: ['Reason for report', 'रिपोर्ट का कारण', 'رپورٹ کی وجہ'], reportPlaceholder: ['Describe your concern', 'अपनी चिंता बताएँ', 'اپنی تشویش بیان کریں'],
+        care: ['SoulBond Care', 'SoulBond सहायता', 'SoulBond مدد'], listen: ['We are here to listen.', 'हम सुनने के लिए यहाँ हैं।', 'ہم سننے کے لیے حاضر ہیں۔'],
+        supportDemo: ['This form is a local demo and does not send messages to a support team.', 'यह फ़ॉर्म स्थानीय डेमो है और सहायता टीम को संदेश नहीं भेजता।', 'یہ فارم مقامی ڈیمو ہے اور سپورٹ ٹیم کو پیغام نہیں بھیجتا۔'],
+        contactSupport: ['Contact support', 'सहायता से संपर्क', 'سپورٹ سے رابطہ'], yourName: ['Your name', 'आपका नाम', 'آپ کا نام'], contact: ['Email or mobile number', 'ईमेल या मोबाइल नंबर', 'ای میل یا موبائل نمبر'],
+        contactPlaceholder: ['How can we reach you?', 'हम आपसे कैसे संपर्क करें?', 'ہم آپ سے کیسے رابطہ کریں؟'], helpWith: ['What do you need help with?', 'आपको किसमें मदद चाहिए?', 'آپ کو کس چیز میں مدد چاہیے؟'],
+        accountIssue: ['Account issue', 'खाते की समस्या', 'اکاؤنٹ کا مسئلہ'], profileIssue: ['Profile or verification', 'प्रोफ़ाइल या सत्यापन', 'پروفائل یا تصدیق'], safetyIssue: ['Safety concern', 'सुरक्षा संबंधी चिंता', 'حفاظتی تشویش'], technicalIssue: ['Technical issue', 'तकनीकी समस्या', 'تکنیکی مسئلہ'],
+        message: ['Message', 'संदेश', 'پیغام'], describe: ['Describe what happened...', 'बताएँ क्या हुआ...', 'بتائیں کیا ہوا...'], saveDemo: ['Save demo message', 'डेमो संदेश सहेजें', 'ڈیمو پیغام محفوظ کریں'],
+        finding: ['Finding profiles...', 'प्रोफ़ाइल खोज रहे हैं...', 'پروفائل تلاش کیے جا رہے ہیں...'], noProfiles: ['No more profiles right now. Check back later.', 'अभी कोई और प्रोफ़ाइल नहीं है। बाद में देखें।', 'ابھی مزید پروفائلز نہیں ہیں۔ بعد میں دیکھیں۔'],
+        discoverySetup: ['Discovery setup is incomplete. Ask the administrator to apply the web discovery SQL migrations.', 'खोज सेटअप अधूरा है। व्यवस्थापक से वेब खोज SQL माइग्रेशन लागू करने को कहें।', 'دریافت کی ترتیب نامکمل ہے۔ منتظم سے ویب دریافت کی SQL مائیگریشنز لاگو کرنے کو کہیں۔'],
+        discoveryTimeout: ['Loading profiles timed out. Please try again.', 'प्रोफ़ाइल लोड करने का समय समाप्त हुआ। फिर कोशिश करें।', 'پروفائل لوڈ کرنے کا وقت ختم ہو گیا۔ دوبارہ کوشش کریں۔'],
+        retry: ['Try again', 'फिर कोशिश करें', 'دوبارہ کوشش کریں'],
+        pass: ['✕ Pass', '✕ छोड़ें', '✕ چھوڑیں'], like: ['♥ Like', '♥ पसंद', '♥ پسند'], chat: ['Chat', 'चैट', 'چیٹ'], likeBack: ['Like back', 'वापस पसंद करें', 'واپس پسند کریں'],
+        loadingMatches: ['Loading matches...', 'मैच लोड हो रहे हैं...', 'میچز لوڈ ہو رہے ہیں...'], noMatches: ['No matches yet. Mutual likes appear here.', 'अभी कोई मैच नहीं है। आपसी पसंद यहाँ दिखेगी।', 'ابھی کوئی میچ نہیں۔ باہمی پسند یہاں نظر آئے گی۔'],
+        loadingLikes: ['Loading likes...', 'पसंद लोड हो रही हैं...', 'پسند لوڈ ہو رہی ہیں...'], noLikes: ['No likes yet. New connections will appear here.', 'अभी कोई पसंद नहीं है। नए संबंध यहाँ दिखेंगे।', 'ابھی کوئی پسند نہیں۔ نئے تعلقات یہاں نظر آئیں گے۔'],
+        blockCopy: ['Blocking prevents you both from seeing each other or exchanging messages.', 'ब्लॉक करने पर आप दोनों एक-दूसरे को नहीं देख पाएँगे या संदेश नहीं भेज पाएँगे।', 'بلاک کرنے سے آپ دونوں ایک دوسرے کو دیکھ یا پیغام نہیں بھیج سکیں گے۔'],
+        reportCopy: ['Tell us what happened. Reports are stored for moderation; there is not yet a moderator inbox.', 'बताएँ क्या हुआ। रिपोर्ट मॉडरेशन के लिए सहेजी जाएगी; अभी मॉडरेटर इनबॉक्स नहीं है।', 'بتائیں کیا ہوا۔ رپورٹ نگرانی کے لیے محفوظ ہوگی؛ ابھی منتظم ان باکس موجود نہیں۔'],
+        blocked: ['User blocked.', 'उपयोगकर्ता ब्लॉक कर दिया गया।', 'صارف بلاک کر دیا گیا۔'], reported: ['Report submitted.', 'रिपोर्ट भेज दी गई।', 'رپورٹ جمع کر دی گئی۔'], reasonRequired: ['Please describe your concern.', 'कृपया अपनी चिंता बताएँ।', 'براہ کرم اپنی تشویش بیان کریں۔'],
+        ageError: ['Choose an age range from 18 to 80 with minimum no greater than maximum.', '18 से 80 के बीच सही उम्र सीमा चुनें।', '18 سے 80 کے درمیان درست عمر کی حد منتخب کریں۔'],
+        rewind: ['Rewind', 'वापस जाएँ', 'واپس جائیں'], superLike: ['Super Like', 'सुपर लाइक', 'سپر لائک'], comingSoon: ['Not available yet', 'अभी उपलब्ध नहीं है', 'ابھی دستیاب نہیں'],
+        passLabel: ['Pass', 'छोड़ें', 'چھوڑیں'], likeLabel: ['Like', 'पसंद', 'پسند'],
+        darkTheme: ['Switch to dark theme', 'डार्क थीम चुनें', 'ڈارک تھیم منتخب کریں'], lightTheme: ['Switch to light theme', 'लाइट थीम चुनें', 'لائٹ تھیم منتخب کریں'],
+        hello: ['Hello', 'नमस्ते', 'سلام'], matchSuccess: ['It’s a match! Open Matches & Chat to say hello.', 'यह एक मैच है! बातचीत शुरू करने के लिए मैच और चैट खोलें।', 'یہ ایک میچ ہے! گفتگو شروع کرنے کے لیے میچز اور چیٹ کھولیں۔'],
+        signupInvalid: ['Enter your name, a valid email and a password of at least 8 characters.', 'नाम, सही ईमेल और कम से कम 8 अक्षरों का पासवर्ड दर्ज करें।', 'نام، درست ای میل اور کم از کم 8 حروف کا پاس ورڈ درج کریں۔'],
+        phoneInvalid: ['Choose a country code and enter a phone number of 6 to 15 digits, or leave it empty.', 'देश कोड चुनें और 6 से 15 अंकों का फ़ोन नंबर दर्ज करें, या खाली छोड़ें।', 'ملکی کوڈ منتخب کریں اور 6 سے 15 ہندسوں کا فون نمبر درج کریں، یا خالی چھوڑ دیں۔'],
+        confirmEmail: ['Check your email to confirm your account, then sign in.', 'अपना खाता सत्यापित करने के लिए ईमेल देखें, फिर साइन इन करें।', 'اکاؤنٹ کی تصدیق کے لیے ای میل دیکھیں، پھر سائن ان کریں۔'],
+        signupFailed: ['Could not create your account. If you already signed up, check your email or try signing in.', 'खाता नहीं बन सका। यदि आपने पहले साइन अप किया है, तो ईमेल देखें या साइन इन करें।', 'اکاؤنٹ نہیں بن سکا۔ اگر آپ پہلے سائن اپ کر چکے ہیں تو ای میل دیکھیں یا سائن ان کریں۔'],
+        signinInvalid: ['Enter your email and password.', 'अपना ईमेल और पासवर्ड दर्ज करें।', 'اپنا ای میل اور پاس ورڈ درج کریں۔'],
+        emailRequired: ['Enter your email address.', 'अपना ईमेल पता दर्ज करें।', 'اپنا ای میل پتہ درج کریں۔'],
+        resetSent: ['If an account exists for this address, check your email for a reset link.', 'यदि इस पते से खाता है, तो रीसेट लिंक के लिए अपना ईमेल देखें।', 'اگر اس پتے پر اکاؤنٹ ہے تو ری سیٹ لنک کے لیے اپنا ای میل دیکھیں۔'],
+        passwordInvalid: ['Choose a password with at least 8 characters.', 'कम से कम 8 अक्षरों का पासवर्ड चुनें।', 'کم از کم 8 حروف کا پاس ورڈ منتخب کریں۔'],
+        profileInvalid: ['Name and bio cannot be empty.', 'नाम और परिचय खाली नहीं हो सकते।', 'نام اور تعارف خالی نہیں ہو سکتے۔'],
+        photoInvalid: ['Choose a JPEG, PNG or WebP photo under 5 MB.', '5 MB से कम JPEG, PNG या WebP फ़ोटो चुनें।', '5 MB سے کم JPEG، PNG یا WebP تصویر منتخب کریں۔'],
+        chatDisconnected: ['Live chat disconnected. Reopen this conversation to reconnect.', 'लाइव चैट डिस्कनेक्ट हो गई। फिर से जुड़ने के लिए बातचीत खोलें।', 'لائیو چیٹ منقطع ہو گئی۔ دوبارہ رابطے کے لیے گفتگو کھولیں۔']
+    };
+    const languages = ['en', 'hi', 'ur'];
+    let language = languages.includes(localStorage.getItem('soulbond-language')) ? localStorage.getItem('soulbond-language') : 'en';
+    const t = key => translations[key]?.[languages.indexOf(language)] || key;
+    function translatePage() {
+        document.documentElement.lang = language;
+        document.documentElement.dir = language === 'ur' ? 'rtl' : 'ltr';
+        document.querySelectorAll('[data-i18n]').forEach(element => { element.textContent = t(element.dataset.i18n); });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(element => { element.placeholder = t(element.dataset.i18nPlaceholder); });
+        document.querySelectorAll('[data-i18n-aria-label]').forEach(element => { element.setAttribute('aria-label', t(element.dataset.i18nAriaLabel)); });
+        document.querySelectorAll('[data-i18n-title]').forEach(element => { element.title = t(element.dataset.i18nTitle); });
+        document.querySelectorAll('.match-avatar[data-match-name]').forEach(element => { element.setAttribute('aria-label', `${t('chat')}: ${element.dataset.matchName}`); });
+        document.querySelectorAll('[data-like-preview-name]').forEach(element => { element.setAttribute('aria-label', `${t('previewProfile')}: ${element.dataset.likePreviewName}`); });
+        document.querySelectorAll('[data-like-back-name]').forEach(element => { element.setAttribute('aria-label', `${t('likeBack')}: ${element.dataset.likeBackName}`); });
+        document.querySelectorAll('[data-distance-km]').forEach(element => { element.textContent = t('aboutDistance').replace('{distance}', element.dataset.distanceKm); });
+        document.querySelectorAll('.language-switch').forEach(element => { element.value = language; });
+    }
+    document.querySelectorAll('.language-switch').forEach(element => element.addEventListener('change', () => {
+        language = element.value;
+        localStorage.setItem('soulbond-language', language);
+        translatePage();
+    }));
+    translatePage();
+    const themeButton = $('theme-toggle');
+    let theme = localStorage.getItem('soulbond-theme') === 'dark' ? 'dark' : 'light';
+    function renderTheme() {
+        document.documentElement.dataset.theme = theme;
+        const label = t(theme === 'dark' ? 'lightTheme' : 'darkTheme');
+        themeButton.textContent = theme === 'dark' ? '☀' : '☾';
+        themeButton.setAttribute('aria-label', label);
+        themeButton.title = label;
+    }
+    themeButton.addEventListener('click', () => {
+        theme = theme === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('soulbond-theme', theme);
+        renderTheme();
+    });
+    document.querySelectorAll('.language-switch').forEach(element => element.addEventListener('change', renderTheme));
+    renderTheme();
+    const defaultFilters = () => ({ gender: 'Everyone', intention: 'Any', vibes: [], verified: false, active: false });
+    const state = { client: null, user: null, profile: null, editing: false, feed: [], channel: null, chat: null, chatProfile: null, request: 0, minAge: 18, maxAge: 45, maxDistance: 50, nearby: false, filters: defaultFilters(), lastActivity: 0 };
+    const bucket = 'soulbond-profile-photos';
+
+    function status(id, message, kind = 'error') {
+        const node = $(id);
+        node.textContent = message;
+        node.className = message ? kind : '';
+    }
+
+    function greeting() {
+        $('dashboard-greeting').textContent = `${t('hello')}, ${state.profile.name.split(' ')[0]}`;
+    }
+    document.querySelectorAll('.language-switch').forEach(element => element.addEventListener('change', () => {
+        if (state.profile) greeting();
+    }));
+
+    function showPage(name) {
+        document.body.classList.toggle('member-view', name === 'onboarding' || name === 'dashboard');
+        switchPage(name);
+    }
+
+    function displayError(id, error) {
+        console.error(error);
+        status(id, error.message || 'Something went wrong. Please try again.');
+    }
+
+    async function client() {
+        if (state.client) return state.client;
+        const response = await fetch('/api/public-config', { cache: 'no-store' });
+        if (!response.ok) throw new Error('Supabase configuration is unavailable. Check the server setup.');
+        const config = await response.json();
+        if (!window.supabase) throw new Error('Supabase library could not be loaded.');
+        state.client = supabase.createClient(config.url, config.key);
+        state.client.auth.onAuthStateChange((event, session) => {
+            if (event === 'PASSWORD_RECOVERY' && session) {
+                state.user = session.user;
+                document.body.classList.remove('member-view');
+                openAuth('reset');
+            }
+        });
+        return state.client;
+    }
+
+    async function routeUser(user) {
+        state.user = user;
+        state.nearby = false;
+        state.minAge = 18;
+        state.maxAge = 45;
+        state.maxDistance = 50;
+        state.filters = defaultFilters();
+        state.lastActivity = 0;
+        $('location-country').value = '';
+        status('location-status', '');
+        const { data, error } = await (await client()).from('sb_profiles').select('*').eq('id', user.id).maybeSingle();
+        if (error) throw new Error('Could not load your profile. Make sure the Supabase setup SQL has been run.');
+        state.profile = data;
+        if (!data) {
+            state.editing = false;
+            $('onboarding').querySelector('.setup-shell').append($('profile-form'));
+            fillProfileForm();
+            showPage('onboarding');
+        } else {
+            const locationResult = await (await client()).from('sb_locations').select('country_code').eq('user_id', user.id).maybeSingle();
+            if (!locationResult.error && locationResult.data) {
+                state.nearby = true;
+                $('location-country').value = locationResult.data.country_code;
+                status('location-status', t('nearbyOn'), 'success');
+            }
+            greeting();
+            showPage('dashboard');
+            await dashboardTab('discover');
+            if (locationResult.error) {
+                displayError('location-status', locationResult.error);
+            }
+        }
+    }
+
+    $('signup-country-code').addEventListener('change', () => {
+        $('signup-other-code').hidden = $('signup-country-code').value !== 'other';
+    });
+
+    window.createAccount = async function () {
+        const button = $('signup-panel').querySelector('button');
+        if (button.disabled) return;
+        const name = $('signup-name').value.trim();
+        const email = $('signup-email').value.trim();
+        const mobile = $('signup-mobile').value.trim();
+        const selectedCode = $('signup-country-code').value;
+        const countryCode = selectedCode === 'other' ? $('signup-other-code').value.trim() : selectedCode;
+        const password = $('signup-password').value;
+        if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8) {
+            return status('signup-status', t('signupInvalid'));
+        }
+        if (mobile && (!/^\+[1-9]\d{0,2}$/.test(countryCode) || !/^\d{6,15}$/.test(mobile))) {
+            return status('signup-status', t('phoneInvalid'));
+        }
+        button.disabled = true;
+        try {
+            status('signup-status', '');
+            const { data, error } = await (await client()).auth.signUp({
+                email, password, options: { data: { full_name: name, mobile: mobile ? countryCode + mobile : null } }
+            });
+            if (error) throw error;
+            $('signup-password').value = '';
+            if (!data.session) {
+                status('signup-status', t('confirmEmail'), 'success');
+                return;
+            }
+            await routeUser(data.user);
+        } catch (error) {
+            if (error.status >= 500) {
+                console.error(error);
+                status('signup-status', t('signupFailed'));
+            } else {
+                displayError('signup-status', error);
+            }
+        } finally { button.disabled = false; }
+    };
+
+    window.signIn = async function () {
+        const email = $('signin-identity').value.trim();
+        const password = $('signin-password').value;
+        if (!email || !password) return status('signin-status', t('signinInvalid'));
+        try {
+            status('signin-status', '');
+            const { data, error } = await (await client()).auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            $('signin-password').value = '';
+            await routeUser(data.user);
+        } catch (error) { displayError('signin-status', error); }
+    };
+
+    window.sendResetLink = async function () {
+        const email = $('forgot-identity').value.trim();
+        if (!email) return status('forgot-status', t('emailRequired'));
+        try {
+            const { error } = await (await client()).auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/' });
+            if (error) throw error;
+            status('forgot-status', t('resetSent'), 'success');
+        } catch (error) { displayError('forgot-status', error); }
+    };
+
+    window.updatePassword = async function () {
+        const password = $('reset-password').value;
+        if (password.length < 8) return status('reset-status', t('passwordInvalid'));
+        try {
+            const { error } = await (await client()).auth.updateUser({ password });
+            if (error) throw error;
+            $('reset-password').value = '';
+            status('reset-status', '');
+            await routeUser(state.user);
+        } catch (error) { displayError('reset-status', error); }
+    };
+
+    async function photoUrl(path) {
+        const { data, error } = await (await client()).storage.from(bucket).createSignedUrl(path, 60);
+        if (error) throw new Error('Unable to load a profile photo. Check the storage setup.');
+        return data.signedUrl;
+    }
+
+    function fillProfileForm() {
+        const p = state.profile;
+        $('profile-form').reset();
+        if ($('photo-preview').dataset.objectUrl) {
+            URL.revokeObjectURL($('photo-preview').dataset.objectUrl);
+            delete $('photo-preview').dataset.objectUrl;
+        }
+        $('profile-name').value = p?.name || state.user?.user_metadata?.full_name || '';
+        $('profile-age').value = p?.age || '';
+        $('profile-gender').value = p?.gender || '';
+        $('profile-interest').value = p?.interested_in || '';
+        $('profile-bio').value = p?.bio || '';
+        $('profile-intention').value = p?.looking_for || '';
+        setChoices('profile-vibe', p?.vibes || []);
+        $('profile-photo').required = !p;
+        $('photo-preview').hidden = true;
+        $('setup-title').dataset.i18n = p ? 'editTitle' : 'setupTitle';
+        $('setup-title').textContent = t($('setup-title').dataset.i18n);
+        $('profile-cancel').hidden = !p;
+        status('profile-form-status', '');
+    }
+
+    $('profile-photo').addEventListener('change', () => {
+        const file = $('profile-photo').files[0];
+        const preview = $('photo-preview');
+        if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
+        if (!file) { preview.hidden = true; return; }
+        preview.dataset.objectUrl = URL.createObjectURL(file);
+        preview.src = preview.dataset.objectUrl;
+        preview.hidden = false;
+    });
+
+    async function compressPhoto(file) {
+        const source = URL.createObjectURL(file);
+        try {
+            const image = new Image();
+            await new Promise((resolve, reject) => {
+                image.onload = resolve;
+                image.onerror = () => reject(new Error('Could not read the selected image.'));
+                image.src = source;
+            });
+            let scale = Math.min(1, 2048 / Math.max(image.naturalWidth, image.naturalHeight));
+            const canvas = document.createElement('canvas');
+            while (true) {
+                canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+                canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+                const context = canvas.getContext('2d');
+                if (!context) throw new Error('Image compression is unavailable in this browser.');
+                context.fillStyle = '#fff';
+                context.fillRect(0, 0, canvas.width, canvas.height);
+                context.drawImage(image, 0, 0, canvas.width, canvas.height);
+                for (const quality of [0.85, 0.7, 0.55, 0.4]) {
+                    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
+                    if (!blob) throw new Error('Could not compress the selected image.');
+                    if (blob.size <= 300000) return blob;
+                }
+                if (Math.max(canvas.width, canvas.height) <= 128) break;
+                scale *= 0.75;
+            }
+            throw new Error('Could not compress this photo below 300 KB. Please choose another image.');
+        } finally { URL.revokeObjectURL(source); }
+    }
+
+    $('profile-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        const button = $('profile-save');
+        const file = $('profile-photo').files[0];
+        const name = $('profile-name').value.trim();
+        const bio = $('profile-bio').value.trim();
+        if (!name || !bio) return status('profile-form-status', t('profileInvalid'));
+        if (file && (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024)) {
+            return status('profile-form-status', t('photoInvalid'));
+        }
+        let uploadedPath;
+        button.disabled = true;
+        try {
+            const db = await client();
+            const wasEditing = state.editing;
+            const previousPath = state.profile?.photo_path;
+            let path = state.profile?.photo_path;
+            if (file) {
+                const compressed = await compressPhoto(file);
+                uploadedPath = `${state.user.id}/${crypto.randomUUID()}`;
+                const { error } = await db.storage.from(bucket).upload(uploadedPath, compressed, { contentType: 'image/jpeg' });
+                if (error) throw error;
+                path = uploadedPath;
+            }
+            if (!path) throw new Error('Please select a profile photo.');
+            const profile = {
+                id: state.user.id, name, age: Number($('profile-age').value), gender: $('profile-gender').value,
+                interested_in: $('profile-interest').value, bio, photo_path: path,
+                looking_for: $('profile-intention').value || null, vibes: selectedChoices('profile-vibe')
+            };
+            const { data, error } = await db.from('sb_profiles').upsert(profile).select().single();
+            if (error) throw error;
+            uploadedPath = null;
+            state.profile = data;
+            if ($('photo-preview').dataset.objectUrl) {
+                URL.revokeObjectURL($('photo-preview').dataset.objectUrl);
+                delete $('photo-preview').dataset.objectUrl;
+            }
+            if (previousPath && previousPath !== path) {
+                const { error: removalError } = await db.storage.from(bucket).remove([previousPath]);
+                if (removalError) console.error('Could not remove the previous profile photo:', removalError);
+            }
+            greeting();
+            state.editing = false;
+            $('dashboard-profile').hidden = false;
+            $('edit-profile').hidden = false;
+            $('onboarding').querySelector('.setup-shell').append($('profile-form'));
+            showPage('dashboard');
+            await dashboardTab(wasEditing ? 'profile' : 'discover');
+        } catch (error) {
+            if (uploadedPath) {
+                const { error: cleanupError } = await state.client.storage.from(bucket).remove([uploadedPath]);
+                if (cleanupError) console.error('Could not remove unused photo:', cleanupError);
+            }
+            displayError('profile-form-status', error);
+        } finally { button.disabled = false; }
+    });
+
+    $('profile-cancel').addEventListener('click', () => {
+        state.editing = false;
+        $('dashboard-profile').hidden = false;
+        $('edit-profile').hidden = false;
+        $('onboarding').querySelector('.setup-shell').append($('profile-form'));
+        dashboardTab('profile');
+    });
+    const regionCodes = ('AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW').split(' ');
+    function populateCountries() {
+        const select = $('location-country');
+        const selected = select.value;
+        const names = new Intl.DisplayNames([language], { type: 'region' });
+        const options = regionCodes.map(code => ({ code, name: names.of(code) || code }))
+            .sort((a, b) => a.name.localeCompare(b.name, language));
+        const placeholder = node('option', '', t('selectCountry'));
+        placeholder.value = '';
+        select.replaceChildren(placeholder);
+        for (const country of options) {
+            const option = node('option', '', country.name);
+            option.value = country.code;
+            select.append(option);
+        }
+        select.value = selected;
+    }
+    populateCountries();
+    document.querySelectorAll('.language-switch').forEach(element => element.addEventListener('change', populateCountries));
+    let locationPending = false;
+    function setLocationPending(pending) {
+        locationPending = pending;
+        $('location-enable').disabled = pending;
+        $('location-disable').disabled = pending;
+    }
+    $('location-enable').addEventListener('click', async () => {
+        if (locationPending) return;
+        const country = $('location-country').value;
+        if (!regionCodes.includes(country)) return status('location-status', t('chooseCountry'));
+        if (!navigator.geolocation) return status('location-status', t('geoUnavailable'));
+        const user = state.user;
+        setLocationPending(true);
+        try {
+            const position = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, {
+                enableHighAccuracy: false, timeout: 15000, maximumAge: 300000
+            }));
+            const { latitude, longitude } = position.coords;
+            if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
+                throw new Error(t('geoDenied'));
+            }
+            if (state.user !== user) throw new Error('Your session changed. Please try again.');
+            const { error } = await (await client()).from('sb_locations').upsert({
+                user_id: user.id, latitude: Math.round(latitude * 10) / 10,
+                longitude: Math.round(longitude * 10) / 10, country_code: country, updated_at: new Date().toISOString()
+            });
+            if (error) throw error;
+            if (state.user !== user) return;
+            state.nearby = true;
+            status('location-status', t('nearbyOn'), 'success');
+        } catch (error) {
+            if (typeof error.code === 'number') status('location-status', t('geoDenied'));
+            else displayError('location-status', error);
+        } finally { setLocationPending(false); }
+    });
+    $('location-disable').addEventListener('click', async () => {
+        if (locationPending) return;
+        const user = state.user;
+        setLocationPending(true);
+        try {
+            const { error } = await (await client()).from('sb_locations').delete().eq('user_id', user.id);
+            if (error) throw error;
+            if (state.user !== user) return;
+            state.nearby = false;
+            status('location-status', t('nearbyOff'), 'success');
+        } catch (error) { displayError('location-status', error); }
+        finally { setLocationPending(false); }
+    });
+    $('edit-profile').addEventListener('click', () => {
+        state.editing = true;
+        fillProfileForm();
+        $('dashboard-profile').hidden = true;
+        $('edit-profile').hidden = true;
+        $('profile-edit-slot').append($('profile-form'));
+    });
+    $('logout').addEventListener('click', async () => {
+        try {
+            ++state.request;
+            await closeChannel();
+            const { error } = await (await client()).auth.signOut();
+            if (error) throw error;
+            state.user = null;
+            state.profile = null;
+            state.nearby = false;
+            if ($('like-preview').open) $('like-preview').close();
+            if ($('filter-dialog').open) $('filter-dialog').close();
+            state.editing = false;
+            $('dashboard-profile').hidden = false;
+            $('edit-profile').hidden = false;
+            $('onboarding').querySelector('.setup-shell').append($('profile-form'));
+            showPage('home');
+        } catch (error) { displayError('dashboard-status', error); }
+    });
+
+    function node(tag, className, text) {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        if (text !== undefined) element.textContent = text;
+        return element;
+    }
+
+    function translatedNode(tag, className, key) {
+        const element = node(tag, className, t(key));
+        element.dataset.i18n = key;
+        return element;
+    }
+    function empty(id, key) { $(id).replaceChildren(translatedNode('div', 'empty-state', key)); }
+
+    function selectedChoices(name) {
+        return Array.from(document.querySelectorAll(`input[name="${name}"]`)).filter(input => input.checked).map(input => input.value);
+    }
+    function setChoices(name, values) {
+        document.querySelectorAll(`input[name="${name}"]`).forEach(input => { input.checked = values.includes(input.value); });
+    }
+    function setFilterInputs(filters) {
+        setChoices('filter-gender', [filters.gender]);
+        setChoices('filter-intention', [filters.intention]);
+        setChoices('filter-vibe', filters.vibes);
+        $('filter-verified').checked = filters.verified;
+        $('filter-active').checked = filters.active;
+    }
+    function openFilters() {
+        $('age-min').value = state.minAge;
+        $('age-max').value = state.maxAge;
+        $('distance-max').value = state.maxDistance;
+        $('distance-max').disabled = !state.nearby;
+        $('distance-value').textContent = `${state.maxDistance} km`;
+        $('distance-help').textContent = t(state.nearby ? 'distancePriority' : 'distanceDisabled');
+        setFilterInputs(state.filters);
+        status('filter-status', '');
+        $('filter-dialog').showModal();
+    }
+    $('open-filters').addEventListener('click', openFilters);
+    $('close-filters').addEventListener('click', () => $('filter-dialog').close());
+    $('reset-filters').addEventListener('click', () => {
+        $('age-min').value = 18;
+        $('age-max').value = 45;
+        $('distance-max').value = 50;
+        $('distance-value').textContent = '50 km';
+        setFilterInputs(defaultFilters());
+        status('filter-status', '');
+    });
+    $('distance-max').addEventListener('input', () => { $('distance-value').textContent = `${$('distance-max').value} km`; });
+    document.querySelectorAll('.language-switch').forEach(element => element.addEventListener('change', () => {
+        $('distance-help').textContent = t(state.nearby ? 'distancePriority' : 'distanceDisabled');
+    }));
+    $('age-filter').addEventListener('submit', event => {
+        event.preventDefault();
+        const min = Number($('age-min').value), max = Number($('age-max').value);
+        const distance = Number($('distance-max').value);
+        if (!Number.isInteger(min) || !Number.isInteger(max) || min < 18 || max > 80 || min > max) {
+            return status('filter-status', t('ageError'));
+        }
+        if (!Number.isInteger(distance) || distance < 10 || distance > 500 || distance % 10 !== 0) return status('filter-status', t('distanceInvalid'));
+        const gender = selectedChoices('filter-gender')[0];
+        const intention = selectedChoices('filter-intention')[0];
+        if (!gender || !intention) return status('filter-status', t('filterTitle'));
+        state.minAge = min;
+        state.maxAge = max;
+        state.maxDistance = distance;
+        state.filters = { gender, intention, vibes: selectedChoices('filter-vibe'), verified: $('filter-verified').checked, active: $('filter-active').checked };
+        $('filter-dialog').close();
+        dashboardTab('discover');
+    });
+
+    async function getProfiles(ids) {
+        if (!ids.length) return [];
+        const { data, error } = await (await client()).from('sb_profiles').select('*').in('id', ids);
+        if (error) throw error;
+        return data;
+    }
+
+    async function recordActivity() {
+        if (Date.now() - state.lastActivity < 300000) return;
+        const { error } = await (await client()).rpc('sb_record_activity');
+        if (error) throw error;
+        state.lastActivity = Date.now();
+    }
+    window.dashboardTab = async function (tab) {
+        const request = ++state.request;
+        if (tab !== 'likes' && $('like-preview').open) $('like-preview').close();
+        if (tab !== 'discover' && $('filter-dialog').open) $('filter-dialog').close();
+        for (const name of ['discover', 'matches', 'likes', 'profile']) {
+            $('dash-' + name).hidden = name !== tab;
+            const button = document.querySelector(`[data-tab="${name}"]`);
+            button.classList.toggle('active', name === tab);
+            if (name === tab) button.setAttribute('aria-current', 'page');
+            else button.removeAttribute('aria-current');
+        }
+        status('dashboard-status', '');
+        if (tab !== 'matches') await closeChannel();
+        let discoveryLoaded = tab !== 'discover';
+        try {
+            if (tab === 'discover') {
+                await loadDiscovery(request);
+                discoveryLoaded = true;
+            }
+            if (tab === 'matches') await loadMatches(request);
+            if (tab === 'likes') await loadLikes(request);
+            if (tab === 'profile') await renderProfile(request);
+            await recordActivity();
+        } catch (error) {
+            if (request !== state.request) return;
+            if (!discoveryLoaded) {
+                console.error('Could not load discovery:', error);
+                const container = node('div', 'empty-state');
+                const message = error.code === 'PGRST202' || error.code === '42P01' || error.code === '42883'
+                    ? t('discoverySetup') : error.message || t('discoveryTimeout');
+                const retry = translatedNode('button', 'expand-search', 'retry');
+                retry.type = 'button';
+                retry.onclick = () => dashboardTab('discover');
+                container.append(node('p', '', message), retry);
+                $('discovery-card').replaceChildren(container);
+            } else displayError('dashboard-status', error);
+        }
+    };
+
+    async function loadDiscovery(request) {
+        empty('discovery-card', 'finding');
+        const db = await client();
+        let timer;
+        let result;
+        try {
+            result = await Promise.race([
+                db.rpc('sb_discover_filtered', {
+                    min_age: state.minAge, max_age: state.maxAge, priority_km: state.nearby ? state.maxDistance : null,
+                    show_gender: state.filters.gender, intention: state.filters.intention,
+                    selected_vibes: state.filters.vibes, verified_only: state.filters.verified, active_only: state.filters.active
+                }),
+                new Promise((resolve, reject) => {
+                    timer = setTimeout(() => reject(new Error(t('discoveryTimeout'))), 12000);
+                })
+            ]);
+        } finally { clearTimeout(timer); }
+        const { data, error } = result;
+        if (error) throw error;
+        if (request !== state.request) return;
+        state.feed = data;
+        await renderDiscovery(request);
+    }
+
+    async function renderDiscovery(request) {
+        const profile = state.feed[0];
+        if (!profile) {
+            const url = await photoUrl(state.profile.photo_path);
+            if (request !== state.request) return;
+            const container = node('div', 'discovery-empty');
+            const radar = node('div', 'discovery-radar');
+            const avatar = node('img'); avatar.src = url; avatar.alt = '';
+            radar.append(avatar);
+            const strict = state.filters.gender !== 'Everyone' || state.filters.intention !== 'Any' || state.filters.vibes.length || state.filters.verified || state.filters.active;
+            const button = translatedNode('button', 'expand-search', strict ? 'relaxFilters' : 'expandSearch');
+            button.type = 'button';
+            button.onclick = strict ? () => { state.filters = defaultFilters(); dashboardTab('discover'); } : openFilters;
+            container.append(radar, translatedNode('h2', '', state.nearby ? 'seenNearby' : 'noSearchProfiles'), translatedNode('p', '', 'expandSearchCopy'), button);
+            $('discovery-card').replaceChildren(container);
+            return;
+        }
+        const url = await photoUrl(profile.photo_path);
+        if (request !== state.request) return;
+        const card = node('article', 'discovery-card');
+        const photo = node('div', 'discovery-photo');
+        const image = node('img'); image.src = url; image.alt = `Profile photo of ${profile.name}`;
+        const info = node('div', 'discovery-info');
+        const preference = node('div', 'discovery-tags');
+        const genderKey = { Man: 'man', Woman: 'woman', 'Non-binary': 'nonbinary', Everyone: 'everyone' };
+        const interest = node('span', 'discovery-tag');
+        interest.append(translatedNode('span', '', 'interested'), document.createTextNode(': '), translatedNode('span', '', genderKey[profile.interested_in]));
+        preference.append(interest);
+        if (Number.isInteger(profile.distance_km)) {
+            const distance = node('span', 'discovery-tag', t('aboutDistance').replace('{distance}', profile.distance_km));
+            distance.dataset.distanceKm = profile.distance_km;
+            preference.append(distance);
+        }
+        info.append(node('h2', '', `${profile.name}, ${profile.age}`), node('p', '', profile.bio), preference);
+        const actions = node('div', 'swipe-actions');
+        function swipeButton(symbol, key, className, disabled = false) {
+            const button = node('button', `swipe-action ${className}`, symbol);
+            button.type = 'button';
+            button.disabled = disabled;
+            button.dataset.i18nAriaLabel = key;
+            button.dataset.i18nTitle = disabled ? 'comingSoon' : key;
+            button.setAttribute('aria-label', t(key));
+            button.title = t(button.dataset.i18nTitle);
+            return button;
+        }
+        const rewind = swipeButton('↶', 'rewind', 'action-rewind', true);
+        const pass = swipeButton('×', 'passLabel', 'action-pass');
+        const superLike = swipeButton('★', 'superLike', 'action-super', true);
+        const like = swipeButton('♥', 'likeLabel', 'action-like');
+        pass.onclick = () => swipe(profile.id, false);
+        like.onclick = () => swipe(profile.id, true);
+        actions.append(rewind, pass, superLike, like);
+        let startX = null;
+        image.addEventListener('touchstart', event => { startX = event.changedTouches[0].clientX; }, { passive: true });
+        image.addEventListener('touchend', event => {
+            if (startX === null) return;
+            const delta = event.changedTouches[0].clientX - startX;
+            startX = null;
+            if (Math.abs(delta) >= 80) swipe(profile.id, delta > 0);
+        }, { passive: true });
+        photo.append(image, info);
+        card.append(photo, actions);
+        $('discovery-card').replaceChildren(card);
+    }
+
+    let swipePending = false;
+    async function swipe(id, liked) {
+        if (swipePending) return;
+        swipePending = true;
+        try {
+            const { data: matched, error } = await (await client()).rpc('sb_record_swipe', { target: id, is_like: liked });
+            if (error) throw error;
+            await dashboardTab('discover');
+            if (matched) status('dashboard-status', t('matchSuccess'), 'success');
+        } catch (error) { displayError('dashboard-status', error); }
+        finally { swipePending = false; }
+    }
+
+    async function personRow(profile, label, action, existingUrl) {
+        const row = node('div', 'person-row');
+        const img = node('img'); img.src = existingUrl || await photoUrl(profile.photo_path); img.alt = '';
+        const details = node('div'); details.append(node('strong', '', `${profile.name}, ${profile.age}`));
+        const button = translatedNode('button', '', label); button.onclick = action;
+        row.append(img, details, button);
+        return row;
+    }
+
+    async function loadMatches(request) {
+        $('chat-panel').hidden = true;
+        $('matches-heading').hidden = false;
+        $('matches-overview').hidden = false;
+        $('match-rail-section').hidden = true;
+        empty('matches-list', 'loadingMatches');
+        const { data: matches, error } = await (await client()).from('sb_matches').select('*').order('created_at', { ascending: false });
+        if (error) throw error;
+        const profiles = await getProfiles(matches.map(m => m.user_1 === state.user.id ? m.user_2 : m.user_1));
+        const items = await Promise.all(matches.map(async match => {
+            const profile = profiles.find(p => p.id === (match.user_1 === state.user.id ? match.user_2 : match.user_1));
+            if (!profile) return null;
+            const url = await photoUrl(profile.photo_path);
+            return { match, profile, url };
+        }));
+        if (request !== state.request) return;
+        const valid = items.filter(Boolean);
+        if (!valid.length) return empty('matches-list', 'noMatches');
+        const rows = await Promise.all(valid.map(({ match, profile, url }) => personRow(profile, 'chat', () => openChat(match, profile), url)));
+        const avatars = valid.map(({ match, profile, url }) => {
+            const button = node('button', 'match-avatar');
+            button.type = 'button';
+            const img = node('img'); img.src = url; img.alt = '';
+            button.append(img, node('span', '', profile.name.split(' ')[0]));
+            button.dataset.matchName = profile.name;
+            button.setAttribute('aria-label', `${t('chat')}: ${profile.name}`);
+            button.onclick = () => openChat(match, profile);
+            return button;
+        });
+        if (request !== state.request) return;
+        $('match-rail').replaceChildren(...avatars);
+        $('match-rail-section').hidden = false;
+        $('matches-list').replaceChildren(...rows);
+    }
+
+    async function loadLikes(request) {
+        empty('likes-list', 'loadingLikes');
+        const { data: likes, error } = await (await client()).from('sb_swipes').select('user_id').eq('target_id', state.user.id).eq('liked', true);
+        if (error) throw error;
+        const profiles = await getProfiles(likes.map(l => l.user_id));
+        const cards = await Promise.all(profiles.map(async profile => {
+            const url = await photoUrl(profile.photo_path);
+            const card = node('article', 'like-card');
+            const preview = node('button', 'like-card-preview');
+            preview.type = 'button';
+            const photo = node('img'); photo.src = url; photo.alt = '';
+            const name = node('span', 'like-card-name', `${profile.name}, ${profile.age}`);
+            preview.append(photo, name);
+            preview.setAttribute('aria-label', `${t('previewProfile')}: ${profile.name}`);
+            preview.dataset.likePreviewName = profile.name;
+            preview.onclick = () => openLikePreview(profile);
+            const like = node('button', 'like-back-action', '♥');
+            like.type = 'button';
+            like.setAttribute('aria-label', `${t('likeBack')}: ${profile.name}`);
+            like.dataset.likeBackName = profile.name;
+            like.onclick = () => swipe(profile.id, true);
+            card.append(preview, like);
+            return card;
+        }));
+        if (request !== state.request) return;
+        if (!cards.length) return empty('likes-list', 'noLikes');
+        $('likes-list').replaceChildren(...cards);
+    }
+
+    async function openLikePreview(profile) {
+        const request = ++state.request;
+        try {
+            const url = await photoUrl(profile.photo_path);
+            if ($('dash-likes').hidden || request !== state.request) return;
+            $('like-preview-name').textContent = `${profile.name}, ${profile.age}`;
+            $('like-preview-bio').textContent = profile.bio;
+            $('like-preview-photo').src = url;
+            $('like-preview-back').onclick = () => {
+                $('like-preview').close();
+                swipe(profile.id, true);
+            };
+            if (!$('like-preview').open) $('like-preview').showModal();
+        } catch (error) { if (request === state.request) displayError('dashboard-status', error); }
+    }
+    $('like-preview-close').addEventListener('click', () => $('like-preview').close());
+
+    async function renderProfile(request) {
+        const p = state.profile;
+        const url = await photoUrl(p.photo_path);
+        if (request !== state.request) return;
+        greeting();
+        const summary = node('div', 'profile-summary');
+        const img = node('img'); img.src = url; img.alt = 'Your profile photo';
+        const preferences = node('p');
+        const genderKey = { Man: 'man', Woman: 'woman', 'Non-binary': 'nonbinary', Everyone: 'everyone' };
+        preferences.append(translatedNode('span', '', genderKey[p.gender]), document.createTextNode(' · '), translatedNode('span', '', 'interested'), document.createTextNode(': '), translatedNode('span', '', genderKey[p.interested_in]));
+        summary.append(img, node('h2', '', `${p.name}, ${p.age}`), preferences, node('p', '', p.bio));
+        $('dashboard-profile').replaceChildren(summary);
+    }
+
+    async function closeChannel() {
+        state.chat = null;
+        state.chatProfile = null;
+        if (state.channel) {
+            const channel = state.channel;
+            state.channel = null;
+            await state.client.removeChannel(channel);
+        }
+    }
+
+    window.closeDashboardChat = async function () { await closeChannel(); await dashboardTab('matches'); };
+
+    async function openChat(match, profile) {
+        const request = ++state.request;
+        try {
+            await closeChannel();
+            if (request !== state.request) return;
+            state.chat = match.id;
+            state.chatProfile = profile;
+            $('matches-heading').hidden = true;
+            $('matches-overview').hidden = true;
+            $('chat-panel').hidden = false;
+            $('conversation-title').textContent = profile.name;
+            $('conversation-avatar').src = await photoUrl(profile.photo_path);
+            if (state.chat !== match.id || request !== state.request) return;
+            $('conversation-messages').replaceChildren();
+            const db = await client();
+            state.channel = db.channel(`chat-${match.id}`)
+                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'sb_messages', filter: `match_id=eq.${match.id}` }, () => refreshMessages(match.id))
+                .subscribe((stateName) => {
+                    if (stateName === 'SUBSCRIBED') refreshMessages(match.id);
+                    if (['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(stateName) && state.chat === match.id) {
+                        status('dashboard-status', t('chatDisconnected'));
+                    }
+                });
+            await refreshMessages(match.id);
+        } catch (error) { displayError('dashboard-status', error); }
+    }
+
+    async function refreshMessages(matchId) {
+        try {
+            const { data, error } = await (await client()).from('sb_messages').select('*').eq('match_id', matchId).order('created_at');
+            if (error) throw error;
+            if (state.chat !== matchId) return;
+            const list = $('conversation-messages');
+            list.replaceChildren(...data.map(message => node('div', 'conversation-message' + (message.sender_id === state.user.id ? ' own' : ''), message.body)));
+            list.scrollTop = list.scrollHeight;
+        } catch (error) { displayError('dashboard-status', error); }
+    }
+
+    let safetyAction = null;
+    function openSafety(action) {
+        if (!state.chat || !state.chatProfile) return;
+        safetyAction = action;
+        $('safety-title').dataset.i18n = action;
+        $('safety-title').textContent = t(action);
+        $('safety-copy').dataset.i18n = action === 'block' ? 'blockCopy' : 'reportCopy';
+        $('safety-copy').textContent = t($('safety-copy').dataset.i18n);
+        $('safety-submit').dataset.i18n = action;
+        $('safety-submit').textContent = t(action);
+        $('report-fields').hidden = action !== 'report';
+        $('report-reason').required = action === 'report';
+        $('report-reason').value = '';
+        status('safety-status', '');
+        $('safety-dialog').showModal();
+    }
+    $('block-user').addEventListener('click', () => openSafety('block'));
+    $('report-user').addEventListener('click', () => openSafety('report'));
+    $('safety-cancel').addEventListener('click', () => $('safety-dialog').close());
+    $('safety-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        const target = state.chatProfile?.id;
+        const action = safetyAction;
+        if (!target || !['block', 'report'].includes(action)) return;
+        const reason = $('report-reason').value.trim();
+        if (action === 'report' && !reason) return status('safety-status', t('reasonRequired'));
+        const button = $('safety-submit');
+        button.disabled = true;
+        try {
+            const db = await client();
+            const result = action === 'block'
+                ? await db.from('sb_blocks').insert({ blocker_id: state.user.id, blocked_id: target })
+                : await db.from('sb_reports').insert({ reporter_id: state.user.id, reported_id: target, reason });
+            if (result.error) throw result.error;
+            $('safety-dialog').close();
+            if (action === 'block') await closeDashboardChat();
+            status('dashboard-status', t(action === 'block' ? 'blocked' : 'reported'), 'success');
+        } catch (error) { displayError('safety-status', error); }
+        finally { button.disabled = false; }
+    });
+
+    $('conversation-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        const input = $('conversation-input');
+        const body = input.value.trim();
+        if (!body || !state.chat) return;
+        const matchId = state.chat;
+        const button = event.currentTarget.querySelector('button');
+        button.disabled = true;
+        try {
+            const { error } = await (await client()).from('sb_messages').insert({ match_id: matchId, sender_id: state.user.id, body });
+            if (error) throw error;
+            input.value = '';
+            await refreshMessages(matchId);
+        } catch (error) { displayError('dashboard-status', error); }
+        finally { button.disabled = false; }
+    });
+
+    client().then(async db => {
+        const { data, error } = await db.auth.getSession();
+        if (error) throw error;
+        if (data.session && !location.hash.includes('type=recovery')) await routeUser(data.session.user);
+    }).catch(error => {
+        displayError('signin-status', error);
+        status('home-status', error.message || 'Unable to load your session.');
+    });
+})();
