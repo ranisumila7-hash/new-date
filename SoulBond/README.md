@@ -19,6 +19,8 @@ New members complete their profile after signing in. Two members become a match 
 
 The web preview supports English, Hindi, and Urdu (including right-to-left layout); the selected language is saved in this browser. Discover has an age filter (default 18–45, maximum 80). Members can edit their profile and change their photo from Profile; selected JPEG, PNG, or WebP images up to 5 MB are compressed to at most 300,000 bytes before upload. Signup phone numbers are optional; when provided, choose a calling code and enter 6–15 digits.
 
+The public homepage includes matching, safety and privacy information. The terms, full privacy policy and support contact are placeholders until the business supplies them. The support form is a browser-only demo: it stores entries locally and does not send them to a support team.
+
 The member dashboard uses a mobile-sized layout and a light/dark theme switch, saved in this browser. Matches appear in a photo strip and open the existing chat. Likes appear in a photo grid with a profile preview and Like Back. Pass and Like use the existing swipe system. Rewind and Super Like are disabled placeholders; unread badges are not available.
 
 To enable block and report, run `backend/sql/web_safety.sql` **after** `web_dashboard.sql` in the Supabase SQL Editor. Test the migration in a separate test project before applying it to an existing production branch. It preserves existing matches and messages while preventing blocked pairs from accessing each other's profiles, new photo links, matches, swipes, and messages. Previously issued signed photo links can remain usable until they expire, and already downloaded photos cannot be recalled.

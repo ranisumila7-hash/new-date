@@ -119,3 +119,13 @@ test('admin sections load independently and member roles and interests are avail
   await app.click('Reject');
   assert.ok(app.calls.some(call => call[0] === 'update' && call[1] === 'sb_account_requests' && call[2].status === 'rejected'));
 });
+
+test('dashboard cards open the corresponding filtered views', async () => {
+  const app = await harness();
+  await app.click('Verified✦1View verified members');
+  assert.equal(app.calls.filter(call => call[1] === 'sb_admin_list_users').at(-1)[2].user_filter, 'verified');
+  await app.click('▦Dashboard');
+  await app.click('Open reports⚑1Review reports');
+  assert.ok(app.document.body.textContent.includes('Safety center'));
+  assert.ok(app.document.body.textContent.includes('Reason'));
+});

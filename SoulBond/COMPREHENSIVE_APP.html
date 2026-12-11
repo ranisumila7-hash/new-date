@@ -125,18 +125,19 @@
     <link rel="stylesheet" href="/web-dashboard.css">
 </head>
 <body>
-    <div class="navbar">
+    <header class="navbar">
         <button class="brand" onclick="switchPage('home')" aria-label="SoulBond home">♥ SoulBond</button>
-        <div class="nav-links">
+        <nav class="nav-links" aria-label="Main navigation">
             <button onclick="switchPage('discover')" class="nav-btn" data-i18n="discover">Discover</button>
             <button onclick="switchPage('support')" class="nav-btn" data-i18n="support">Support</button>
             <select class="language-switch" aria-label="Language"><option value="en">English</option><option value="hi">हिंदी</option><option value="ur">اردو</option></select>
-        </div>
-    </div>
+        </nav>
+    </header>
 
     <!-- HOME PAGE -->
     <div id="home" class="page active">
-        <main class="landing-shell">
+        <main>
+        <div class="landing-shell">
             <section>
                 <div class="eyebrow hero-eyebrow"><span class="hero-eyebrow-dot"></span><span data-i18n="meaningful">Meaningful relationships</span></div>
                 <h1 class="hero-title" data-i18n="heroTitle">A love story waiting to begin.</h1>
@@ -164,6 +165,55 @@
                 <div class="hero-note hero-note-top"><span class="hero-note-icon">✦</span><div><strong data-i18n="heroNoteTitle">A new connection</strong><small data-i18n="heroNoteCopy">Someone worth getting to know</small></div></div>
                 <div class="hero-note hero-note-bottom"><span class="hero-note-heart">♥</span><div><strong data-i18n="heroNoteSecond">Your kind of connection</strong><small data-i18n="examplePreview">A little preview</small></div></div>
             </section>
+        </div>
+        <section class="home-section home-intro" aria-labelledby="about-title">
+            <div class="home-section-inner">
+                <p class="home-kicker" data-i18n="homeAboutKicker">A little about SoulBond</p>
+                <h2 id="about-title" data-i18n="homeAboutTitle">Make space for a meaningful connection.</h2>
+                <p class="home-lead" data-i18n="homeAboutCopy">SoulBond is a dating app for adults looking to meet people and explore connections, from friendship to a serious relationship or marriage. Share your intentions and take things at your own pace.</p>
+            </div>
+        </section>
+        <section class="home-section home-steps" aria-labelledby="how-title">
+            <div class="home-section-inner">
+                <p class="home-kicker" data-i18n="homeHowKicker">How it works</p>
+                <h2 id="how-title" data-i18n="homeHowTitle">A thoughtful way to meet.</h2>
+                <div class="home-card-grid">
+                    <article><span aria-hidden="true">01</span><h3 data-i18n="homeStepOneTitle">Create your profile</h3><p data-i18n="homeStepOneCopy">Add a photo, a little about yourself, and your preferences.</p></article>
+                    <article><span aria-hidden="true">02</span><h3 data-i18n="homeStepTwoTitle">Discover people</h3><p data-i18n="homeStepTwoCopy">Browse profiles and choose who you would like to know better.</p></article>
+                    <article><span aria-hidden="true">03</span><h3 data-i18n="homeStepThreeTitle">Start a conversation</h3><p data-i18n="homeStepThreeCopy">When you both like each other, you can chat in the app.</p></article>
+                </div>
+            </div>
+        </section>
+        <section class="home-section home-care" aria-labelledby="care-title">
+            <div class="home-section-inner home-care-grid">
+                <div><p class="home-kicker" data-i18n="homeCareKicker">Connect with care</p><h2 id="care-title" data-i18n="homeCareTitle">Your choices matter.</h2><p class="home-lead" data-i18n="homeCareCopy">Take your time, protect personal information, and meet in public when you feel ready. You can block or report a match in the app; reports are available for administrator review.</p></div>
+                <div class="home-care-card"><h3 data-i18n="homePrivacyTitle">Privacy and your profile</h3><p data-i18n="homePrivacyCopy">Your profile is shown to eligible members. Location sharing is optional; if enabled, your approximate area may be inferred. You can request account deletion from your profile.</p><a href="#privacy-policy" data-i18n="homePrivacyLink">Read privacy information</a></div>
+            </div>
+        </section>
+        <section class="home-section home-faq" aria-labelledby="faq-title">
+            <div class="home-section-inner">
+                <p class="home-kicker" data-i18n="homeFaqKicker">Good to know</p>
+                <h2 id="faq-title" data-i18n="homeFaqTitle">Frequently asked questions</h2>
+                <div class="home-faq-list">
+                    <details><summary data-i18n="homeFaqOneQ">Who can use SoulBond?</summary><p data-i18n="homeFaqOneA">SoulBond is for adults aged 18 and over. You can share what kind of connection you are looking for in your profile.</p></details>
+                    <details><summary data-i18n="homeFaqTwoQ">When can I message someone?</summary><p data-i18n="homeFaqTwoA">A match is created when both members like each other. You can then chat with that match.</p></details>
+                    <details><summary data-i18n="homeFaqThreeQ">What does verification mean?</summary><p data-i18n="homeFaqThreeA">A verification request is reviewed by an administrator. A request does not automatically verify a profile.</p></details>
+                    <details><summary data-i18n="homeFaqFourQ">How do I get help?</summary><p data-i18n="homeFaqFourA">The support page currently offers a browser-only demo form. It does not send a message to a support team.</p></details>
+                </div>
+                <button class="home-support-button" type="button" onclick="switchPage('support')" data-i18n="support">Support</button>
+            </div>
+        </section>
+        <section class="home-section home-policies" aria-labelledby="policy-title">
+            <div class="home-section-inner">
+                <h2 id="policy-title" data-i18n="homePolicyTitle">Policies and contact</h2>
+                <div class="home-policy-grid">
+                    <article id="terms"><h3 data-i18n="homeTermsTitle">Terms of service</h3><p data-i18n="homeTermsCopy">The full terms of service have not been provided yet.</p></article>
+                    <article id="privacy-policy"><h3 data-i18n="homePrivacyPolicyTitle">Privacy policy</h3><p data-i18n="homePrivacyPolicyCopy">The full privacy policy, including data retention and contact details, has not been provided yet.</p></article>
+                    <article><h3 data-i18n="homeContactTitle">Contact</h3><p data-i18n="homeContactCopy">A support contact has not been provided yet. The support page is a local demo and does not send messages.</p></article>
+                </div>
+            </div>
+        </section>
+        <footer class="home-footer"><span>♥ SoulBond</span><nav aria-label="Policies"><a href="#terms" data-i18n="homeTermsTitle">Terms of service</a><a href="#privacy-policy" data-i18n="homePrivacyPolicyTitle">Privacy policy</a><button type="button" onclick="switchPage('support')" data-i18n="support">Support</button></nav></footer>
         </main>
     </div>
 
@@ -222,7 +272,7 @@
                         <input type="email" id="signin-identity" placeholder="you@example.com" autocomplete="email">
                     </div>
                     <div class="form-group password-row">
-                        <label data-i18n="password">Password</label>
+                        <label for="signin-password" data-i18n="password">Password</label>
                         <input type="password" id="signin-password" placeholder="Enter your password" data-i18n-placeholder="enterPassword" autocomplete="current-password">
                     </div>
                     <button class="forgot-link" onclick="showAuthPanel('forgot')" data-i18n="forgot">Forgot password?</button>
@@ -232,11 +282,11 @@
 
                 <div id="signup-panel" class="auth-panel">
                     <div class="form-group">
-                        <label data-i18n="fullName">Full name</label>
+                        <label for="signup-name" data-i18n="fullName">Full name</label>
                         <input type="text" id="signup-name" placeholder="Enter your full name" data-i18n-placeholder="enterName">
                     </div>
                     <div class="form-group">
-                        <label data-i18n="email">Email address</label>
+                        <label for="signup-email" data-i18n="email">Email address</label>
                         <input type="email" id="signup-email" placeholder="you@example.com">
                     </div>
                     <div class="form-group">
@@ -294,7 +344,7 @@
                         </div>
                     </div>
                     <div class="form-group">
-                        <label data-i18n="createPassword">Create password</label>
+                        <label for="signup-password" data-i18n="createPassword">Create password</label>
                         <input type="password" id="signup-password" placeholder="At least 8 characters" data-i18n-placeholder="passwordLength">
                     </div>
                     <button onclick="createAccount()" data-i18n="createAccount">Create account</button>
@@ -599,20 +649,20 @@
                     <div class="eyebrow" data-i18n="care">SoulBond Care</div>
                     <h2 data-i18n="listen">We are here to listen.</h2>
                     <p data-i18n="supportDemo">This support form is a local demo and does not send messages to a support team.</p>
-                    <p><strong>Email:</strong> support@soulbond.com</p>
+                    <p data-i18n="homeContactCopy">A support contact has not been provided yet. The support page is a local demo and does not send messages.</p>
                 </aside>
                 <div class="support-box">
                     <h2 data-i18n="contactSupport">Contact support</h2>
                     <div class="form-group">
-                        <label data-i18n="yourName">Your name</label>
+                        <label for="support-name" data-i18n="yourName">Your name</label>
                         <input type="text" id="support-name" placeholder="Enter your name" data-i18n-placeholder="enterName">
                     </div>
                     <div class="form-group">
-                        <label data-i18n="contact">Email or mobile number</label>
+                        <label for="support-contact" data-i18n="contact">Email or mobile number</label>
                         <input type="text" id="support-contact" placeholder="How can we reach you?" data-i18n-placeholder="contactPlaceholder">
                     </div>
                     <div class="form-group">
-                        <label data-i18n="helpWith">What do you need help with?</label>
+                        <label for="support-category" data-i18n="helpWith">What do you need help with?</label>
                         <select id="support-category">
                             <option value="Account issue" data-i18n="accountIssue">Account issue</option>
                             <option value="Profile or verification" data-i18n="profileIssue">Profile or verification</option>
@@ -621,11 +671,11 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label data-i18n="message">Message</label>
+                        <label for="support-message" data-i18n="message">Message</label>
                         <textarea id="support-message" rows="5" placeholder="Describe what happened..." data-i18n-placeholder="describe"></textarea>
                     </div>
                     <button onclick="submitSupport()" data-i18n="saveDemo">Save demo message</button>
-                    <div id="support-status" class="support-status"></div>
+                    <div id="support-status" class="support-status" role="status" aria-live="polite"></div>
                 </div>
             </div>
         </div>
@@ -735,33 +785,44 @@
             const message = document.getElementById('support-message').value.trim();
             const status = document.getElementById('support-status');
             if (!name || !contact || !message) {
-                status.innerHTML = '<div class="error">Please complete every support field.</div>';
+                const notice = document.createElement('div');
+                notice.className = 'error';
+                notice.dataset.i18n = 'supportRequired';
+                notice.textContent = window.translateSupportNotice('supportRequired');
+                status.replaceChildren(notice);
                 return;
             }
             const tickets = JSON.parse(localStorage.getItem('soulbond-support') || '[]');
             const ticket = { id: Date.now(), name, contact, category, message, reply: '', createdAt: new Date().toLocaleString() };
             tickets.unshift(ticket);
             localStorage.setItem('soulbond-support', JSON.stringify(tickets));
-            status.innerHTML = '<div class="success">✓ Saved in this browser only. It was not sent to a support team.</div>';
             document.getElementById('support-name').value = '';
             document.getElementById('support-contact').value = '';
             document.getElementById('support-message').value = '';
             renderSupportStatus();
+            const notice = document.createElement('div');
+            notice.className = 'success';
+            notice.dataset.i18n = 'supportSaved';
+            notice.textContent = window.translateSupportNotice('supportSaved');
+            status.prepend(notice);
         }
 
         function renderSupportStatus() {
             const status = document.getElementById('support-status');
             if (!status) return;
-            const contact = document.getElementById('support-contact').value.trim();
             const tickets = JSON.parse(localStorage.getItem('soulbond-support') || '[]');
             const recent = tickets.slice(0, 3);
-            status.innerHTML = recent.map(ticket => `
-                <div class="support-ticket">
-                    <strong>${ticket.category}</strong>
-                    <span>${ticket.message}</span>
-                    ${ticket.reply ? '<div class="success" style="margin-top:8px;">Admin reply: ' + ticket.reply + '</div>' : '<div style="margin-top:8px;color:#8a7f8d;">Waiting for a support reply</div>'}
-                </div>
-            `).join('');
+            status.replaceChildren();
+            recent.forEach(ticket => {
+                const item = document.createElement('div');
+                item.className = 'support-ticket';
+                const category = document.createElement('strong');
+                category.textContent = ticket.category;
+                const body = document.createElement('span');
+                body.textContent = ticket.message;
+                item.append(category, body);
+                status.append(item);
+            });
         }
 
     </script>

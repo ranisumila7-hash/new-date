@@ -28,6 +28,7 @@
   let actor;
   let message;
   let content;
+  let navigationButtons = [];
 
   function node(tag, className, text) {
     const element = document.createElement(tag);
@@ -187,11 +188,18 @@
     sidebar.append(brand, node('div', 'admin-sidebar-label', 'WORKSPACE'));
     const nav = node('nav', 'admin-nav');
     nav.setAttribute('aria-label', 'Admin navigation');
+    navigationButtons = [];
     let lastGroup = 'Overview';
     for (const [key, group, label, icon] of navigation) {
       if (group !== lastGroup) nav.append(node('div', 'admin-sidebar-label', group.toUpperCase()));
       lastGroup = group;
-      const item = button('', async () => { state.view = key; await render(); }, `admin-nav-item${state.view === key ? ' active' : ''}`);
+      const item = button('', async () => {
+        state.view = key;
+        await render();
+        const index = navigation.findIndex(entry => entry[0] === key);
+        navigationButtons[index].focus();
+      }, `admin-nav-item${state.view === key ? ' active' : ''}`);
+      navigationButtons.push(item);
       item.append(node('span', 'admin-nav-icon', icon), node('span', '', label));
       if (state.view === key) item.setAttribute('aria-current', 'page');
       nav.append(item);
@@ -244,13 +252,18 @@
     ]);
     const stats = node('div', 'admin-stats');
     [
-      ['Total users', total, '◎', 'Community members'],
-      ['Verified', verified, '✦', 'Trusted profiles'],
-      ['Matches', matches, '♡', 'Connections made'],
-      ['Pending verifications', pending, '◇', 'Awaiting review'],
-      ['Open reports', reports, '⚑', 'Need attention']
-    ].forEach(([label, value, icon, caption]) => {
-      const card = node('div', 'admin-stat');
+      ['Total users', total, '◎', 'View members', 'users', 'all'],
+      ['Verified', verified, '✦', 'View verified members', 'users', 'verified'],
+      ['Matches', matches, '♡', 'View matches', 'matches'],
+      ['Pending verifications', pending, '◇', 'Review requests', 'verifications'],
+      ['Open reports', reports, '⚑', 'Review reports', 'safety']
+    ].forEach(([label, value, icon, caption, view, filter]) => {
+      const card = button('', async () => {
+        state.view = view;
+        if (view === 'users') { state.userFilter = filter; state.search = ''; state.pages.users = 0; }
+        if (view === 'safety') state.safety = 'reports';
+        await render();
+      }, 'admin-stat');
       const head = node('div', 'admin-stat-head');
       head.append(node('span', '', label), node('span', 'admin-stat-icon', icon));
       card.append(head, node('strong', '', String(value)), node('small', '', caption));
@@ -286,15 +299,37 @@
   async function profileDrawer(user) {
     const overlay = node('div', 'admin-overlay');
     const drawer = node('section', 'admin-drawer');
+    const opener = document.activeElement;
     drawer.setAttribute('role', 'dialog');
     drawer.setAttribute('aria-modal', 'true');
     drawer.setAttribute('aria-label', `Profile of ${user.name}`);
-    const close = () => { overlay.remove(); document.removeEventListener('keydown', onKey); };
-    const onKey = event => { if (event.key === 'Escape') close(); };
+    const previousMessage = message;
+    const drawerMessage = node('div', 'admin-message admin-drawer-message');
+    drawerMessage.hidden = true;
+    drawerMessage.setAttribute('role', 'alert');
+    const close = () => {
+      overlay.remove();
+      document.removeEventListener('keydown', onKey);
+      if (message === drawerMessage) message = previousMessage;
+      if (opener && opener.isConnected) opener.focus();
+    };
+    const onKey = event => {
+      if (event.key === 'Escape') { close(); return; }
+      if (event.key !== 'Tab') return;
+      const focusable = drawer.querySelectorAll('button:not(:disabled), select:not(:disabled)');
+      if (!focusable.length) return;
+      if (event.shiftKey && document.activeElement === focusable[0]) {
+        event.preventDefault();
+        focusable[focusable.length - 1].focus();
+      } else if (!event.shiftKey && document.activeElement === focusable[focusable.length - 1]) {
+        event.preventDefault();
+        focusable[0].focus();
+      }
+    };
     overlay.onclick = event => { if (event.target === overlay) close(); };
     const head = node('div', 'admin-drawer-head');
     head.append(node('h2', '', 'Member profile'), button('✕', close, 'admin-icon-button'));
-    drawer.append(head, await signedPhoto(user.photo_path, 'admin-profile-photo', `Photo of ${user.name}`),
+    drawer.append(head, drawerMessage, await signedPhoto(user.photo_path, 'admin-profile-photo', `Photo of ${user.name}`),
       node('h2', 'admin-profile-name', `${user.name}, ${user.age}`),
       node('p', 'admin-profile-id', user.id));
     for (const [label, value] of [
@@ -346,6 +381,7 @@
     drawer.append(actions);
     overlay.append(drawer);
     document.body.append(overlay);
+    message = drawerMessage;
     document.addEventListener('keydown', onKey);
     head.querySelector('button').focus();
   }
@@ -471,7 +507,16 @@
   async function render() {
     buildShell();
     const views = { dashboard, users, verifications: () => requests('verification'), matches, safety, deletions: () => requests('deletion') };
-    await views[state.view]();
+    const loading = node('p', 'admin-loading', 'Loading…');
+    loading.setAttribute('role', 'status');
+    content.append(loading);
+    const buttons = navigationButtons;
+    buttons.forEach(item => { item.disabled = true; });
+    try { await views[state.view](); }
+    finally {
+      loading.remove();
+      buttons.forEach(item => { item.disabled = false; });
+    }
   }
   async function start() {
     login('Connecting to Supabase...');

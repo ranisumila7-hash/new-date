@@ -42,7 +42,8 @@ body.admin-body { margin: 0; background: #f7f8fc; color: #24233a; font: 14px/1.5
 .admin-button.danger { background: #fff3f4; color: #c4576d; border-color: #f9dbe0; }
 .admin-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
 .admin-stat, .admin-panel { background: #fff; border: 1px solid #ececf3; border-radius: 12px; box-shadow: 0 3px 12px rgba(40, 35, 75, .025); }
-.admin-stat { min-width: 0; padding: 18px; }
+.admin-stat { min-width: 0; width: 100% !important; padding: 18px; color: #24233a; text-align: left; }
+.admin-stat:hover { border-color: #9c7bc8; box-shadow: 0 4px 16px #5635741c; }
 .admin-stat-head { display: flex; justify-content: space-between; align-items: center; gap: 4px; color: #858497; font-size: 12px; font-weight: 600; }
 .admin-stat-icon { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 9px; background: #f7f1fb; color: #ac7bd4; font-size: 18px; }
 .admin-stat strong { display: block; font-size: 28px; letter-spacing: -.04em; margin-top: 13px; }
@@ -102,6 +103,19 @@ body.admin-body { margin: 0; background: #f7f8fc; color: #24233a; font: 14px/1.5
 .admin-login .admin-message { margin: 18px 0 0; }
 .admin-login-form { display: grid; gap: 12px; margin-top: 24px; }
 .admin-login-form button { width: 100%; }
+.admin-loading { padding: 14px 0; color: #555166; font-weight: 600; }
+.admin-drawer-message { margin: 0 0 16px; }
+.admin-brand span, .admin-sidebar-label, .admin-footer-info span, .admin-signout,
+.admin-breadcrumb, .admin-page-heading p, .admin-eyebrow, .admin-stat-head,
+.admin-stat small, .admin-panel-heading p, .admin-bar-label, .admin-row-info span,
+.admin-empty, .admin-tab, .admin-pagination, .admin-profile-id,
+.admin-profile-field span, .admin-role-label, .admin-login p { color: #625e73; }
+.admin-nav-item { color: #5d596d; }
+.admin-nav-item.active, .admin-tab.active { color: #6740a2; }
+.admin-button.primary { background: #7048ac; }
+.admin-pill.success { color: #246747; }
+.admin-pill.warning { color: #a23d50; }
+.admin-pill.verified { color: #405a9e; }
 @media (max-width: 1100px) { .admin-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 700px) {
   .admin-sidebar { position: static; width: auto; padding: 14px; }

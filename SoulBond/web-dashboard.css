@@ -150,6 +150,41 @@ body:has(#login.active) > .navbar .language-switch { color: #f4eaf0; background:
 .story-values small { margin: 0; line-height: 1.4; color: #8b7b85; }
 .story-photo { border: 5px solid #fff; }
 
+/* Public information */
+body:not(.member-view) :is(button, a, input, select, textarea, summary):focus-visible { outline: 3px solid #7d375a; outline-offset: 3px; }
+#home .landing-shell { background: transparent; }
+.home-section { color: #382736; padding: 82px 24px; background: #fffaf8; }
+.home-section-inner { max-width: 1080px; margin: 0 auto; }
+.home-section h2 { max-width: 760px; margin: 0 0 20px; color: #3c2938; font: 600 clamp(30px, 4vw, 46px)/1.15 Georgia, serif; letter-spacing: -.025em; }
+.home-section h3 { margin: 0 0 10px; color: #402d3c; font-size: 1.15rem; }
+.home-section p { color: #5d4d5a; line-height: 1.7; }
+.home-section .home-kicker { color: #a63c60; font-size: .75rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; margin-bottom: 12px; }
+.home-lead { max-width: 760px; font-size: 1.1rem; }
+.home-steps, .home-faq { background: #f7edf0; }
+.home-card-grid, .home-policy-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 30px; }
+.home-card-grid article, .home-care-card, .home-policy-grid article { background: #fff; border: 1px solid #eadce2; border-radius: 16px; padding: 25px; }
+.home-card-grid article > span { display: block; color: #a63c60; font-size: .8rem; font-weight: 800; margin-bottom: 18px; }
+.home-care-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: center; }
+.home-care-card a, .home-footer a { display: inline-block; color: #953758; font-weight: 700; margin-top: 16px; }
+.home-faq-list { max-width: 800px; border-top: 1px solid #ddcbd3; }
+.home-faq-list details { border-bottom: 1px solid #ddcbd3; padding: 18px 0; }
+.home-faq-list summary { cursor: pointer; color: #3c2938; font-weight: 700; }
+.home-faq-list details p { margin: 12px 0 0; }
+.home-support-button { width: auto; margin: 25px 0 0; background: #a73a5c; }
+.home-policies { background: #fffaf8; }
+.home-policy-grid { margin-top: 20px; }
+.home-policy-grid article { scroll-margin-top: 25px; }
+.home-footer { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 28px max(24px, calc((100% - 1080px) / 2)); background: #372535; color: #fff; font-weight: 700; }
+.home-footer nav { display: flex; align-items: center; flex-wrap: wrap; gap: 22px; }
+.home-footer a { color: #fff; margin: 0; font-size: .9rem; }
+.home-footer button { width: auto; margin: 0; padding: 0; background: none; color: #fff; font-size: .9rem; text-decoration: underline; }
+@media (max-width: 700px) {
+    .home-section { padding: 55px 20px; }
+    .home-card-grid, .home-policy-grid, .home-care-grid { grid-template-columns: 1fr; gap: 14px; }
+    .home-footer { align-items: flex-start; flex-direction: column; }
+    .home-footer nav { gap: 14px; }
+}
+
 /* Member app */
 body.member-view {
     --app-bg: #fdf9f9;
