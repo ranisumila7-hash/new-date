@@ -1,172 +1,172 @@
-/* global supabase, switchPage, openAuth, showAuthPanel */
+﻿/* global supabase, switchPage, openAuth, showAuthPanel */
 (() => {
     'use strict';
 
     const $ = id => document.getElementById(id);
     const translations = {
-        discover: ['Discover', 'खोजें', 'دریافت'], support: ['Support', 'सहायता', 'مدد'],
-        meaningful: ['Meaningful relationships', 'सार्थक रिश्ते', 'بامعنی رشتے'],
-        heroTitle: ['Meet someone who feels like home.', 'किसी ऐसे से मिलें जो अपना सा लगे।', 'کسی ایسے سے ملیں جو اپنا سا لگے۔'],
-        heroCopy: ['Less small talk. More conversations that stay with you. Find your kind of connection on SoulBond.', 'औपचारिक बातों से आगे बढ़ें। ऐसी बातचीत करें जो याद रह जाए। SoulBond पर अपना खास संबंध खोजें।', 'رسمی باتوں سے آگے بڑھیں۔ ایسی گفتگو کریں جو یاد رہ جائے۔ SoulBond پر اپنا خاص تعلق تلاش کریں۔'],
-        homeAboutKicker: ['A little about SoulBond', 'SoulBond के बारे में', 'SoulBond کے بارے میں'],
-        homeAboutTitle: ['Make space for a meaningful connection.', 'सार्थक संबंध के लिए जगह बनाएँ।', 'بامعنی تعلق کے لیے جگہ بنائیں۔'],
-        homeAboutCopy: ['SoulBond is a dating app for adults looking to meet people and explore connections, from friendship to a serious relationship or marriage. Share your intentions and take things at your own pace.', 'SoulBond वयस्कों के लिए डेटिंग ऐप है, जहाँ दोस्ती से लेकर गंभीर रिश्ते या शादी तक के संबंध खोजे जा सकते हैं। अपने इरादे बताएँ और अपनी गति से आगे बढ़ें।', 'SoulBond بالغوں کے لیے ڈیٹنگ ایپ ہے جہاں دوستی سے لے کر سنجیدہ تعلق یا شادی تک کے رشتے تلاش کیے جا سکتے ہیں۔ اپنے ارادے بتائیں اور اپنی رفتار سے آگے بڑھیں۔'],
-        homeHowKicker: ['How it works', 'यह कैसे काम करता है', 'یہ کیسے کام کرتا ہے'],
-        homeHowTitle: ['A thoughtful way to meet.', 'मिलने का एक सोच-समझकर चुना तरीका।', 'ملنے کا ایک سوچا سمجھا طریقہ۔'],
-        homeStepOneTitle: ['Create your profile', 'अपनी प्रोफ़ाइल बनाएँ', 'اپنا پروفائل بنائیں'],
-        homeStepOneCopy: ['Add a photo, a little about yourself, and your preferences.', 'अपनी फ़ोटो, अपने बारे में जानकारी और प्राथमिकताएँ जोड़ें।', 'اپنی تصویر، اپنے بارے میں معلومات اور ترجیحات شامل کریں۔'],
-        homeStepTwoTitle: ['Discover people', 'लोगों को खोजें', 'لوگوں کو تلاش کریں'],
-        homeStepTwoCopy: ['Browse profiles and choose who you would like to know better.', 'प्रोफ़ाइल देखें और चुनें कि आप किसे और जानना चाहेंगे।', 'پروفائل دیکھیں اور منتخب کریں کہ آپ کس کو بہتر جاننا چاہتے ہیں۔'],
-        homeStepThreeTitle: ['Start a conversation', 'बातचीत शुरू करें', 'گفتگو شروع کریں'],
-        homeStepThreeCopy: ['When you both like each other, you can chat in the app.', 'जब आप दोनों एक-दूसरे को पसंद करते हैं, तो ऐप में चैट कर सकते हैं।', 'جب آپ دونوں ایک دوسرے کو پسند کرتے ہیں تو ایپ میں بات کر سکتے ہیں۔'],
-        homeCareKicker: ['Connect with care', 'सावधानी से जुड़ें', 'احتیاط سے تعلق بنائیں'],
-        homeCareTitle: ['Your choices matter.', 'आपकी पसंद मायने रखती है।', 'آپ کے فیصلے اہم ہیں۔'],
-        homeCareCopy: ['Take your time, protect personal information, and meet in public when you feel ready. You can block or report a match in the app; reports are available for administrator review.', 'समय लें, निजी जानकारी सुरक्षित रखें और तैयार होने पर सार्वजनिक जगह पर मिलें। ऐप में मैच को ब्लॉक या रिपोर्ट कर सकते हैं; रिपोर्ट व्यवस्थापक की समीक्षा के लिए उपलब्ध होती है।', 'وقت لیں، ذاتی معلومات محفوظ رکھیں اور تیار ہونے پر عوامی جگہ ملیں۔ ایپ میں کسی میچ کو بلاک یا رپورٹ کر سکتے ہیں؛ رپورٹس منتظم کے جائزے کے لیے دستیاب ہوتی ہیں۔'],
-        homePrivacyTitle: ['Privacy and your profile', 'गोपनीयता और आपकी प्रोफ़ाइल', 'رازداری اور آپ کا پروفائل'],
-        homePrivacyCopy: ['Your profile is shown to eligible members. Location sharing is optional; if enabled, your approximate area may be inferred. You can request account deletion from your profile.', 'आपकी प्रोफ़ाइल योग्य सदस्यों को दिखाई जाती है। स्थान साझा करना वैकल्पिक है; इसे चालू करने पर आपके अनुमानित क्षेत्र का पता चल सकता है। प्रोफ़ाइल से खाता हटाने का अनुरोध कर सकते हैं।', 'آپ کا پروفائل اہل اراکین کو دکھایا جاتا ہے۔ مقام شیئر کرنا اختیاری ہے؛ اسے فعال کرنے پر آپ کے عمومی علاقے کا اندازہ لگایا جا سکتا ہے۔ پروفائل سے اکاؤنٹ حذف کرنے کی درخواست کر سکتے ہیں۔'],
-        homePrivacyLink: ['Read privacy information', 'गोपनीयता की जानकारी पढ़ें', 'رازداری کی معلومات پڑھیں'],
-        homeFaqKicker: ['Good to know', 'जानकारी', 'مفید معلومات'],
-        homeFaqTitle: ['Frequently asked questions', 'अक्सर पूछे जाने वाले प्रश्न', 'اکثر پوچھے جانے والے سوالات'],
-        homeFaqOneQ: ['Who can use SoulBond?', 'SoulBond का उपयोग कौन कर सकता है?', 'SoulBond کون استعمال کر سکتا ہے؟'],
-        homeFaqOneA: ['SoulBond is for adults aged 18 and over. You can share what kind of connection you are looking for in your profile.', 'SoulBond 18 वर्ष और उससे अधिक उम्र के वयस्कों के लिए है। प्रोफ़ाइल में बता सकते हैं कि आप किस तरह का रिश्ता चाहते हैं।', 'SoulBond اٹھارہ سال اور اس سے زیادہ عمر کے بالغوں کے لیے ہے۔ پروفائل میں بتا سکتے ہیں کہ آپ کس قسم کا تعلق چاہتے ہیں۔'],
-        homeFaqTwoQ: ['When can I message someone?', 'मैं किसी को संदेश कब भेज सकता हूँ?', 'میں کسی کو پیغام کب بھیج سکتا ہوں؟'],
-        homeFaqTwoA: ['A match is created when both members like each other. You can then chat with that match.', 'जब दोनों सदस्य एक-दूसरे को पसंद करते हैं तो मैच बनता है। फिर आप उस मैच से चैट कर सकते हैं।', 'جب دونوں اراکین ایک دوسرے کو پسند کرتے ہیں تو میچ بنتا ہے۔ پھر آپ اس میچ سے بات کر سکتے ہیں۔'],
-        homeFaqThreeQ: ['What does verification mean?', 'सत्यापन का क्या मतलब है?', 'تصدیق کا کیا مطلب ہے؟'],
-        homeFaqThreeA: ['A verification request is reviewed by an administrator. A request does not automatically verify a profile.', 'सत्यापन अनुरोध की समीक्षा व्यवस्थापक करता है। अनुरोध से प्रोफ़ाइल अपने आप सत्यापित नहीं होती।', 'تصدیق کی درخواست کا جائزہ منتظم لیتا ہے۔ درخواست سے پروفائل خود بخود تصدیق نہیں ہوتا۔'],
-        homeFaqFourQ: ['How do I get help?', 'मुझे मदद कैसे मिलेगी?', 'مجھے مدد کیسے ملے گی؟'],
-        homeFaqFourA: ['You can reach our support team anytime through the Support form or by emailing support@soulbond.app. We respond within 24 hours.', 'आप सहायता फ़ॉर्म के माध्यम से या support@soulbond.app पर ईमेल करके कभी भी हमारी सहायता टीम से संपर्क कर सकते हैं।', 'آپ سپورٹ فارم کے ذریعے یا support@soulbond.app پر ای میل کر کے کسی بھی وقت ہماری سپورٹ ٹیم سے رابطہ کر سکتے ہیں۔'],
-        homePolicyTitle: ['Policies and contact', 'नीतियाँ और संपर्क', 'پالیسیاں اور رابطہ'],
-        homeTermsTitle: ['Terms of service', 'सेवा की शर्तें', 'سروس کی شرائط'],
-        homeTermsCopy: ['Users must be 18 years or older, provide accurate profile details, and maintain respectful conduct. Harassment, fake profiles, or spam will result in immediate account suspension.', 'उपयोगकर्ताओं की आयु 18 वर्ष या उससे अधिक होनी चाहिए और उन्हें सम्मानजनक व्यवहार बनाए रखना होगा। नकली प्रोफ़ाइल या दुर्व्यवहार पर खाता बंद कर दिया जाएगा।', 'صارفین کی عمر 18 سال یا اس سے زیادہ ہونی چاہیے اور احترام کا رویہ برقرار رکھنا لازمی ہے۔ جعلی پروفائل یا بدسلوکی پر اکاؤنٹ معطل کر دیا جائے گا۔'],
-        homePrivacyPolicyTitle: ['Privacy policy', 'गोपनीयता नीति', 'رازداری کی پالیسی'],
-        homePrivacyPolicyCopy: ['We protect your personal data and photos with strict encryption. Your information is never sold to third parties, and you can request full data deletion anytime from your profile settings.', 'हम आपके व्यक्तिगत डेटा और फ़ोटो को सुरक्षित रखते हैं। आपकी जानकारी किसी तीसरे पक्ष को नहीं बेची जाती और आप कभी भी अपना खाता हटा सकते हैं।', 'ہم آپ کے ذاتی ڈیٹا اور تصاویر کو مکمل محفوظ رکھتے ہیں۔ آپ کی معلومات کسی تیسرے فریق کو فروخت نہیں کی جاتیں۔'],
-        homeContactTitle: ['Contact', 'संपर्क', 'رابطہ'],
-        homeContactCopy: ['Need help with your account, verification, or safety? Submit your request below or email us at support@soulbond.app.', 'खाते या सत्यापन में मदद चाहिए? नीचे अपना संदेश भेजें या support@soulbond.app पर ईमेल करें।', 'اکاؤنٹ یا تصدیق میں مدد چاہیے؟ نیچے اپنا پیغام بھیجیں یا support@soulbond.app پر ای میل کریں۔'],
-        examplePreview: ['A little preview', 'एक छोटी झलक', 'ایک چھوٹی سی جھلک'],
-        heroCardTitle: ['A good story starts here.', 'एक अच्छी कहानी यहाँ शुरू होती है।', 'ایک خوبصورت کہانی یہاں شروع ہوتی ہے۔'],
-        heroCardCopy: ['Make room for something real.', 'कुछ सच्चा होने की जगह बनाएँ।', 'کسی سچی شروعات کو جگہ دیں۔'],
-        heroNoteTitle: ['A new connection', 'एक नया रिश्ता', 'ایک نیا تعلق'],
-        heroNoteCopy: ['Someone worth getting to know', 'कोई जिसे जानना खास हो', 'کوئی جسے جاننا خاص ہو'],
-        heroNoteSecond: ['Your kind of connection', 'आपके जैसा रिश्ता', 'آپ کی پسند کا تعلق'],
-        valueOne: ['Be yourself', 'जैसे हैं वैसे रहें', 'جیسے ہیں ویسے رہیں'],
-        valueOneCopy: ['Show up as you are.', 'अपनी असली पहचान दिखाएँ।', 'اپنی اصل پہچان دکھائیں۔'],
-        valueTwo: ['Connect with care', 'अपनेपन से जुड़ें', 'خلوص سے جڑیں'],
-        valueTwoCopy: ['Make space for real conversation.', 'सच्ची बातचीत के लिए जगह बनाएँ।', 'سچی گفتگو کے لیے جگہ بنائیں۔'],
-        createAccount: ['Create account', 'खाता बनाएँ', 'اکاؤنٹ بنائیں'], needHelp: ['Need help?', 'मदद चाहिए?', 'مدد چاہیے؟'],
-        connections: ['✓ Meaningful connections', '✓ सार्थक संबंध', '✓ بامعنی تعلقات'], intentions: ['♥ Serious intentions', '♥ गंभीर इरादे', '♥ سنجیدہ ارادے'],
-        why: ['Why SoulBond', 'SoulBond क्यों', 'SoulBond کیوں'],
-        storyTitle: ['More than a match. A reason to stay.', 'सिर्फ मेल नहीं, साथ निभाने की वजह।', 'صرف ایک میچ نہیں، ساتھ نبھانے کی وجہ۔'],
-        storyOne: ['Someone who listens and shares your laughter can make difficult days easier. Small acts of kindness can begin a beautiful story.', 'कोई सुनने और हँसी बाँटने वाला मुश्किल दिन आसान बना सकता है। छोटी मेहरबानियों से सुंदर कहानी शुरू होती है।', 'سننے اور خوشی بانٹنے والا شخص مشکل دن آسان بنا سکتا ہے۔ چھوٹی مہربانیاں خوبصورت کہانی شروع کرتی ہیں۔'],
-        storyTwo: ['Respect, trust, and shared dreams give both people room to grow and support one another.', 'सम्मान, भरोसा और साझा सपने दोनों को आगे बढ़ने और एक-दूसरे का साथ देने का अवसर देते हैं।', 'احترام، اعتماد اور مشترکہ خواب دونوں کو بڑھنے اور ایک دوسرے کا ساتھ دینے کا موقع دیتے ہیں۔'],
-        startStory: ['Start your story', 'अपनी कहानी शुरू करें', 'اپنی کہانی شروع کریں'],
-        startReal: ['Start something real', 'सच्ची शुरुआत करें', 'ایک سچی شروعات کریں'],
-        partner: ['Your life partner may be closer than you think.', 'आपका जीवनसाथी आपके सोचने से करीब हो सकता है।', 'آپ کا شریکِ حیات آپ کی سوچ سے قریب ہو سکتا ہے۔'],
-        partnerCopy: ['Create a profile and discover meaningful connections.', 'प्रोफ़ाइल बनाएँ और सार्थक संबंध खोजें।', 'پروفائل بنائیں اور بامعنی تعلقات تلاش کریں۔'],
-        featureOne: ['✓ Meaningful matches', '✓ सार्थक मेल', '✓ بامعنی میچ'], featureTwo: ['✓ Conversations with your matches', '✓ अपने मैचों से बातचीत', '✓ اپنے میچز سے گفتگو'], featureThree: ['✓ Built for serious relationships', '✓ गंभीर रिश्तों के लिए', '✓ سنجیدہ رشتوں کے لیے'],
-        welcome: ['Welcome to SoulBond', 'SoulBond में आपका स्वागत है', 'SoulBond میں خوش آمدید'], authSubtitle: ['Sign in or create a new account.', 'साइन इन करें या नया खाता बनाएँ।', 'سائن ان کریں یا نیا اکاؤنٹ بنائیں۔'],
-        signIn: ['Sign in', 'साइन इन', 'سائن ان'], email: ['Email address', 'ईमेल पता', 'ای میل پتہ'], password: ['Password', 'पासवर्ड', 'پاس ورڈ'],
-        close: ['Close', 'बंद करें', 'بند کریں'],
-        previewProfile: ['View profile', 'प्रोफ़ाइल देखें', 'پروفائل دیکھیں'],
-        nearbyTitle: ['Nearby discovery', 'आस-पास खोजें', 'آس پاس تلاش کریں'],
-        locationHelp: ['Optional: choose your country and share your location, rounded to 0.1 degrees before upload and stored until removed. Other members may infer your general area. Nearby profiles appear first, then your country, then the world. Matches still require mutual likes.', 'वैकल्पिक: अपना देश चुनें और स्थान साझा करें। अपलोड से पहले इसे 0.1 डिग्री तक गोल किया जाता है और हटाने तक रखा जाता है। दूसरे सदस्य आपके सामान्य क्षेत्र का अनुमान लगा सकते हैं। पहले आस-पास, फिर अपने देश और फिर दुनिया के प्रोफ़ाइल दिखेंगे। मैच के लिए आपसी पसंद ज़रूरी है।', 'اختیاری: اپنا ملک منتخب کریں اور مقام شیئر کریں۔ اپ لوڈ سے پہلے اسے 0.1 درجے تک گول کیا جاتا ہے اور ہٹانے تک محفوظ رکھا جاتا ہے۔ دوسرے اراکین آپ کے عمومی علاقے کا اندازہ لگا سکتے ہیں۔ پہلے قریبی، پھر اپنے ملک اور پھر دنیا کے پروفائل نظر آئیں گے۔ میچ کے لیے باہمی پسند ضروری ہے۔'],
-        country: ['Country', 'देश', 'ملک'], selectCountry: ['Select your country', 'अपना देश चुनें', 'اپنا ملک منتخب کریں'],
-        enableNearby: ['Enable nearby discovery', 'आस-पास की खोज चालू करें', 'قریبی تلاش فعال کریں'], removeLocation: ['Remove location & use global', 'स्थान हटाएँ और वैश्विक खोज करें', 'مقام ہٹائیں اور عالمی تلاش استعمال کریں'],
-        chooseCountry: ['Choose your country first.', 'पहले अपना देश चुनें।', 'پہلے اپنا ملک منتخب کریں۔'],
-        nearbyOn: ['Nearby discovery is enabled for your account.', 'आपके खाते के लिए आस-पास की खोज चालू है।', 'آپ کے اکاؤنٹ کے لیے قریبی تلاش فعال ہے۔'],
-        nearbyOff: ['Location removed. Global discovery is active.', 'स्थान हटा दिया गया। वैश्विक खोज चालू है।', 'مقام ہٹا دیا گیا۔ عالمی تلاش فعال ہے۔'],
-        geoUnavailable: ['Location is unavailable. Use HTTPS or localhost and enable location permissions.', 'स्थान उपलब्ध नहीं है। HTTPS या localhost का उपयोग करें और स्थान की अनुमति दें।', 'مقام دستیاب نہیں۔ HTTPS یا localhost استعمال کریں اور مقام کی اجازت دیں۔'],
-        geoDenied: ['Could not get your location. Check your browser permissions and try again.', 'स्थान प्राप्त नहीं हो सका। ब्राउज़र की अनुमतियाँ जाँचकर फिर कोशिश करें।', 'مقام حاصل نہیں ہو سکا۔ براؤزر کی اجازتیں چیک کریں اور دوبارہ کوشش کریں۔'],
-        aboutDistance: ['Approximately {distance} km away', 'लगभग {distance} किमी दूर', 'تقریباً {distance} کلومیٹر دور'],
-        enterPassword: ['Enter your password', 'अपना पासवर्ड दर्ज करें', 'اپنا پاس ورڈ درج کریں'], forgot: ['Forgot password?', 'पासवर्ड भूल गए?', 'پاس ورڈ بھول گئے؟'],
-        fullName: ['Full name', 'पूरा नाम', 'پورا نام'], enterName: ['Enter your name', 'अपना नाम दर्ज करें', 'اپنا نام درج کریں'],
-        mobile: ['Mobile number (Optional)', 'मोबाइल नंबर (वैकल्पिक)', 'موبائل نمبر (اختیاری)'], code: ['Code', 'कोड', 'کوڈ'], otherCode: ['Other code', 'अन्य कोड', 'دیگر کوڈ'], mobilePlaceholder: ['Enter phone number', 'फ़ोन नंबर दर्ज करें', 'فون نمبر درج کریں'],
-        createPassword: ['Create password', 'पासवर्ड बनाएँ', 'پاس ورڈ بنائیں'], passwordLength: ['At least 8 characters', 'कम से कम 8 अक्षर', 'کم از کم 8 حروف'],
-        registeredEmail: ['Registered email address', 'पंजीकृत ईमेल पता', 'رجسٹرڈ ای میل پتہ'], sendReset: ['Send reset link', 'रीसेट लिंक भेजें', 'ری سیٹ لنک بھیجیں'], backSignIn: ['Back to sign in', 'साइन इन पर वापस', 'سائن ان پر واپس'],
-        newPassword: ['New password', 'नया पासवर्ड', 'نیا پاس ورڈ'], updatePassword: ['Update password', 'पासवर्ड बदलें', 'پاس ورڈ تبدیل کریں'],
-        profileKicker: ['YOUR SOULBOND PROFILE', 'आपकी SOULBOND प्रोफ़ाइल', 'آپ کا SOULBOND پروفائل'], setupTitle: ['Let your story begin.', 'अपनी कहानी शुरू करें।', 'اپنی کہانی شروع کریں۔'],
-        editTitle: ['Edit your profile.', 'अपनी प्रोफ़ाइल बदलें।', 'اپنا پروفائل تبدیل کریں۔'], setupCopy: ['Tell us a little about yourself.', 'अपने बारे में कुछ बताएँ।', 'اپنے بارے میں کچھ بتائیں۔'],
-        profilePhoto: ['Profile photo', 'प्रोफ़ाइल फ़ोटो', 'پروفائل تصویر'], photoHelp: ['JPEG, PNG or WebP up to 5 MB; compressed before upload.', 'JPEG, PNG या WebP, 5 MB तक; अपलोड से पहले संपीड़ित होगा।', 'JPEG، PNG یا WebP، زیادہ سے زیادہ 5 MB؛ اپ لوڈ سے پہلے سکیڑ دیا جائے گا۔'],
-        age: ['Age', 'उम्र', 'عمر'], gender: ['Gender', 'लिंग', 'جنس'], interested: ['Interested in', 'किसमें रुचि है', 'کس میں دلچسپی ہے'],
-        select: ['Select', 'चुनें', 'منتخب کریں'], man: ['Man', 'पुरुष', 'مرد'], woman: ['Woman', 'महिला', 'عورت'], nonbinary: ['Non-binary', 'नॉन-बाइनरी', 'نان بائنری'], everyone: ['Everyone', 'सभी', 'سب'],
-        aboutYou: ['A little about you', 'अपने बारे में', 'اپنے بارے میں'], bioPlaceholder: ['Share what makes you, you...', 'अपने बारे में कुछ लिखें...', 'اپنے بارے میں کچھ لکھیں...'],
-        saveContinue: ['Save & continue', 'सहेजें और आगे बढ़ें', 'محفوظ کریں اور آگے بڑھیں'], cancel: ['Cancel', 'रद्द करें', 'منسوخ کریں'],
-        discoverKicker: ['A LITTLE CLOSER TO LOVE', 'प्यार के थोड़ा और करीब', 'محبت کے کچھ اور قریب'], discoverCopy: ['Meet someone who shares your intentions.', 'अपने जैसे इरादों वाले किसी व्यक्ति से मिलें।', 'اپنے جیسے ارادے رکھنے والے کسی شخص سے ملیں۔'],
-        minAge: ['Minimum age', 'न्यूनतम उम्र', 'کم از کم عمر'], maxAge: ['Maximum age', 'अधिकतम उम्र', 'زیادہ سے زیادہ عمر'], applyFilter: ['Apply filter', 'फ़िल्टर लगाएँ', 'فلٹر لگائیں'],
-        filterTitle: ['Discovery filters', 'खोज फ़िल्टर', 'تلاش کے فلٹر'], ageRange: ['Age range', 'उम्र सीमा', 'عمر کی حد'],
-        maxDistance: ['Max distance', 'अधिकतम दूरी', 'زیادہ سے زیادہ فاصلہ'],
-        reset: ['Reset', 'रीसेट', 'ری سیٹ'], showMe: ['Show me', 'मुझे दिखाएँ', 'مجھے دکھائیں'], women: ['Women', 'महिलाएँ', 'خواتین'], men: ['Men', 'पुरुष', 'مرد'],
-        genderHelp: ['Your profile preferences still apply.', 'आपकी प्रोफ़ाइल प्राथमिकताएँ भी लागू होंगी।', 'آپ کی پروفائل ترجیحات بھی لاگو ہوں گی۔'],
-        lookingFor: ['Looking for', 'किस तरह का रिश्ता', 'کس قسم کا رشتہ'], notSpecified: ['Not specified', 'नहीं बताया', 'نہیں بتایا'],
-        any: ['Any', 'कोई भी', 'کوئی بھی'], seriousRelationship: ['Serious relationship', 'गंभीर रिश्ता', 'سنجیدہ رشتہ'], marriage: ['Marriage', 'शादी', 'شادی'], casual: ['Casual', 'सामान्य', 'غیر سنجیدہ'], friends: ['Friends', 'दोस्ती', 'دوستی'],
-        vibes: ['Interests / vibes', 'रुचियाँ', 'دلچسپیاں'], yourVibes: ['Your interests', 'आपकी रुचियाँ', 'آپ کی دلچسپیاں'],
-        travel: ['Travel', 'यात्रा', 'سفر'], coffee: ['Coffee', 'कॉफ़ी', 'کافی'], fitness: ['Fitness', 'फिटनेस', 'فٹنس'], music: ['Music', 'संगीत', 'موسیقی'], movies: ['Movies', 'फ़िल्में', 'فلمیں'], foodie: ['Foodie', 'खाना', 'کھانا'], art: ['Art', 'कला', 'فن'], gaming: ['Gaming', 'गेमिंग', 'گیمنگ'],
-        vibesHelp: ['Profiles matching at least one selected interest.', 'चुनी गई कम से कम एक रुचि से मेल खाने वाली प्रोफ़ाइल।', 'کم از کم ایک منتخب دلچسپی سے ملنے والے پروفائل۔'],
-        verifiedOnly: ['Verified profiles only (✓)', 'केवल सत्यापित प्रोफ़ाइल (✓)', 'صرف تصدیق شدہ پروفائل (✓)'],
-        activeOnly: ['Active recently', 'हाल ही में सक्रिय', 'حال ہی میں فعال'], activeHelp: ['Active in the last 7 days.', 'पिछले 7 दिनों में सक्रिय।', 'گزشتہ 7 دنوں میں فعال۔'],
-        relaxFilters: ['Relax filters', 'फ़िल्टर कम करें', 'فلٹر کم کریں'],
-        distancePriority: ['Profiles within this approximate distance appear first, followed by your country and the world.', 'इस अनुमानित दूरी के प्रोफ़ाइल पहले दिखेंगे, फिर आपके देश और दुनिया के।', 'اس اندازاً فاصلے کے پروفائل پہلے، پھر آپ کے ملک اور دنیا کے پروفائل نظر آئیں گے۔'],
-        distanceDisabled: ['Enable nearby discovery in Profile to prioritize by distance.', 'दूरी के अनुसार प्राथमिकता देने के लिए प्रोफ़ाइल में आस-पास की खोज चालू करें।', 'فاصلے کی بنیاد پر ترجیح کے لیے پروفائل میں قریبی تلاش فعال کریں۔'],
-        distanceInvalid: ['Choose a distance from 10 to 500 km.', '10 से 500 किमी के बीच दूरी चुनें।', '10 سے 500 کلومیٹر کے درمیان فاصلہ منتخب کریں۔'],
-        seenNearby: ["You've seen everyone nearby", 'आपने आस-पास सभी को देख लिया', 'آپ آس پاس سب کو دیکھ چکے ہیں'],
-        noSearchProfiles: ['No more profiles in your search', 'आपकी खोज में और प्रोफ़ाइल नहीं हैं', 'آپ کی تلاش میں مزید پروفائل نہیں ہیں'],
-        expandSearchCopy: ['Adjust your preferences or check back later.', 'अपनी प्राथमिकताएँ बदलें या बाद में देखें।', 'اپنی ترجیحات تبدیل کریں یا بعد میں دیکھیں۔'],
-        expandSearch: ['Refresh / Expand Search', 'रीफ़्रेश करें / खोज बढ़ाएँ', 'ریفریش کریں / تلاش بڑھائیں'],
-        chatKicker: ['MEANINGFUL CONVERSATIONS', 'सार्थक बातचीत', 'بامعنی گفتگو'], matches: ['Matches & chat', 'मैच और चैट', 'میچز اور چیٹ'], matchesCopy: ['Your mutual connections live here.', 'आपके आपसी मैच यहाँ हैं।', 'آپ کے باہمی میچز یہاں ہیں۔'],
-        yourConnections: ['Your connections', 'आपके संबंध', 'آپ کے تعلقات'], conversations: ['Conversations', 'बातचीत', 'گفتگو'], yourMatch: ['Your match', 'आपका मैच', 'آپ کا میچ'],
-        backMatches: ['← Back to matches', '← मैच पर वापस', '← میچز پر واپس'], block: ['Block user', 'उपयोगकर्ता को ब्लॉक करें', 'صارف کو بلاک کریں'], report: ['Report user', 'उपयोगकर्ता की रिपोर्ट करें', 'صارف کی رپورٹ کریں'],
-        messagePlaceholder: ['Write a message...', 'संदेश लिखें...', 'پیغام لکھیں...'], send: ['Send', 'भेजें', 'بھیجیں'], likesKicker: ['A LITTLE SPARK', 'एक छोटी सी चिंगारी', 'ایک چھوٹی سی چنگاری'],
-        likes: ['Likes', 'पसंद', 'پسند'], likesCopy: ['People who would like to get to know you.', 'वे लोग जो आपको जानना चाहते हैं।', 'وہ لوگ جو آپ کو جاننا چاہتے ہیں۔'],
-        yourStory: ['YOUR STORY', 'आपकी कहानी', 'آپ کی کہانی'], myProfile: ['My profile', 'मेरी प्रोफ़ाइल', 'میرا پروفائل'], profileCopy: ['Your details and discovery preferences.', 'आपकी जानकारी और खोज प्राथमिकताएँ।', 'آپ کی معلومات اور تلاش کی ترجیحات۔'],
-        language: ['Language', 'भाषा', 'زبان'], editProfile: ['Edit profile & preferences', 'प्रोफ़ाइल और प्राथमिकताएँ बदलें', 'پروفائل اور ترجیحات تبدیل کریں'], logout: ['Log out', 'लॉग आउट', 'لاگ آؤٹ'], profile: ['Profile', 'प्रोफ़ाइल', 'پروفائل'],
-        accountSecurity: ['Account security', 'खाता सुरक्षा', 'اکاؤنٹ کی حفاظت'],
-        confirmPassword: ['Confirm new password', 'नए पासवर्ड की पुष्टि करें', 'نئے پاس ورڈ کی تصدیق کریں'],
-        passwordsMismatch: ['Passwords do not match.', 'पासवर्ड मेल नहीं खाते।', 'پاس ورڈ ایک جیسے نہیں ہیں۔'],
-        passwordChanged: ['Password updated.', 'पासवर्ड बदल दिया गया।', 'پاس ورڈ تبدیل ہو گیا۔'],
-        verification: ['Verification', 'सत्यापन', 'تصدیق'],
-        verificationHelp: ['Request verification for an administrator to review. A request does not automatically verify your profile.', 'व्यवस्थापक से सत्यापन की समीक्षा का अनुरोध करें। अनुरोध से प्रोफ़ाइल स्वतः सत्यापित नहीं होती।', 'منتظم سے تصدیق کے جائزے کی درخواست کریں۔ درخواست سے پروفائل خودکار طور پر تصدیق نہیں ہوتا۔'],
-        getVerified: ['Get verified', 'सत्यापन का अनुरोध करें', 'تصدیق کی درخواست دیں'],
-        accountManagement: ['Account management', 'खाता प्रबंधन', 'اکاؤنٹ کا انتظام'],
-        deleteAccount: ['Delete account', 'खाता हटाएँ', 'اکاؤنٹ حذف کریں'],
-        deletionHelp: ['Request account deletion. An administrator must review and complete it; your account remains active until then.', 'खाता हटाने का अनुरोध करें। व्यवस्थापक की समीक्षा और कार्रवाई तक खाता सक्रिय रहेगा।', 'اکاؤنٹ حذف کرنے کی درخواست دیں۔ منتظم کے جائزے اور کارروائی تک اکاؤنٹ فعال رہے گا۔'],
-        deletionConfirm: ['Send an account deletion request? An administrator must complete it, and your account remains active until then.', 'खाता हटाने का अनुरोध भेजें? व्यवस्थापक की कार्रवाई तक खाता सक्रिय रहेगा।', 'اکاؤنٹ حذف کرنے کی درخواست بھیجیں؟ منتظم کی کارروائی تک اکاؤنٹ فعال رہے گا۔'],
-        sendDeletionRequest: ['Send deletion request', 'हटाने का अनुरोध भेजें', 'حذف کی درخواست بھیجیں'],
-        requestSent: ['Request sent for administrator review.', 'अनुरोध व्यवस्थापक की समीक्षा के लिए भेज दिया गया।', 'درخواست منتظم کے جائزے کے لیے بھیج دی گئی۔'],
-        requestPending: ['A request is already awaiting review.', 'एक अनुरोध पहले से समीक्षा की प्रतीक्षा में है।', 'ایک درخواست پہلے ہی جائزے کی منتظر ہے۔'],
-        reportReason: ['Reason for report', 'रिपोर्ट का कारण', 'رپورٹ کی وجہ'], reportPlaceholder: ['Describe your concern', 'अपनी चिंता बताएँ', 'اپنی تشویش بیان کریں'],
-        care: ['SoulBond Care', 'SoulBond सहायता', 'SoulBond مدد'], listen: ['We are here to listen.', 'हम सुनने के लिए यहाँ हैं।', 'ہم سننے کے لیے حاضر ہیں۔'],
-        supportDemo: ['Fill out the form below to submit a ticket to the SoulBond Care team. For urgent safety concerns, email support@soulbond.app.', 'सहायता टीम को अपना संदेश भेजने के लिए नीचे दिया गया फ़ॉर्म भरें या support@soulbond.app पर संपर्क करें।', 'سپورٹ ٹیم کو پیغام بھیجنے کے لیے نیچے دیا گیا فارم پُر کریں یا support@soulbond.app پر رابطہ کریں۔'],
-        supportRequired: ['Please complete every support field.', 'कृपया सहायता के सभी फ़ील्ड भरें।', 'براہ کرم سپورٹ کے تمام خانے پُر کریں۔'],
-        supportSaved: ['Saved in this browser only. It was not sent to a support team.', 'केवल इस ब्राउज़र में सहेजा गया। यह सहायता टीम को नहीं भेजा गया।', 'صرف اس براؤزر میں محفوظ ہوا۔ یہ سپورٹ ٹیم کو نہیں بھیجا گیا۔'],
-        contactSupport: ['Contact support', 'सहायता से संपर्क', 'سپورٹ سے رابطہ'], yourName: ['Your name', 'आपका नाम', 'آپ کا نام'], contact: ['Email or mobile number', 'ईमेल या मोबाइल नंबर', 'ای میل یا موبائل نمبر'],
-        contactPlaceholder: ['How can we reach you?', 'हम आपसे कैसे संपर्क करें?', 'ہم آپ سے کیسے رابطہ کریں؟'], helpWith: ['What do you need help with?', 'आपको किसमें मदद चाहिए?', 'آپ کو کس چیز میں مدد چاہیے؟'],
-        accountIssue: ['Account issue', 'खाते की समस्या', 'اکاؤنٹ کا مسئلہ'], profileIssue: ['Profile or verification', 'प्रोफ़ाइल या सत्यापन', 'پروفائل یا تصدیق'], safetyIssue: ['Safety concern', 'सुरक्षा संबंधी चिंता', 'حفاظتی تشویش'], technicalIssue: ['Technical issue', 'तकनीकी समस्या', 'تکنیکی مسئلہ'],
-        message: ['Message', 'संदेश', 'پیغام'], describe: ['Describe what happened...', 'बताएँ क्या हुआ...', 'بتائیں کیا ہوا...'], saveDemo: ['Send Message', 'डेमो संदेश सहेजें', 'ڈیمو پیغام محفوظ کریں'],
-        finding: ['Finding profiles...', 'प्रोफ़ाइल खोज रहे हैं...', 'پروفائل تلاش کیے جا رہے ہیں...'], noProfiles: ['No more profiles right now. Check back later.', 'अभी कोई और प्रोफ़ाइल नहीं है। बाद में देखें।', 'ابھی مزید پروفائلز نہیں ہیں۔ بعد میں دیکھیں۔'],
-        discoverySetup: ['Discovery setup is incomplete. Ask the administrator to apply the web discovery SQL migrations.', 'खोज सेटअप अधूरा है। व्यवस्थापक से वेब खोज SQL माइग्रेशन लागू करने को कहें।', 'دریافت کی ترتیب نامکمل ہے۔ منتظم سے ویب دریافت کی SQL مائیگریشنز لاگو کرنے کو کہیں۔'],
-        discoveryTimeout: ['Loading profiles timed out. Please try again.', 'प्रोफ़ाइल लोड करने का समय समाप्त हुआ। फिर कोशिश करें।', 'پروفائل لوڈ کرنے کا وقت ختم ہو گیا۔ دوبارہ کوشش کریں۔'],
-        retry: ['Try again', 'फिर कोशिश करें', 'دوبارہ کوشش کریں'],
-        pass: ['✕ Pass', '✕ छोड़ें', '✕ چھوڑیں'], like: ['♥ Like', '♥ पसंद', '♥ پسند'], chat: ['Chat', 'चैट', 'چیٹ'], likeBack: ['Like back', 'वापस पसंद करें', 'واپس پسند کریں'],
-        loadingMatches: ['Loading matches...', 'मैच लोड हो रहे हैं...', 'میچز لوڈ ہو رہے ہیں...'], noMatches: ['No matches yet. Mutual likes appear here.', 'अभी कोई मैच नहीं है। आपसी पसंद यहाँ दिखेगी।', 'ابھی کوئی میچ نہیں۔ باہمی پسند یہاں نظر آئے گی۔'],
-        loadingLikes: ['Loading likes...', 'पसंद लोड हो रही हैं...', 'پسند لوڈ ہو رہی ہیں...'], noLikes: ['No likes yet. New connections will appear here.', 'अभी कोई पसंद नहीं है। नए संबंध यहाँ दिखेंगे।', 'ابھی کوئی پسند نہیں۔ نئے تعلقات یہاں نظر آئیں گے۔'],
-        blockCopy: ['Blocking prevents you both from seeing each other or exchanging messages.', 'ब्लॉक करने पर आप दोनों एक-दूसरे को नहीं देख पाएँगे या संदेश नहीं भेज पाएँगे।', 'بلاک کرنے سے آپ دونوں ایک دوسرے کو دیکھ یا پیغام نہیں بھیج سکیں گے۔'],
-        reportCopy: ['Tell us what happened. Reports are available for administrator review.', 'बताएँ क्या हुआ। रिपोर्ट व्यवस्थापक की समीक्षा के लिए उपलब्ध होगी।', 'بتائیں کیا ہوا۔ رپورٹ منتظم کے جائزے کے لیے دستیاب ہوگی۔'],
-        blocked: ['User blocked.', 'उपयोगकर्ता ब्लॉक कर दिया गया।', 'صارف بلاک کر دیا گیا۔'], reported: ['Report submitted.', 'रिपोर्ट भेज दी गई।', 'رپورٹ جمع کر دی گئی۔'], reasonRequired: ['Please describe your concern.', 'कृपया अपनी चिंता बताएँ।', 'براہ کرم اپنی تشویش بیان کریں۔'],
-        ageError: ['Choose an age range from 18 to 80 with minimum no greater than maximum.', '18 से 80 के बीच सही उम्र सीमा चुनें।', '18 سے 80 کے درمیان درست عمر کی حد منتخب کریں۔'],
-        rewind: ['Rewind', 'वापस जाएँ', 'واپس جائیں'], superLike: ['Super Like', 'सुपर लाइक', 'سپر لائک'], comingSoon: ['Not available yet', 'अभी उपलब्ध नहीं है', 'ابھی دستیاب نہیں'],
-        passLabel: ['Pass', 'छोड़ें', 'چھوڑیں'], likeLabel: ['Like', 'पसंद', 'پسند'],
-        darkTheme: ['Switch to dark theme', 'डार्क थीम चुनें', 'ڈارک تھیم منتخب کریں'], lightTheme: ['Switch to light theme', 'लाइट थीम चुनें', 'لائٹ تھیم منتخب کریں'],
-        hello: ['Hello', 'नमस्ते', 'سلام'], matchSuccess: ['It’s a match! Open Matches & Chat to say hello.', 'यह एक मैच है! बातचीत शुरू करने के लिए मैच और चैट खोलें।', 'یہ ایک میچ ہے! گفتگو شروع کرنے کے لیے میچز اور چیٹ کھولیں۔'],
-        signupInvalid: ['Enter your name, a valid email and a password of at least 8 characters.', 'नाम, सही ईमेल और कम से कम 8 अक्षरों का पासवर्ड दर्ज करें।', 'نام، درست ای میل اور کم از کم 8 حروف کا پاس ورڈ درج کریں۔'],
-        phoneInvalid: ['Choose a country code and enter a phone number of 6 to 15 digits, or leave it empty.', 'देश कोड चुनें और 6 से 15 अंकों का फ़ोन नंबर दर्ज करें, या खाली छोड़ें।', 'ملکی کوڈ منتخب کریں اور 6 سے 15 ہندسوں کا فون نمبر درج کریں، یا خالی چھوڑ دیں۔'],
-        confirmEmail: ['Check your email to confirm your account, then sign in.', 'अपना खाता सत्यापित करने के लिए ईमेल देखें, फिर साइन इन करें।', 'اکاؤنٹ کی تصدیق کے لیے ای میل دیکھیں، پھر سائن ان کریں۔'],
-        signupFailed: ['Could not create your account. If you already signed up, check your email or try signing in.', 'खाता नहीं बन सका। यदि आपने पहले साइन अप किया है, तो ईमेल देखें या साइन इन करें।', 'اکاؤنٹ نہیں بن سکا۔ اگر آپ پہلے سائن اپ کر چکے ہیں تو ای میل دیکھیں یا سائن ان کریں۔'],
-        signinInvalid: ['Enter your email and password.', 'अपना ईमेल और पासवर्ड दर्ज करें।', 'اپنا ای میل اور پاس ورڈ درج کریں۔'],
-        emailRequired: ['Enter your email address.', 'अपना ईमेल पता दर्ज करें।', 'اپنا ای میل پتہ درج کریں۔'],
-        resetSent: ['If an account exists for this address, check your email for a reset link.', 'यदि इस पते से खाता है, तो रीसेट लिंक के लिए अपना ईमेल देखें।', 'اگر اس پتے پر اکاؤنٹ ہے تو ری سیٹ لنک کے لیے اپنا ای میل دیکھیں۔'],
-        passwordInvalid: ['Choose a password with at least 8 characters.', 'कम से कम 8 अक्षरों का पासवर्ड चुनें।', 'کم از کم 8 حروف کا پاس ورڈ منتخب کریں۔'],
-        profileInvalid: ['Name and bio cannot be empty.', 'नाम और परिचय खाली नहीं हो सकते।', 'نام اور تعارف خالی نہیں ہو سکتے۔'],
-        photoInvalid: ['Choose a JPEG, PNG or WebP photo under 5 MB.', '5 MB से कम JPEG, PNG या WebP फ़ोटो चुनें।', '5 MB سے کم JPEG، PNG یا WebP تصویر منتخب کریں۔'],
-        chatDisconnected: ['Live chat disconnected. Reopen this conversation to reconnect.', 'लाइव चैट डिस्कनेक्ट हो गई। फिर से जुड़ने के लिए बातचीत खोलें।', 'لائیو چیٹ منقطع ہو گئی۔ دوبارہ رابطے کے لیے گفتگو کھولیں۔']
+        discover: ['Discover', 'à¤–à¥‹à¤œà¥‡à¤‚', 'Ø¯Ø±ÛŒØ§ÙØª'], support: ['Support', 'à¤¸à¤¹à¤¾à¤¯à¤¤à¤¾', 'Ù…Ø¯Ø¯'],
+        meaningful: ['Meaningful relationships', 'à¤¸à¤¾à¤°à¥à¤¥à¤• à¤°à¤¿à¤¶à¥à¤¤à¥‡', 'Ø¨Ø§Ù…Ø¹Ù†ÛŒ Ø±Ø´ØªÛ’'],
+        heroTitle: ['Meet someone who feels like home.', 'à¤•à¤¿à¤¸à¥€ à¤à¤¸à¥‡ à¤¸à¥‡ à¤®à¤¿à¤²à¥‡à¤‚ à¤œà¥‹ à¤…à¤ªà¤¨à¤¾ à¤¸à¤¾ à¤²à¤—à¥‡à¥¤', 'Ú©Ø³ÛŒ Ø§ÛŒØ³Û’ Ø³Û’ Ù…Ù„ÛŒÚº Ø¬Ùˆ Ø§Ù¾Ù†Ø§ Ø³Ø§ Ù„Ú¯Û’Û”'],
+        heroCopy: ['Less small talk. More conversations that stay with you. Find your kind of connection on SoulBond.', 'à¤”à¤ªà¤šà¤¾à¤°à¤¿à¤• à¤¬à¤¾à¤¤à¥‹à¤‚ à¤¸à¥‡ à¤†à¤—à¥‡ à¤¬à¤¢à¤¼à¥‡à¤‚à¥¤ à¤à¤¸à¥€ à¤¬à¤¾à¤¤à¤šà¥€à¤¤ à¤•à¤°à¥‡à¤‚ à¤œà¥‹ à¤¯à¤¾à¤¦ à¤°à¤¹ à¤œà¤¾à¤à¥¤ SoulBond à¤ªà¤° à¤…à¤ªà¤¨à¤¾ à¤–à¤¾à¤¸ à¤¸à¤‚à¤¬à¤‚à¤§ à¤–à¥‹à¤œà¥‡à¤‚à¥¤', 'Ø±Ø³Ù…ÛŒ Ø¨Ø§ØªÙˆÚº Ø³Û’ Ø¢Ú¯Û’ Ø¨Ú‘Ú¾ÛŒÚºÛ” Ø§ÛŒØ³ÛŒ Ú¯ÙØªÚ¯Ùˆ Ú©Ø±ÛŒÚº Ø¬Ùˆ ÛŒØ§Ø¯ Ø±Û Ø¬Ø§Ø¦Û’Û” SoulBond Ù¾Ø± Ø§Ù¾Ù†Ø§ Ø®Ø§Øµ ØªØ¹Ù„Ù‚ ØªÙ„Ø§Ø´ Ú©Ø±ÛŒÚºÛ”'],
+        homeAboutKicker: ['A little about SoulBond', 'SoulBond à¤•à¥‡ à¤¬à¤¾à¤°à¥‡ à¤®à¥‡à¤‚', 'SoulBond Ú©Û’ Ø¨Ø§Ø±Û’ Ù…ÛŒÚº'],
+        homeAboutTitle: ['Make space for a meaningful connection.', 'à¤¸à¤¾à¤°à¥à¤¥à¤• à¤¸à¤‚à¤¬à¤‚à¤§ à¤•à¥‡ à¤²à¤¿à¤ à¤œà¤—à¤¹ à¤¬à¤¨à¤¾à¤à¤à¥¤', 'Ø¨Ø§Ù…Ø¹Ù†ÛŒ ØªØ¹Ù„Ù‚ Ú©Û’ Ù„ÛŒÛ’ Ø¬Ú¯Û Ø¨Ù†Ø§Ø¦ÛŒÚºÛ”'],
+        homeAboutCopy: ['SoulBond is a dating app for adults looking to meet people and explore connections, from friendship to a serious relationship or marriage. Share your intentions and take things at your own pace.', 'SoulBond à¤µà¤¯à¤¸à¥à¤•à¥‹à¤‚ à¤•à¥‡ à¤²à¤¿à¤ à¤¡à¥‡à¤Ÿà¤¿à¤‚à¤— à¤à¤ª à¤¹à¥ˆ, à¤œà¤¹à¤¾à¤ à¤¦à¥‹à¤¸à¥à¤¤à¥€ à¤¸à¥‡ à¤²à¥‡à¤•à¤° à¤—à¤‚à¤­à¥€à¤° à¤°à¤¿à¤¶à¥à¤¤à¥‡ à¤¯à¤¾ à¤¶à¤¾à¤¦à¥€ à¤¤à¤• à¤•à¥‡ à¤¸à¤‚à¤¬à¤‚à¤§ à¤–à¥‹à¤œà¥‡ à¤œà¤¾ à¤¸à¤•à¤¤à¥‡ à¤¹à¥ˆà¤‚à¥¤ à¤…à¤ªà¤¨à¥‡ à¤‡à¤°à¤¾à¤¦à¥‡ à¤¬à¤¤à¤¾à¤à¤ à¤”à¤° à¤…à¤ªà¤¨à¥€ à¤—à¤¤à¤¿ à¤¸à¥‡ à¤†à¤—à¥‡ à¤¬à¤¢à¤¼à¥‡à¤‚à¥¤', 'SoulBond Ø¨Ø§Ù„ØºÙˆÚº Ú©Û’ Ù„ÛŒÛ’ ÚˆÛŒÙ¹Ù†Ú¯ Ø§ÛŒÙ¾ ÛÛ’ Ø¬ÛØ§Úº Ø¯ÙˆØ³ØªÛŒ Ø³Û’ Ù„Û’ Ú©Ø± Ø³Ù†Ø¬ÛŒØ¯Û ØªØ¹Ù„Ù‚ ÛŒØ§ Ø´Ø§Ø¯ÛŒ ØªÚ© Ú©Û’ Ø±Ø´ØªÛ’ ØªÙ„Ø§Ø´ Ú©ÛŒÛ’ Ø¬Ø§ Ø³Ú©ØªÛ’ ÛÛŒÚºÛ” Ø§Ù¾Ù†Û’ Ø§Ø±Ø§Ø¯Û’ Ø¨ØªØ§Ø¦ÛŒÚº Ø§ÙˆØ± Ø§Ù¾Ù†ÛŒ Ø±ÙØªØ§Ø± Ø³Û’ Ø¢Ú¯Û’ Ø¨Ú‘Ú¾ÛŒÚºÛ”'],
+        homeHowKicker: ['How it works', 'à¤¯à¤¹ à¤•à¥ˆà¤¸à¥‡ à¤•à¤¾à¤® à¤•à¤°à¤¤à¤¾ à¤¹à¥ˆ', 'ÛŒÛ Ú©ÛŒØ³Û’ Ú©Ø§Ù… Ú©Ø±ØªØ§ ÛÛ’'],
+        homeHowTitle: ['A thoughtful way to meet.', 'à¤®à¤¿à¤²à¤¨à¥‡ à¤•à¤¾ à¤à¤• à¤¸à¥‹à¤š-à¤¸à¤®à¤à¤•à¤° à¤šà¥à¤¨à¤¾ à¤¤à¤°à¥€à¤•à¤¾à¥¤', 'Ù…Ù„Ù†Û’ Ú©Ø§ Ø§ÛŒÚ© Ø³ÙˆÚ†Ø§ Ø³Ù…Ø¬Ú¾Ø§ Ø·Ø±ÛŒÙ‚ÛÛ”'],
+        homeStepOneTitle: ['Create your profile', 'à¤…à¤ªà¤¨à¥€ à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤² à¤¬à¤¨à¤¾à¤à¤', 'Ø§Ù¾Ù†Ø§ Ù¾Ø±ÙˆÙØ§Ø¦Ù„ Ø¨Ù†Ø§Ø¦ÛŒÚº'],
+        homeStepOneCopy: ['Add a photo, a little about yourself, and your preferences.', 'à¤…à¤ªà¤¨à¥€ à¤«à¤¼à¥‹à¤Ÿà¥‹, à¤…à¤ªà¤¨à¥‡ à¤¬à¤¾à¤°à¥‡ à¤®à¥‡à¤‚ à¤œà¤¾à¤¨à¤•à¤¾à¤°à¥€ à¤”à¤° à¤ªà¥à¤°à¤¾à¤¥à¤®à¤¿à¤•à¤¤à¤¾à¤à¤ à¤œà¥‹à¤¡à¤¼à¥‡à¤‚à¥¤', 'Ø§Ù¾Ù†ÛŒ ØªØµÙˆÛŒØ±ØŒ Ø§Ù¾Ù†Û’ Ø¨Ø§Ø±Û’ Ù…ÛŒÚº Ù…Ø¹Ù„ÙˆÙ…Ø§Øª Ø§ÙˆØ± ØªØ±Ø¬ÛŒØ­Ø§Øª Ø´Ø§Ù…Ù„ Ú©Ø±ÛŒÚºÛ”'],
+        homeStepTwoTitle: ['Discover people', 'à¤²à¥‹à¤—à¥‹à¤‚ à¤•à¥‹ à¤–à¥‹à¤œà¥‡à¤‚', 'Ù„ÙˆÚ¯ÙˆÚº Ú©Ùˆ ØªÙ„Ø§Ø´ Ú©Ø±ÛŒÚº'],
+        homeStepTwoCopy: ['Browse profiles and choose who you would like to know better.', 'à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤² à¤¦à¥‡à¤–à¥‡à¤‚ à¤”à¤° à¤šà¥à¤¨à¥‡à¤‚ à¤•à¤¿ à¤†à¤ª à¤•à¤¿à¤¸à¥‡ à¤”à¤° à¤œà¤¾à¤¨à¤¨à¤¾ à¤šà¤¾à¤¹à¥‡à¤‚à¤—à¥‡à¥¤', 'Ù¾Ø±ÙˆÙØ§Ø¦Ù„ Ø¯ÛŒÚ©Ú¾ÛŒÚº Ø§ÙˆØ± Ù…Ù†ØªØ®Ø¨ Ú©Ø±ÛŒÚº Ú©Û Ø¢Ù¾ Ú©Ø³ Ú©Ùˆ Ø¨ÛØªØ± Ø¬Ø§Ù†Ù†Ø§ Ú†Ø§ÛØªÛ’ ÛÛŒÚºÛ”'],
+        homeStepThreeTitle: ['Start a conversation', 'à¤¬à¤¾à¤¤à¤šà¥€à¤¤ à¤¶à¥à¤°à¥‚ à¤•à¤°à¥‡à¤‚', 'Ú¯ÙØªÚ¯Ùˆ Ø´Ø±ÙˆØ¹ Ú©Ø±ÛŒÚº'],
+        homeStepThreeCopy: ['When you both like each other, you can chat in the app.', 'à¤œà¤¬ à¤†à¤ª à¤¦à¥‹à¤¨à¥‹à¤‚ à¤à¤•-à¤¦à¥‚à¤¸à¤°à¥‡ à¤•à¥‹ à¤ªà¤¸à¤‚à¤¦ à¤•à¤°à¤¤à¥‡ à¤¹à¥ˆà¤‚, à¤¤à¥‹ à¤à¤ª à¤®à¥‡à¤‚ à¤šà¥ˆà¤Ÿ à¤•à¤° à¤¸à¤•à¤¤à¥‡ à¤¹à¥ˆà¤‚à¥¤', 'Ø¬Ø¨ Ø¢Ù¾ Ø¯ÙˆÙ†ÙˆÚº Ø§ÛŒÚ© Ø¯ÙˆØ³Ø±Û’ Ú©Ùˆ Ù¾Ø³Ù†Ø¯ Ú©Ø±ØªÛ’ ÛÛŒÚº ØªÙˆ Ø§ÛŒÙ¾ Ù…ÛŒÚº Ø¨Ø§Øª Ú©Ø± Ø³Ú©ØªÛ’ ÛÛŒÚºÛ”'],
+        homeCareKicker: ['Connect with care', 'à¤¸à¤¾à¤µà¤§à¤¾à¤¨à¥€ à¤¸à¥‡ à¤œà¥à¤¡à¤¼à¥‡à¤‚', 'Ø§Ø­ØªÛŒØ§Ø· Ø³Û’ ØªØ¹Ù„Ù‚ Ø¨Ù†Ø§Ø¦ÛŒÚº'],
+        homeCareTitle: ['Your choices matter.', 'à¤†à¤ªà¤•à¥€ à¤ªà¤¸à¤‚à¤¦ à¤®à¤¾à¤¯à¤¨à¥‡ à¤°à¤–à¤¤à¥€ à¤¹à¥ˆà¥¤', 'Ø¢Ù¾ Ú©Û’ ÙÛŒØµÙ„Û’ Ø§ÛÙ… ÛÛŒÚºÛ”'],
+        homeCareCopy: ['Take your time, protect personal information, and meet in public when you feel ready. You can block or report a match in the app; reports are available for administrator review.', 'à¤¸à¤®à¤¯ à¤²à¥‡à¤‚, à¤¨à¤¿à¤œà¥€ à¤œà¤¾à¤¨à¤•à¤¾à¤°à¥€ à¤¸à¥à¤°à¤•à¥à¤·à¤¿à¤¤ à¤°à¤–à¥‡à¤‚ à¤”à¤° à¤¤à¥ˆà¤¯à¤¾à¤° à¤¹à¥‹à¤¨à¥‡ à¤ªà¤° à¤¸à¤¾à¤°à¥à¤µà¤œà¤¨à¤¿à¤• à¤œà¤—à¤¹ à¤ªà¤° à¤®à¤¿à¤²à¥‡à¤‚à¥¤ à¤à¤ª à¤®à¥‡à¤‚ à¤®à¥ˆà¤š à¤•à¥‹ à¤¬à¥à¤²à¥‰à¤• à¤¯à¤¾ à¤°à¤¿à¤ªà¥‹à¤°à¥à¤Ÿ à¤•à¤° à¤¸à¤•à¤¤à¥‡ à¤¹à¥ˆà¤‚; à¤°à¤¿à¤ªà¥‹à¤°à¥à¤Ÿ à¤µà¥à¤¯à¤µà¤¸à¥à¤¥à¤¾à¤ªà¤• à¤•à¥€ à¤¸à¤®à¥€à¤•à¥à¤·à¤¾ à¤•à¥‡ à¤²à¤¿à¤ à¤‰à¤ªà¤²à¤¬à¥à¤§ à¤¹à¥‹à¤¤à¥€ à¤¹à¥ˆà¥¤', 'ÙˆÙ‚Øª Ù„ÛŒÚºØŒ Ø°Ø§ØªÛŒ Ù…Ø¹Ù„ÙˆÙ…Ø§Øª Ù…Ø­ÙÙˆØ¸ Ø±Ú©Ú¾ÛŒÚº Ø§ÙˆØ± ØªÛŒØ§Ø± ÛÙˆÙ†Û’ Ù¾Ø± Ø¹ÙˆØ§Ù…ÛŒ Ø¬Ú¯Û Ù…Ù„ÛŒÚºÛ” Ø§ÛŒÙ¾ Ù…ÛŒÚº Ú©Ø³ÛŒ Ù…ÛŒÚ† Ú©Ùˆ Ø¨Ù„Ø§Ú© ÛŒØ§ Ø±Ù¾ÙˆØ±Ù¹ Ú©Ø± Ø³Ú©ØªÛ’ ÛÛŒÚºØ› Ø±Ù¾ÙˆØ±Ù¹Ø³ Ù…Ù†ØªØ¸Ù… Ú©Û’ Ø¬Ø§Ø¦Ø²Û’ Ú©Û’ Ù„ÛŒÛ’ Ø¯Ø³ØªÛŒØ§Ø¨ ÛÙˆØªÛŒ ÛÛŒÚºÛ”'],
+        homePrivacyTitle: ['Privacy and your profile', 'à¤—à¥‹à¤ªà¤¨à¥€à¤¯à¤¤à¤¾ à¤”à¤° à¤†à¤ªà¤•à¥€ à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤²', 'Ø±Ø§Ø²Ø¯Ø§Ø±ÛŒ Ø§ÙˆØ± Ø¢Ù¾ Ú©Ø§ Ù¾Ø±ÙˆÙØ§Ø¦Ù„'],
+        homePrivacyCopy: ['Your profile is shown to eligible members. Location sharing is optional; if enabled, your approximate area may be inferred. You can request account deletion from your profile.', 'à¤†à¤ªà¤•à¥€ à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤² à¤¯à¥‹à¤—à¥à¤¯ à¤¸à¤¦à¤¸à¥à¤¯à¥‹à¤‚ à¤•à¥‹ à¤¦à¤¿à¤–à¤¾à¤ˆ à¤œà¤¾à¤¤à¥€ à¤¹à¥ˆà¥¤ à¤¸à¥à¤¥à¤¾à¤¨ à¤¸à¤¾à¤à¤¾ à¤•à¤°à¤¨à¤¾ à¤µà¥ˆà¤•à¤²à¥à¤ªà¤¿à¤• à¤¹à¥ˆ; à¤‡à¤¸à¥‡ à¤šà¤¾à¤²à¥‚ à¤•à¤°à¤¨à¥‡ à¤ªà¤° à¤†à¤ªà¤•à¥‡ à¤…à¤¨à¥à¤®à¤¾à¤¨à¤¿à¤¤ à¤•à¥à¤·à¥‡à¤¤à¥à¤° à¤•à¤¾ à¤ªà¤¤à¤¾ à¤šà¤² à¤¸à¤•à¤¤à¤¾ à¤¹à¥ˆà¥¤ à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤² à¤¸à¥‡ à¤–à¤¾à¤¤à¤¾ à¤¹à¤Ÿà¤¾à¤¨à¥‡ à¤•à¤¾ à¤…à¤¨à¥à¤°à¥‹à¤§ à¤•à¤° à¤¸à¤•à¤¤à¥‡ à¤¹à¥ˆà¤‚à¥¤', 'Ø¢Ù¾ Ú©Ø§ Ù¾Ø±ÙˆÙØ§Ø¦Ù„ Ø§ÛÙ„ Ø§Ø±Ø§Ú©ÛŒÙ† Ú©Ùˆ Ø¯Ú©Ú¾Ø§ÛŒØ§ Ø¬Ø§ØªØ§ ÛÛ’Û” Ù…Ù‚Ø§Ù… Ø´ÛŒØ¦Ø± Ú©Ø±Ù†Ø§ Ø§Ø®ØªÛŒØ§Ø±ÛŒ ÛÛ’Ø› Ø§Ø³Û’ ÙØ¹Ø§Ù„ Ú©Ø±Ù†Û’ Ù¾Ø± Ø¢Ù¾ Ú©Û’ Ø¹Ù…ÙˆÙ…ÛŒ Ø¹Ù„Ø§Ù‚Û’ Ú©Ø§ Ø§Ù†Ø¯Ø§Ø²Û Ù„Ú¯Ø§ÛŒØ§ Ø¬Ø§ Ø³Ú©ØªØ§ ÛÛ’Û” Ù¾Ø±ÙˆÙØ§Ø¦Ù„ Ø³Û’ Ø§Ú©Ø§Ø¤Ù†Ù¹ Ø­Ø°Ù Ú©Ø±Ù†Û’ Ú©ÛŒ Ø¯Ø±Ø®ÙˆØ§Ø³Øª Ú©Ø± Ø³Ú©ØªÛ’ ÛÛŒÚºÛ”'],
+        homePrivacyLink: ['Read privacy information', 'à¤—à¥‹à¤ªà¤¨à¥€à¤¯à¤¤à¤¾ à¤•à¥€ à¤œà¤¾à¤¨à¤•à¤¾à¤°à¥€ à¤ªà¤¢à¤¼à¥‡à¤‚', 'Ø±Ø§Ø²Ø¯Ø§Ø±ÛŒ Ú©ÛŒ Ù…Ø¹Ù„ÙˆÙ…Ø§Øª Ù¾Ú‘Ú¾ÛŒÚº'],
+        homeFaqKicker: ['Good to know', 'à¤œà¤¾à¤¨à¤•à¤¾à¤°à¥€', 'Ù…ÙÛŒØ¯ Ù…Ø¹Ù„ÙˆÙ…Ø§Øª'],
+        homeFaqTitle: ['Frequently asked questions', 'à¤…à¤•à¥à¤¸à¤° à¤ªà¥‚à¤›à¥‡ à¤œà¤¾à¤¨à¥‡ à¤µà¤¾à¤²à¥‡ à¤ªà¥à¤°à¤¶à¥à¤¨', 'Ø§Ú©Ø«Ø± Ù¾ÙˆÚ†Ú¾Û’ Ø¬Ø§Ù†Û’ ÙˆØ§Ù„Û’ Ø³ÙˆØ§Ù„Ø§Øª'],
+        homeFaqOneQ: ['Who can use SoulBond?', 'SoulBond à¤•à¤¾ à¤‰à¤ªà¤¯à¥‹à¤— à¤•à¥Œà¤¨ à¤•à¤° à¤¸à¤•à¤¤à¤¾ à¤¹à¥ˆ?', 'SoulBond Ú©ÙˆÙ† Ø§Ø³ØªØ¹Ù…Ø§Ù„ Ú©Ø± Ø³Ú©ØªØ§ ÛÛ’ØŸ'],
+        homeFaqOneA: ['SoulBond is for adults aged 18 and over. You can share what kind of connection you are looking for in your profile.', 'SoulBond 18 à¤µà¤°à¥à¤· à¤”à¤° à¤‰à¤¸à¤¸à¥‡ à¤…à¤§à¤¿à¤• à¤‰à¤®à¥à¤° à¤•à¥‡ à¤µà¤¯à¤¸à¥à¤•à¥‹à¤‚ à¤•à¥‡ à¤²à¤¿à¤ à¤¹à¥ˆà¥¤ à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤² à¤®à¥‡à¤‚ à¤¬à¤¤à¤¾ à¤¸à¤•à¤¤à¥‡ à¤¹à¥ˆà¤‚ à¤•à¤¿ à¤†à¤ª à¤•à¤¿à¤¸ à¤¤à¤°à¤¹ à¤•à¤¾ à¤°à¤¿à¤¶à¥à¤¤à¤¾ à¤šà¤¾à¤¹à¤¤à¥‡ à¤¹à¥ˆà¤‚à¥¤', 'SoulBond Ø§Ù¹Ú¾Ø§Ø±Û Ø³Ø§Ù„ Ø§ÙˆØ± Ø§Ø³ Ø³Û’ Ø²ÛŒØ§Ø¯Û Ø¹Ù…Ø± Ú©Û’ Ø¨Ø§Ù„ØºÙˆÚº Ú©Û’ Ù„ÛŒÛ’ ÛÛ’Û” Ù¾Ø±ÙˆÙØ§Ø¦Ù„ Ù…ÛŒÚº Ø¨ØªØ§ Ø³Ú©ØªÛ’ ÛÛŒÚº Ú©Û Ø¢Ù¾ Ú©Ø³ Ù‚Ø³Ù… Ú©Ø§ ØªØ¹Ù„Ù‚ Ú†Ø§ÛØªÛ’ ÛÛŒÚºÛ”'],
+        homeFaqTwoQ: ['When can I message someone?', 'à¤®à¥ˆà¤‚ à¤•à¤¿à¤¸à¥€ à¤•à¥‹ à¤¸à¤‚à¤¦à¥‡à¤¶ à¤•à¤¬ à¤­à¥‡à¤œ à¤¸à¤•à¤¤à¤¾ à¤¹à¥‚à¤?', 'Ù…ÛŒÚº Ú©Ø³ÛŒ Ú©Ùˆ Ù¾ÛŒØºØ§Ù… Ú©Ø¨ Ø¨Ú¾ÛŒØ¬ Ø³Ú©ØªØ§ ÛÙˆÚºØŸ'],
+        homeFaqTwoA: ['A match is created when both members like each other. You can then chat with that match.', 'à¤œà¤¬ à¤¦à¥‹à¤¨à¥‹à¤‚ à¤¸à¤¦à¤¸à¥à¤¯ à¤à¤•-à¤¦à¥‚à¤¸à¤°à¥‡ à¤•à¥‹ à¤ªà¤¸à¤‚à¤¦ à¤•à¤°à¤¤à¥‡ à¤¹à¥ˆà¤‚ à¤¤à¥‹ à¤®à¥ˆà¤š à¤¬à¤¨à¤¤à¤¾ à¤¹à¥ˆà¥¤ à¤«à¤¿à¤° à¤†à¤ª à¤‰à¤¸ à¤®à¥ˆà¤š à¤¸à¥‡ à¤šà¥ˆà¤Ÿ à¤•à¤° à¤¸à¤•à¤¤à¥‡ à¤¹à¥ˆà¤‚à¥¤', 'Ø¬Ø¨ Ø¯ÙˆÙ†ÙˆÚº Ø§Ø±Ø§Ú©ÛŒÙ† Ø§ÛŒÚ© Ø¯ÙˆØ³Ø±Û’ Ú©Ùˆ Ù¾Ø³Ù†Ø¯ Ú©Ø±ØªÛ’ ÛÛŒÚº ØªÙˆ Ù…ÛŒÚ† Ø¨Ù†ØªØ§ ÛÛ’Û” Ù¾Ú¾Ø± Ø¢Ù¾ Ø§Ø³ Ù…ÛŒÚ† Ø³Û’ Ø¨Ø§Øª Ú©Ø± Ø³Ú©ØªÛ’ ÛÛŒÚºÛ”'],
+        homeFaqThreeQ: ['What does verification mean?', 'à¤¸à¤¤à¥à¤¯à¤¾à¤ªà¤¨ à¤•à¤¾ à¤•à¥à¤¯à¤¾ à¤®à¤¤à¤²à¤¬ à¤¹à¥ˆ?', 'ØªØµØ¯ÛŒÙ‚ Ú©Ø§ Ú©ÛŒØ§ Ù…Ø·Ù„Ø¨ ÛÛ’ØŸ'],
+        homeFaqThreeA: ['A verification request is reviewed by an administrator. A request does not automatically verify a profile.', 'à¤¸à¤¤à¥à¤¯à¤¾à¤ªà¤¨ à¤…à¤¨à¥à¤°à¥‹à¤§ à¤•à¥€ à¤¸à¤®à¥€à¤•à¥à¤·à¤¾ à¤µà¥à¤¯à¤µà¤¸à¥à¤¥à¤¾à¤ªà¤• à¤•à¤°à¤¤à¤¾ à¤¹à¥ˆà¥¤ à¤…à¤¨à¥à¤°à¥‹à¤§ à¤¸à¥‡ à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤² à¤…à¤ªà¤¨à¥‡ à¤†à¤ª à¤¸à¤¤à¥à¤¯à¤¾à¤ªà¤¿à¤¤ à¤¨à¤¹à¥€à¤‚ à¤¹à¥‹à¤¤à¥€à¥¤', 'ØªØµØ¯ÛŒÙ‚ Ú©ÛŒ Ø¯Ø±Ø®ÙˆØ§Ø³Øª Ú©Ø§ Ø¬Ø§Ø¦Ø²Û Ù…Ù†ØªØ¸Ù… Ù„ÛŒØªØ§ ÛÛ’Û” Ø¯Ø±Ø®ÙˆØ§Ø³Øª Ø³Û’ Ù¾Ø±ÙˆÙØ§Ø¦Ù„ Ø®ÙˆØ¯ Ø¨Ø®ÙˆØ¯ ØªØµØ¯ÛŒÙ‚ Ù†ÛÛŒÚº ÛÙˆØªØ§Û”'],
+        homeFaqFourQ: ['How do I get help?', 'à¤®à¥à¤à¥‡ à¤®à¤¦à¤¦ à¤•à¥ˆà¤¸à¥‡ à¤®à¤¿à¤²à¥‡à¤—à¥€?', 'Ù…Ø¬Ú¾Û’ Ù…Ø¯Ø¯ Ú©ÛŒØ³Û’ Ù…Ù„Û’ Ú¯ÛŒØŸ'],
+        homeFaqFourA: ['You can reach our support team anytime through the Support form or by emailing support@soulbond.app. We respond within 24 hours.', 'à¤†à¤ª à¤¸à¤¹à¤¾à¤¯à¤¤à¤¾ à¤«à¤¼à¥‰à¤°à¥à¤® à¤•à¥‡ à¤®à¤¾à¤§à¥à¤¯à¤® à¤¸à¥‡ à¤¯à¤¾ support@soulbond.app à¤ªà¤° à¤ˆà¤®à¥‡à¤² à¤•à¤°à¤•à¥‡ à¤•à¤­à¥€ à¤­à¥€ à¤¹à¤®à¤¾à¤°à¥€ à¤¸à¤¹à¤¾à¤¯à¤¤à¤¾ à¤Ÿà¥€à¤® à¤¸à¥‡ à¤¸à¤‚à¤ªà¤°à¥à¤• à¤•à¤° à¤¸à¤•à¤¤à¥‡ à¤¹à¥ˆà¤‚à¥¤', 'Ø¢Ù¾ Ø³Ù¾ÙˆØ±Ù¹ ÙØ§Ø±Ù… Ú©Û’ Ø°Ø±ÛŒØ¹Û’ ÛŒØ§ support@soulbond.app Ù¾Ø± Ø§ÛŒ Ù…ÛŒÙ„ Ú©Ø± Ú©Û’ Ú©Ø³ÛŒ Ø¨Ú¾ÛŒ ÙˆÙ‚Øª ÛÙ…Ø§Ø±ÛŒ Ø³Ù¾ÙˆØ±Ù¹ Ù¹ÛŒÙ… Ø³Û’ Ø±Ø§Ø¨Ø·Û Ú©Ø± Ø³Ú©ØªÛ’ ÛÛŒÚºÛ”'],
+        homePolicyTitle: ['Policies and contact', 'à¤¨à¥€à¤¤à¤¿à¤¯à¤¾à¤ à¤”à¤° à¤¸à¤‚à¤ªà¤°à¥à¤•', 'Ù¾Ø§Ù„ÛŒØ³ÛŒØ§Úº Ø§ÙˆØ± Ø±Ø§Ø¨Ø·Û'],
+        homeTermsTitle: ['Terms of service', 'à¤¸à¥‡à¤µà¤¾ à¤•à¥€ à¤¶à¤°à¥à¤¤à¥‡à¤‚', 'Ø³Ø±ÙˆØ³ Ú©ÛŒ Ø´Ø±Ø§Ø¦Ø·'],
+        homeTermsCopy: ['Users must be 18 years or older, provide accurate profile details, and maintain respectful conduct. Harassment, fake profiles, or spam will result in immediate account suspension.', 'à¤‰à¤ªà¤¯à¥‹à¤—à¤•à¤°à¥à¤¤à¤¾à¤“à¤‚ à¤•à¥€ à¤†à¤¯à¥ 18 à¤µà¤°à¥à¤· à¤¯à¤¾ à¤‰à¤¸à¤¸à¥‡ à¤…à¤§à¤¿à¤• à¤¹à¥‹à¤¨à¥€ à¤šà¤¾à¤¹à¤¿à¤ à¤”à¤° à¤‰à¤¨à¥à¤¹à¥‡à¤‚ à¤¸à¤®à¥à¤®à¤¾à¤¨à¤œà¤¨à¤• à¤µà¥à¤¯à¤µà¤¹à¤¾à¤° à¤¬à¤¨à¤¾à¤ à¤°à¤–à¤¨à¤¾ à¤¹à¥‹à¤—à¤¾à¥¤ à¤¨à¤•à¤²à¥€ à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤² à¤¯à¤¾ à¤¦à¥à¤°à¥à¤µà¥à¤¯à¤µà¤¹à¤¾à¤° à¤ªà¤° à¤–à¤¾à¤¤à¤¾ à¤¬à¤‚à¤¦ à¤•à¤° à¤¦à¤¿à¤¯à¤¾ à¤œà¤¾à¤à¤—à¤¾à¥¤', 'ØµØ§Ø±ÙÛŒÙ† Ú©ÛŒ Ø¹Ù…Ø± 18 Ø³Ø§Ù„ ÛŒØ§ Ø§Ø³ Ø³Û’ Ø²ÛŒØ§Ø¯Û ÛÙˆÙ†ÛŒ Ú†Ø§ÛÛŒÛ’ Ø§ÙˆØ± Ø§Ø­ØªØ±Ø§Ù… Ú©Ø§ Ø±ÙˆÛŒÛ Ø¨Ø±Ù‚Ø±Ø§Ø± Ø±Ú©Ú¾Ù†Ø§ Ù„Ø§Ø²Ù…ÛŒ ÛÛ’Û” Ø¬Ø¹Ù„ÛŒ Ù¾Ø±ÙˆÙØ§Ø¦Ù„ ÛŒØ§ Ø¨Ø¯Ø³Ù„ÙˆÚ©ÛŒ Ù¾Ø± Ø§Ú©Ø§Ø¤Ù†Ù¹ Ù…Ø¹Ø·Ù„ Ú©Ø± Ø¯ÛŒØ§ Ø¬Ø§Ø¦Û’ Ú¯Ø§Û”'],
+        homePrivacyPolicyTitle: ['Privacy policy', 'à¤—à¥‹à¤ªà¤¨à¥€à¤¯à¤¤à¤¾ à¤¨à¥€à¤¤à¤¿', 'Ø±Ø§Ø²Ø¯Ø§Ø±ÛŒ Ú©ÛŒ Ù¾Ø§Ù„ÛŒØ³ÛŒ'],
+        homePrivacyPolicyCopy: ['We protect your personal data and photos with strict encryption. Your information is never sold to third parties, and you can request full data deletion anytime from your profile settings.', 'à¤¹à¤® à¤†à¤ªà¤•à¥‡ à¤µà¥à¤¯à¤•à¥à¤¤à¤¿à¤—à¤¤ à¤¡à¥‡à¤Ÿà¤¾ à¤”à¤° à¤«à¤¼à¥‹à¤Ÿà¥‹ à¤•à¥‹ à¤¸à¥à¤°à¤•à¥à¤·à¤¿à¤¤ à¤°à¤–à¤¤à¥‡ à¤¹à¥ˆà¤‚à¥¤ à¤†à¤ªà¤•à¥€ à¤œà¤¾à¤¨à¤•à¤¾à¤°à¥€ à¤•à¤¿à¤¸à¥€ à¤¤à¥€à¤¸à¤°à¥‡ à¤ªà¤•à¥à¤· à¤•à¥‹ à¤¨à¤¹à¥€à¤‚ à¤¬à¥‡à¤šà¥€ à¤œà¤¾à¤¤à¥€ à¤”à¤° à¤†à¤ª à¤•à¤­à¥€ à¤­à¥€ à¤…à¤ªà¤¨à¤¾ à¤–à¤¾à¤¤à¤¾ à¤¹à¤Ÿà¤¾ à¤¸à¤•à¤¤à¥‡ à¤¹à¥ˆà¤‚à¥¤', 'ÛÙ… Ø¢Ù¾ Ú©Û’ Ø°Ø§ØªÛŒ ÚˆÛŒÙ¹Ø§ Ø§ÙˆØ± ØªØµØ§ÙˆÛŒØ± Ú©Ùˆ Ù…Ú©Ù…Ù„ Ù…Ø­ÙÙˆØ¸ Ø±Ú©Ú¾ØªÛ’ ÛÛŒÚºÛ” Ø¢Ù¾ Ú©ÛŒ Ù…Ø¹Ù„ÙˆÙ…Ø§Øª Ú©Ø³ÛŒ ØªÛŒØ³Ø±Û’ ÙØ±ÛŒÙ‚ Ú©Ùˆ ÙØ±ÙˆØ®Øª Ù†ÛÛŒÚº Ú©ÛŒ Ø¬Ø§ØªÛŒÚºÛ”'],
+        homeContactTitle: ['Contact', 'à¤¸à¤‚à¤ªà¤°à¥à¤•', 'Ø±Ø§Ø¨Ø·Û'],
+        homeContactCopy: ['Need help with your account, verification, or safety? Submit your request below or email us at support@soulbond.app.', 'à¤–à¤¾à¤¤à¥‡ à¤¯à¤¾ à¤¸à¤¤à¥à¤¯à¤¾à¤ªà¤¨ à¤®à¥‡à¤‚ à¤®à¤¦à¤¦ à¤šà¤¾à¤¹à¤¿à¤? à¤¨à¥€à¤šà¥‡ à¤…à¤ªà¤¨à¤¾ à¤¸à¤‚à¤¦à¥‡à¤¶ à¤­à¥‡à¤œà¥‡à¤‚ à¤¯à¤¾ support@soulbond.app à¤ªà¤° à¤ˆà¤®à¥‡à¤² à¤•à¤°à¥‡à¤‚à¥¤', 'Ø§Ú©Ø§Ø¤Ù†Ù¹ ÛŒØ§ ØªØµØ¯ÛŒÙ‚ Ù…ÛŒÚº Ù…Ø¯Ø¯ Ú†Ø§ÛÛŒÛ’ØŸ Ù†ÛŒÚ†Û’ Ø§Ù¾Ù†Ø§ Ù¾ÛŒØºØ§Ù… Ø¨Ú¾ÛŒØ¬ÛŒÚº ÛŒØ§ support@soulbond.app Ù¾Ø± Ø§ÛŒ Ù…ÛŒÙ„ Ú©Ø±ÛŒÚºÛ”'],
+        examplePreview: ['A little preview', 'à¤à¤• à¤›à¥‹à¤Ÿà¥€ à¤à¤²à¤•', 'Ø§ÛŒÚ© Ú†Ú¾ÙˆÙ¹ÛŒ Ø³ÛŒ Ø¬Ú¾Ù„Ú©'],
+        heroCardTitle: ['A good story starts here.', 'à¤à¤• à¤…à¤šà¥à¤›à¥€ à¤•à¤¹à¤¾à¤¨à¥€ à¤¯à¤¹à¤¾à¤ à¤¶à¥à¤°à¥‚ à¤¹à¥‹à¤¤à¥€ à¤¹à¥ˆà¥¤', 'Ø§ÛŒÚ© Ø®ÙˆØ¨ØµÙˆØ±Øª Ú©ÛØ§Ù†ÛŒ ÛŒÛØ§Úº Ø´Ø±ÙˆØ¹ ÛÙˆØªÛŒ ÛÛ’Û”'],
+        heroCardCopy: ['Make room for something real.', 'à¤•à¥à¤› à¤¸à¤šà¥à¤šà¤¾ à¤¹à¥‹à¤¨à¥‡ à¤•à¥€ à¤œà¤—à¤¹ à¤¬à¤¨à¤¾à¤à¤à¥¤', 'Ú©Ø³ÛŒ Ø³Ú†ÛŒ Ø´Ø±ÙˆØ¹Ø§Øª Ú©Ùˆ Ø¬Ú¯Û Ø¯ÛŒÚºÛ”'],
+        heroNoteTitle: ['A new connection', 'à¤à¤• à¤¨à¤¯à¤¾ à¤°à¤¿à¤¶à¥à¤¤à¤¾', 'Ø§ÛŒÚ© Ù†ÛŒØ§ ØªØ¹Ù„Ù‚'],
+        heroNoteCopy: ['Someone worth getting to know', 'à¤•à¥‹à¤ˆ à¤œà¤¿à¤¸à¥‡ à¤œà¤¾à¤¨à¤¨à¤¾ à¤–à¤¾à¤¸ à¤¹à¥‹', 'Ú©ÙˆØ¦ÛŒ Ø¬Ø³Û’ Ø¬Ø§Ù†Ù†Ø§ Ø®Ø§Øµ ÛÙˆ'],
+        heroNoteSecond: ['Your kind of connection', 'à¤†à¤ªà¤•à¥‡ à¤œà¥ˆà¤¸à¤¾ à¤°à¤¿à¤¶à¥à¤¤à¤¾', 'Ø¢Ù¾ Ú©ÛŒ Ù¾Ø³Ù†Ø¯ Ú©Ø§ ØªØ¹Ù„Ù‚'],
+        valueOne: ['Be yourself', 'à¤œà¥ˆà¤¸à¥‡ à¤¹à¥ˆà¤‚ à¤µà¥ˆà¤¸à¥‡ à¤°à¤¹à¥‡à¤‚', 'Ø¬ÛŒØ³Û’ ÛÛŒÚº ÙˆÛŒØ³Û’ Ø±ÛÛŒÚº'],
+        valueOneCopy: ['Show up as you are.', 'à¤…à¤ªà¤¨à¥€ à¤…à¤¸à¤²à¥€ à¤ªà¤¹à¤šà¤¾à¤¨ à¤¦à¤¿à¤–à¤¾à¤à¤à¥¤', 'Ø§Ù¾Ù†ÛŒ Ø§ØµÙ„ Ù¾ÛÚ†Ø§Ù† Ø¯Ú©Ú¾Ø§Ø¦ÛŒÚºÛ”'],
+        valueTwo: ['Connect with care', 'à¤…à¤ªà¤¨à¥‡à¤ªà¤¨ à¤¸à¥‡ à¤œà¥à¤¡à¤¼à¥‡à¤‚', 'Ø®Ù„ÙˆØµ Ø³Û’ Ø¬Ú‘ÛŒÚº'],
+        valueTwoCopy: ['Make space for real conversation.', 'à¤¸à¤šà¥à¤šà¥€ à¤¬à¤¾à¤¤à¤šà¥€à¤¤ à¤•à¥‡ à¤²à¤¿à¤ à¤œà¤—à¤¹ à¤¬à¤¨à¤¾à¤à¤à¥¤', 'Ø³Ú†ÛŒ Ú¯ÙØªÚ¯Ùˆ Ú©Û’ Ù„ÛŒÛ’ Ø¬Ú¯Û Ø¨Ù†Ø§Ø¦ÛŒÚºÛ”'],
+        createAccount: ['Create account', 'à¤–à¤¾à¤¤à¤¾ à¤¬à¤¨à¤¾à¤à¤', 'Ø§Ú©Ø§Ø¤Ù†Ù¹ Ø¨Ù†Ø§Ø¦ÛŒÚº'], needHelp: ['Need help?', 'à¤®à¤¦à¤¦ à¤šà¤¾à¤¹à¤¿à¤?', 'Ù…Ø¯Ø¯ Ú†Ø§ÛÛŒÛ’ØŸ'],
+        connections: ['âœ“ Meaningful connections', 'âœ“ à¤¸à¤¾à¤°à¥à¤¥à¤• à¤¸à¤‚à¤¬à¤‚à¤§', 'âœ“ Ø¨Ø§Ù…Ø¹Ù†ÛŒ ØªØ¹Ù„Ù‚Ø§Øª'], intentions: ['â™¥ Serious intentions', 'â™¥ à¤—à¤‚à¤­à¥€à¤° à¤‡à¤°à¤¾à¤¦à¥‡', 'â™¥ Ø³Ù†Ø¬ÛŒØ¯Û Ø§Ø±Ø§Ø¯Û’'],
+        why: ['Why SoulBond', 'SoulBond à¤•à¥à¤¯à¥‹à¤‚', 'SoulBond Ú©ÛŒÙˆÚº'],
+        storyTitle: ['More than a match. A reason to stay.', 'à¤¸à¤¿à¤°à¥à¤« à¤®à¥‡à¤² à¤¨à¤¹à¥€à¤‚, à¤¸à¤¾à¤¥ à¤¨à¤¿à¤­à¤¾à¤¨à¥‡ à¤•à¥€ à¤µà¤œà¤¹à¥¤', 'ØµØ±Ù Ø§ÛŒÚ© Ù…ÛŒÚ† Ù†ÛÛŒÚºØŒ Ø³Ø§ØªÚ¾ Ù†Ø¨Ú¾Ø§Ù†Û’ Ú©ÛŒ ÙˆØ¬ÛÛ”'],
+        storyOne: ['Someone who listens and shares your laughter can make difficult days easier. Small acts of kindness can begin a beautiful story.', 'à¤•à¥‹à¤ˆ à¤¸à¥à¤¨à¤¨à¥‡ à¤”à¤° à¤¹à¤à¤¸à¥€ à¤¬à¤¾à¤à¤Ÿà¤¨à¥‡ à¤µà¤¾à¤²à¤¾ à¤®à¥à¤¶à¥à¤•à¤¿à¤² à¤¦à¤¿à¤¨ à¤†à¤¸à¤¾à¤¨ à¤¬à¤¨à¤¾ à¤¸à¤•à¤¤à¤¾ à¤¹à¥ˆà¥¤ à¤›à¥‹à¤Ÿà¥€ à¤®à¥‡à¤¹à¤°à¤¬à¤¾à¤¨à¤¿à¤¯à¥‹à¤‚ à¤¸à¥‡ à¤¸à¥à¤‚à¤¦à¤° à¤•à¤¹à¤¾à¤¨à¥€ à¤¶à¥à¤°à¥‚ à¤¹à¥‹à¤¤à¥€ à¤¹à¥ˆà¥¤', 'Ø³Ù†Ù†Û’ Ø§ÙˆØ± Ø®ÙˆØ´ÛŒ Ø¨Ø§Ù†Ù¹Ù†Û’ ÙˆØ§Ù„Ø§ Ø´Ø®Øµ Ù…Ø´Ú©Ù„ Ø¯Ù† Ø¢Ø³Ø§Ù† Ø¨Ù†Ø§ Ø³Ú©ØªØ§ ÛÛ’Û” Ú†Ú¾ÙˆÙ¹ÛŒ Ù…ÛØ±Ø¨Ø§Ù†ÛŒØ§Úº Ø®ÙˆØ¨ØµÙˆØ±Øª Ú©ÛØ§Ù†ÛŒ Ø´Ø±ÙˆØ¹ Ú©Ø±ØªÛŒ ÛÛŒÚºÛ”'],
+        storyTwo: ['Respect, trust, and shared dreams give both people room to grow and support one another.', 'à¤¸à¤®à¥à¤®à¤¾à¤¨, à¤­à¤°à¥‹à¤¸à¤¾ à¤”à¤° à¤¸à¤¾à¤à¤¾ à¤¸à¤ªà¤¨à¥‡ à¤¦à¥‹à¤¨à¥‹à¤‚ à¤•à¥‹ à¤†à¤—à¥‡ à¤¬à¤¢à¤¼à¤¨à¥‡ à¤”à¤° à¤à¤•-à¤¦à¥‚à¤¸à¤°à¥‡ à¤•à¤¾ à¤¸à¤¾à¤¥ à¤¦à¥‡à¤¨à¥‡ à¤•à¤¾ à¤…à¤µà¤¸à¤° à¤¦à¥‡à¤¤à¥‡ à¤¹à¥ˆà¤‚à¥¤', 'Ø§Ø­ØªØ±Ø§Ù…ØŒ Ø§Ø¹ØªÙ…Ø§Ø¯ Ø§ÙˆØ± Ù…Ø´ØªØ±Ú©Û Ø®ÙˆØ§Ø¨ Ø¯ÙˆÙ†ÙˆÚº Ú©Ùˆ Ø¨Ú‘Ú¾Ù†Û’ Ø§ÙˆØ± Ø§ÛŒÚ© Ø¯ÙˆØ³Ø±Û’ Ú©Ø§ Ø³Ø§ØªÚ¾ Ø¯ÛŒÙ†Û’ Ú©Ø§ Ù…ÙˆÙ‚Ø¹ Ø¯ÛŒØªÛ’ ÛÛŒÚºÛ”'],
+        startStory: ['Start your story', 'à¤…à¤ªà¤¨à¥€ à¤•à¤¹à¤¾à¤¨à¥€ à¤¶à¥à¤°à¥‚ à¤•à¤°à¥‡à¤‚', 'Ø§Ù¾Ù†ÛŒ Ú©ÛØ§Ù†ÛŒ Ø´Ø±ÙˆØ¹ Ú©Ø±ÛŒÚº'],
+        startReal: ['Start something real', 'à¤¸à¤šà¥à¤šà¥€ à¤¶à¥à¤°à¥à¤†à¤¤ à¤•à¤°à¥‡à¤‚', 'Ø§ÛŒÚ© Ø³Ú†ÛŒ Ø´Ø±ÙˆØ¹Ø§Øª Ú©Ø±ÛŒÚº'],
+        partner: ['Your life partner may be closer than you think.', 'à¤†à¤ªà¤•à¤¾ à¤œà¥€à¤µà¤¨à¤¸à¤¾à¤¥à¥€ à¤†à¤ªà¤•à¥‡ à¤¸à¥‹à¤šà¤¨à¥‡ à¤¸à¥‡ à¤•à¤°à¥€à¤¬ à¤¹à¥‹ à¤¸à¤•à¤¤à¤¾ à¤¹à¥ˆà¥¤', 'Ø¢Ù¾ Ú©Ø§ Ø´Ø±ÛŒÚ©Ù Ø­ÛŒØ§Øª Ø¢Ù¾ Ú©ÛŒ Ø³ÙˆÚ† Ø³Û’ Ù‚Ø±ÛŒØ¨ ÛÙˆ Ø³Ú©ØªØ§ ÛÛ’Û”'],
+        partnerCopy: ['Create a profile and discover meaningful connections.', 'à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤² à¤¬à¤¨à¤¾à¤à¤ à¤”à¤° à¤¸à¤¾à¤°à¥à¤¥à¤• à¤¸à¤‚à¤¬à¤‚à¤§ à¤–à¥‹à¤œà¥‡à¤‚à¥¤', 'Ù¾Ø±ÙˆÙØ§Ø¦Ù„ Ø¨Ù†Ø§Ø¦ÛŒÚº Ø§ÙˆØ± Ø¨Ø§Ù…Ø¹Ù†ÛŒ ØªØ¹Ù„Ù‚Ø§Øª ØªÙ„Ø§Ø´ Ú©Ø±ÛŒÚºÛ”'],
+        featureOne: ['âœ“ Meaningful matches', 'âœ“ à¤¸à¤¾à¤°à¥à¤¥à¤• à¤®à¥‡à¤²', 'âœ“ Ø¨Ø§Ù…Ø¹Ù†ÛŒ Ù…ÛŒÚ†'], featureTwo: ['âœ“ Conversations with your matches', 'âœ“ à¤…à¤ªà¤¨à¥‡ à¤®à¥ˆà¤šà¥‹à¤‚ à¤¸à¥‡ à¤¬à¤¾à¤¤à¤šà¥€à¤¤', 'âœ“ Ø§Ù¾Ù†Û’ Ù…ÛŒÚ†Ø² Ø³Û’ Ú¯ÙØªÚ¯Ùˆ'], featureThree: ['âœ“ Built for serious relationships', 'âœ“ à¤—à¤‚à¤­à¥€à¤° à¤°à¤¿à¤¶à¥à¤¤à¥‹à¤‚ à¤•à¥‡ à¤²à¤¿à¤', 'âœ“ Ø³Ù†Ø¬ÛŒØ¯Û Ø±Ø´ØªÙˆÚº Ú©Û’ Ù„ÛŒÛ’'],
+        welcome: ['Welcome to SoulBond', 'SoulBond à¤®à¥‡à¤‚ à¤†à¤ªà¤•à¤¾ à¤¸à¥à¤µà¤¾à¤—à¤¤ à¤¹à¥ˆ', 'SoulBond Ù…ÛŒÚº Ø®ÙˆØ´ Ø¢Ù…Ø¯ÛŒØ¯'], authSubtitle: ['Sign in or create a new account.', 'à¤¸à¤¾à¤‡à¤¨ à¤‡à¤¨ à¤•à¤°à¥‡à¤‚ à¤¯à¤¾ à¤¨à¤¯à¤¾ à¤–à¤¾à¤¤à¤¾ à¤¬à¤¨à¤¾à¤à¤à¥¤', 'Ø³Ø§Ø¦Ù† Ø§Ù† Ú©Ø±ÛŒÚº ÛŒØ§ Ù†ÛŒØ§ Ø§Ú©Ø§Ø¤Ù†Ù¹ Ø¨Ù†Ø§Ø¦ÛŒÚºÛ”'],
+        signIn: ['Sign in', 'à¤¸à¤¾à¤‡à¤¨ à¤‡à¤¨', 'Ø³Ø§Ø¦Ù† Ø§Ù†'], email: ['Email address', 'à¤ˆà¤®à¥‡à¤² à¤ªà¤¤à¤¾', 'Ø§ÛŒ Ù…ÛŒÙ„ Ù¾ØªÛ'], password: ['Password', 'à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡', 'Ù¾Ø§Ø³ ÙˆØ±Úˆ'],
+        close: ['Close', 'à¤¬à¤‚à¤¦ à¤•à¤°à¥‡à¤‚', 'Ø¨Ù†Ø¯ Ú©Ø±ÛŒÚº'],
+        previewProfile: ['View profile', 'à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤² à¤¦à¥‡à¤–à¥‡à¤‚', 'Ù¾Ø±ÙˆÙØ§Ø¦Ù„ Ø¯ÛŒÚ©Ú¾ÛŒÚº'],
+        nearbyTitle: ['Nearby discovery', 'à¤†à¤¸-à¤ªà¤¾à¤¸ à¤–à¥‹à¤œà¥‡à¤‚', 'Ø¢Ø³ Ù¾Ø§Ø³ ØªÙ„Ø§Ø´ Ú©Ø±ÛŒÚº'],
+        locationHelp: ['Optional: choose your country and share your location, rounded to 0.1 degrees before upload and stored until removed. Other members may infer your general area. Nearby profiles appear first, then your country, then the world. Matches still require mutual likes.', 'à¤µà¥ˆà¤•à¤²à¥à¤ªà¤¿à¤•: à¤…à¤ªà¤¨à¤¾ à¤¦à¥‡à¤¶ à¤šà¥à¤¨à¥‡à¤‚ à¤”à¤° à¤¸à¥à¤¥à¤¾à¤¨ à¤¸à¤¾à¤à¤¾ à¤•à¤°à¥‡à¤‚à¥¤ à¤…à¤ªà¤²à¥‹à¤¡ à¤¸à¥‡ à¤ªà¤¹à¤²à¥‡ à¤‡à¤¸à¥‡ 0.1 à¤¡à¤¿à¤—à¥à¤°à¥€ à¤¤à¤• à¤—à¥‹à¤² à¤•à¤¿à¤¯à¤¾ à¤œà¤¾à¤¤à¤¾ à¤¹à¥ˆ à¤”à¤° à¤¹à¤Ÿà¤¾à¤¨à¥‡ à¤¤à¤• à¤°à¤–à¤¾ à¤œà¤¾à¤¤à¤¾ à¤¹à¥ˆà¥¤ à¤¦à¥‚à¤¸à¤°à¥‡ à¤¸à¤¦à¤¸à¥à¤¯ à¤†à¤ªà¤•à¥‡ à¤¸à¤¾à¤®à¤¾à¤¨à¥à¤¯ à¤•à¥à¤·à¥‡à¤¤à¥à¤° à¤•à¤¾ à¤…à¤¨à¥à¤®à¤¾à¤¨ à¤²à¤—à¤¾ à¤¸à¤•à¤¤à¥‡ à¤¹à¥ˆà¤‚à¥¤ à¤ªà¤¹à¤²à¥‡ à¤†à¤¸-à¤ªà¤¾à¤¸, à¤«à¤¿à¤° à¤…à¤ªà¤¨à¥‡ à¤¦à¥‡à¤¶ à¤”à¤° à¤«à¤¿à¤° à¤¦à¥à¤¨à¤¿à¤¯à¤¾ à¤•à¥‡ à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤² à¤¦à¤¿à¤–à¥‡à¤‚à¤—à¥‡à¥¤ à¤®à¥ˆà¤š à¤•à¥‡ à¤²à¤¿à¤ à¤†à¤ªà¤¸à¥€ à¤ªà¤¸à¤‚à¤¦ à¤œà¤¼à¤°à¥‚à¤°à¥€ à¤¹à¥ˆà¥¤', 'Ø§Ø®ØªÛŒØ§Ø±ÛŒ: Ø§Ù¾Ù†Ø§ Ù…Ù„Ú© Ù…Ù†ØªØ®Ø¨ Ú©Ø±ÛŒÚº Ø§ÙˆØ± Ù…Ù‚Ø§Ù… Ø´ÛŒØ¦Ø± Ú©Ø±ÛŒÚºÛ” Ø§Ù¾ Ù„ÙˆÚˆ Ø³Û’ Ù¾ÛÙ„Û’ Ø§Ø³Û’ 0.1 Ø¯Ø±Ø¬Û’ ØªÚ© Ú¯ÙˆÙ„ Ú©ÛŒØ§ Ø¬Ø§ØªØ§ ÛÛ’ Ø§ÙˆØ± ÛÙ¹Ø§Ù†Û’ ØªÚ© Ù…Ø­ÙÙˆØ¸ Ø±Ú©Ú¾Ø§ Ø¬Ø§ØªØ§ ÛÛ’Û” Ø¯ÙˆØ³Ø±Û’ Ø§Ø±Ø§Ú©ÛŒÙ† Ø¢Ù¾ Ú©Û’ Ø¹Ù…ÙˆÙ…ÛŒ Ø¹Ù„Ø§Ù‚Û’ Ú©Ø§ Ø§Ù†Ø¯Ø§Ø²Û Ù„Ú¯Ø§ Ø³Ú©ØªÛ’ ÛÛŒÚºÛ” Ù¾ÛÙ„Û’ Ù‚Ø±ÛŒØ¨ÛŒØŒ Ù¾Ú¾Ø± Ø§Ù¾Ù†Û’ Ù…Ù„Ú© Ø§ÙˆØ± Ù¾Ú¾Ø± Ø¯Ù†ÛŒØ§ Ú©Û’ Ù¾Ø±ÙˆÙØ§Ø¦Ù„ Ù†Ø¸Ø± Ø¢Ø¦ÛŒÚº Ú¯Û’Û” Ù…ÛŒÚ† Ú©Û’ Ù„ÛŒÛ’ Ø¨Ø§ÛÙ…ÛŒ Ù¾Ø³Ù†Ø¯ Ø¶Ø±ÙˆØ±ÛŒ ÛÛ’Û”'],
+        country: ['Country', 'à¤¦à¥‡à¤¶', 'Ù…Ù„Ú©'], selectCountry: ['Select your country', 'à¤…à¤ªà¤¨à¤¾ à¤¦à¥‡à¤¶ à¤šà¥à¤¨à¥‡à¤‚', 'Ø§Ù¾Ù†Ø§ Ù…Ù„Ú© Ù…Ù†ØªØ®Ø¨ Ú©Ø±ÛŒÚº'],
+        enableNearby: ['Enable nearby discovery', 'à¤†à¤¸-à¤ªà¤¾à¤¸ à¤•à¥€ à¤–à¥‹à¤œ à¤šà¤¾à¤²à¥‚ à¤•à¤°à¥‡à¤‚', 'Ù‚Ø±ÛŒØ¨ÛŒ ØªÙ„Ø§Ø´ ÙØ¹Ø§Ù„ Ú©Ø±ÛŒÚº'], removeLocation: ['Remove location & use global', 'à¤¸à¥à¤¥à¤¾à¤¨ à¤¹à¤Ÿà¤¾à¤à¤ à¤”à¤° à¤µà¥ˆà¤¶à¥à¤µà¤¿à¤• à¤–à¥‹à¤œ à¤•à¤°à¥‡à¤‚', 'Ù…Ù‚Ø§Ù… ÛÙ¹Ø§Ø¦ÛŒÚº Ø§ÙˆØ± Ø¹Ø§Ù„Ù…ÛŒ ØªÙ„Ø§Ø´ Ø§Ø³ØªØ¹Ù…Ø§Ù„ Ú©Ø±ÛŒÚº'],
+        chooseCountry: ['Choose your country first.', 'à¤ªà¤¹à¤²à¥‡ à¤…à¤ªà¤¨à¤¾ à¤¦à¥‡à¤¶ à¤šà¥à¤¨à¥‡à¤‚à¥¤', 'Ù¾ÛÙ„Û’ Ø§Ù¾Ù†Ø§ Ù…Ù„Ú© Ù…Ù†ØªØ®Ø¨ Ú©Ø±ÛŒÚºÛ”'],
+        nearbyOn: ['Nearby discovery is enabled for your account.', 'à¤†à¤ªà¤•à¥‡ à¤–à¤¾à¤¤à¥‡ à¤•à¥‡ à¤²à¤¿à¤ à¤†à¤¸-à¤ªà¤¾à¤¸ à¤•à¥€ à¤–à¥‹à¤œ à¤šà¤¾à¤²à¥‚ à¤¹à¥ˆà¥¤', 'Ø¢Ù¾ Ú©Û’ Ø§Ú©Ø§Ø¤Ù†Ù¹ Ú©Û’ Ù„ÛŒÛ’ Ù‚Ø±ÛŒØ¨ÛŒ ØªÙ„Ø§Ø´ ÙØ¹Ø§Ù„ ÛÛ’Û”'],
+        nearbyOff: ['Location removed. Global discovery is active.', 'à¤¸à¥à¤¥à¤¾à¤¨ à¤¹à¤Ÿà¤¾ à¤¦à¤¿à¤¯à¤¾ à¤—à¤¯à¤¾à¥¤ à¤µà¥ˆà¤¶à¥à¤µà¤¿à¤• à¤–à¥‹à¤œ à¤šà¤¾à¤²à¥‚ à¤¹à¥ˆà¥¤', 'Ù…Ù‚Ø§Ù… ÛÙ¹Ø§ Ø¯ÛŒØ§ Ú¯ÛŒØ§Û” Ø¹Ø§Ù„Ù…ÛŒ ØªÙ„Ø§Ø´ ÙØ¹Ø§Ù„ ÛÛ’Û”'],
+        geoUnavailable: ['Location is unavailable. Use HTTPS or localhost and enable location permissions.', 'à¤¸à¥à¤¥à¤¾à¤¨ à¤‰à¤ªà¤²à¤¬à¥à¤§ à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆà¥¤ HTTPS à¤¯à¤¾ localhost à¤•à¤¾ à¤‰à¤ªà¤¯à¥‹à¤— à¤•à¤°à¥‡à¤‚ à¤”à¤° à¤¸à¥à¤¥à¤¾à¤¨ à¤•à¥€ à¤…à¤¨à¥à¤®à¤¤à¤¿ à¤¦à¥‡à¤‚à¥¤', 'Ù…Ù‚Ø§Ù… Ø¯Ø³ØªÛŒØ§Ø¨ Ù†ÛÛŒÚºÛ” HTTPS ÛŒØ§ localhost Ø§Ø³ØªØ¹Ù…Ø§Ù„ Ú©Ø±ÛŒÚº Ø§ÙˆØ± Ù…Ù‚Ø§Ù… Ú©ÛŒ Ø§Ø¬Ø§Ø²Øª Ø¯ÛŒÚºÛ”'],
+        geoDenied: ['Could not get your location. Check your browser permissions and try again.', 'à¤¸à¥à¤¥à¤¾à¤¨ à¤ªà¥à¤°à¤¾à¤ªà¥à¤¤ à¤¨à¤¹à¥€à¤‚ à¤¹à¥‹ à¤¸à¤•à¤¾à¥¤ à¤¬à¥à¤°à¤¾à¤‰à¤œà¤¼à¤° à¤•à¥€ à¤…à¤¨à¥à¤®à¤¤à¤¿à¤¯à¤¾à¤ à¤œà¤¾à¤à¤šà¤•à¤° à¤«à¤¿à¤° à¤•à¥‹à¤¶à¤¿à¤¶ à¤•à¤°à¥‡à¤‚à¥¤', 'Ù…Ù‚Ø§Ù… Ø­Ø§ØµÙ„ Ù†ÛÛŒÚº ÛÙˆ Ø³Ú©Ø§Û” Ø¨Ø±Ø§Ø¤Ø²Ø± Ú©ÛŒ Ø§Ø¬Ø§Ø²ØªÛŒÚº Ú†ÛŒÚ© Ú©Ø±ÛŒÚº Ø§ÙˆØ± Ø¯ÙˆØ¨Ø§Ø±Û Ú©ÙˆØ´Ø´ Ú©Ø±ÛŒÚºÛ”'],
+        aboutDistance: ['Approximately {distance} km away', 'à¤²à¤—à¤­à¤— {distance} à¤•à¤¿à¤®à¥€ à¤¦à¥‚à¤°', 'ØªÙ‚Ø±ÛŒØ¨Ø§Ù‹ {distance} Ú©Ù„ÙˆÙ…ÛŒÙ¹Ø± Ø¯ÙˆØ±'],
+        enterPassword: ['Enter your password', 'à¤…à¤ªà¤¨à¤¾ à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚', 'Ø§Ù¾Ù†Ø§ Ù¾Ø§Ø³ ÙˆØ±Úˆ Ø¯Ø±Ø¬ Ú©Ø±ÛŒÚº'], forgot: ['Forgot password?', 'à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ à¤­à¥‚à¤² à¤—à¤?', 'Ù¾Ø§Ø³ ÙˆØ±Úˆ Ø¨Ú¾ÙˆÙ„ Ú¯Ø¦Û’ØŸ'],
+        fullName: ['Full name', 'à¤ªà¥‚à¤°à¤¾ à¤¨à¤¾à¤®', 'Ù¾ÙˆØ±Ø§ Ù†Ø§Ù…'], enterName: ['Enter your name', 'à¤…à¤ªà¤¨à¤¾ à¤¨à¤¾à¤® à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚', 'Ø§Ù¾Ù†Ø§ Ù†Ø§Ù… Ø¯Ø±Ø¬ Ú©Ø±ÛŒÚº'],
+        mobile: ['Mobile number (Optional)', 'à¤®à¥‹à¤¬à¤¾à¤‡à¤² à¤¨à¤‚à¤¬à¤° (à¤µà¥ˆà¤•à¤²à¥à¤ªà¤¿à¤•)', 'Ù…ÙˆØ¨Ø§Ø¦Ù„ Ù†Ù…Ø¨Ø± (Ø§Ø®ØªÛŒØ§Ø±ÛŒ)'], code: ['Code', 'à¤•à¥‹à¤¡', 'Ú©ÙˆÚˆ'], otherCode: ['Other code', 'à¤…à¤¨à¥à¤¯ à¤•à¥‹à¤¡', 'Ø¯ÛŒÚ¯Ø± Ú©ÙˆÚˆ'], mobilePlaceholder: ['Enter phone number', 'à¤«à¤¼à¥‹à¤¨ à¤¨à¤‚à¤¬à¤° à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚', 'ÙÙˆÙ† Ù†Ù…Ø¨Ø± Ø¯Ø±Ø¬ Ú©Ø±ÛŒÚº'],
+        createPassword: ['Create password', 'à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ à¤¬à¤¨à¤¾à¤à¤', 'Ù¾Ø§Ø³ ÙˆØ±Úˆ Ø¨Ù†Ø§Ø¦ÛŒÚº'], passwordLength: ['At least 8 characters', 'à¤•à¤® à¤¸à¥‡ à¤•à¤® 8 à¤…à¤•à¥à¤·à¤°', 'Ú©Ù… Ø§Ø² Ú©Ù… 8 Ø­Ø±ÙˆÙ'],
+        registeredEmail: ['Registered email address', 'à¤ªà¤‚à¤œà¥€à¤•à¥ƒà¤¤ à¤ˆà¤®à¥‡à¤² à¤ªà¤¤à¤¾', 'Ø±Ø¬Ø³Ù¹Ø±Úˆ Ø§ÛŒ Ù…ÛŒÙ„ Ù¾ØªÛ'], sendReset: ['Send reset link', 'à¤°à¥€à¤¸à¥‡à¤Ÿ à¤²à¤¿à¤‚à¤• à¤­à¥‡à¤œà¥‡à¤‚', 'Ø±ÛŒ Ø³ÛŒÙ¹ Ù„Ù†Ú© Ø¨Ú¾ÛŒØ¬ÛŒÚº'], backSignIn: ['Back to sign in', 'à¤¸à¤¾à¤‡à¤¨ à¤‡à¤¨ à¤ªà¤° à¤µà¤¾à¤ªà¤¸', 'Ø³Ø§Ø¦Ù† Ø§Ù† Ù¾Ø± ÙˆØ§Ù¾Ø³'],
+        newPassword: ['New password', 'à¤¨à¤¯à¤¾ à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡', 'Ù†ÛŒØ§ Ù¾Ø§Ø³ ÙˆØ±Úˆ'], updatePassword: ['Update password', 'à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ à¤¬à¤¦à¤²à¥‡à¤‚', 'Ù¾Ø§Ø³ ÙˆØ±Úˆ ØªØ¨Ø¯ÛŒÙ„ Ú©Ø±ÛŒÚº'],
+        profileKicker: ['YOUR SOULBOND PROFILE', 'à¤†à¤ªà¤•à¥€ SOULBOND à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤²', 'Ø¢Ù¾ Ú©Ø§ SOULBOND Ù¾Ø±ÙˆÙØ§Ø¦Ù„'], setupTitle: ['Let your story begin.', 'à¤…à¤ªà¤¨à¥€ à¤•à¤¹à¤¾à¤¨à¥€ à¤¶à¥à¤°à¥‚ à¤•à¤°à¥‡à¤‚à¥¤', 'Ø§Ù¾Ù†ÛŒ Ú©ÛØ§Ù†ÛŒ Ø´Ø±ÙˆØ¹ Ú©Ø±ÛŒÚºÛ”'],
+        editTitle: ['Edit your profile.', 'à¤…à¤ªà¤¨à¥€ à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤² à¤¬à¤¦à¤²à¥‡à¤‚à¥¤', 'Ø§Ù¾Ù†Ø§ Ù¾Ø±ÙˆÙØ§Ø¦Ù„ ØªØ¨Ø¯ÛŒÙ„ Ú©Ø±ÛŒÚºÛ”'], setupCopy: ['Tell us a little about yourself.', 'à¤…à¤ªà¤¨à¥‡ à¤¬à¤¾à¤°à¥‡ à¤®à¥‡à¤‚ à¤•à¥à¤› à¤¬à¤¤à¤¾à¤à¤à¥¤', 'Ø§Ù¾Ù†Û’ Ø¨Ø§Ø±Û’ Ù…ÛŒÚº Ú©Ú†Ú¾ Ø¨ØªØ§Ø¦ÛŒÚºÛ”'],
+        profilePhoto: ['Profile photo', 'à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤² à¤«à¤¼à¥‹à¤Ÿà¥‹', 'Ù¾Ø±ÙˆÙØ§Ø¦Ù„ ØªØµÙˆÛŒØ±'], photoHelp: ['JPEG, PNG or WebP up to 5 MB; compressed before upload.', 'JPEG, PNG à¤¯à¤¾ WebP, 5 MB à¤¤à¤•; à¤…à¤ªà¤²à¥‹à¤¡ à¤¸à¥‡ à¤ªà¤¹à¤²à¥‡ à¤¸à¤‚à¤ªà¥€à¤¡à¤¼à¤¿à¤¤ à¤¹à¥‹à¤—à¤¾à¥¤', 'JPEGØŒ PNG ÛŒØ§ WebPØŒ Ø²ÛŒØ§Ø¯Û Ø³Û’ Ø²ÛŒØ§Ø¯Û 5 MBØ› Ø§Ù¾ Ù„ÙˆÚˆ Ø³Û’ Ù¾ÛÙ„Û’ Ø³Ú©ÛŒÚ‘ Ø¯ÛŒØ§ Ø¬Ø§Ø¦Û’ Ú¯Ø§Û”'],
+        age: ['Age', 'à¤‰à¤®à¥à¤°', 'Ø¹Ù…Ø±'], gender: ['Gender', 'à¤²à¤¿à¤‚à¤—', 'Ø¬Ù†Ø³'], interested: ['Interested in', 'à¤•à¤¿à¤¸à¤®à¥‡à¤‚ à¤°à¥à¤šà¤¿ à¤¹à¥ˆ', 'Ú©Ø³ Ù…ÛŒÚº Ø¯Ù„Ú†Ø³Ù¾ÛŒ ÛÛ’'],
+        select: ['Select', 'à¤šà¥à¤¨à¥‡à¤‚', 'Ù…Ù†ØªØ®Ø¨ Ú©Ø±ÛŒÚº'], man: ['Man', 'à¤ªà¥à¤°à¥à¤·', 'Ù…Ø±Ø¯'], woman: ['Woman', 'à¤®à¤¹à¤¿à¤²à¤¾', 'Ø¹ÙˆØ±Øª'], nonbinary: ['Non-binary', 'à¤¨à¥‰à¤¨-à¤¬à¤¾à¤‡à¤¨à¤°à¥€', 'Ù†Ø§Ù† Ø¨Ø§Ø¦Ù†Ø±ÛŒ'], everyone: ['Everyone', 'à¤¸à¤­à¥€', 'Ø³Ø¨'],
+        aboutYou: ['A little about you', 'à¤…à¤ªà¤¨à¥‡ à¤¬à¤¾à¤°à¥‡ à¤®à¥‡à¤‚', 'Ø§Ù¾Ù†Û’ Ø¨Ø§Ø±Û’ Ù…ÛŒÚº'], bioPlaceholder: ['Share what makes you, you...', 'à¤…à¤ªà¤¨à¥‡ à¤¬à¤¾à¤°à¥‡ à¤®à¥‡à¤‚ à¤•à¥à¤› à¤²à¤¿à¤–à¥‡à¤‚...', 'Ø§Ù¾Ù†Û’ Ø¨Ø§Ø±Û’ Ù…ÛŒÚº Ú©Ú†Ú¾ Ù„Ú©Ú¾ÛŒÚº...'],
+        saveContinue: ['Save & continue', 'à¤¸à¤¹à¥‡à¤œà¥‡à¤‚ à¤”à¤° à¤†à¤—à¥‡ à¤¬à¤¢à¤¼à¥‡à¤‚', 'Ù…Ø­ÙÙˆØ¸ Ú©Ø±ÛŒÚº Ø§ÙˆØ± Ø¢Ú¯Û’ Ø¨Ú‘Ú¾ÛŒÚº'], cancel: ['Cancel', 'à¤°à¤¦à¥à¤¦ à¤•à¤°à¥‡à¤‚', 'Ù…Ù†Ø³ÙˆØ® Ú©Ø±ÛŒÚº'],
+        discoverKicker: ['A LITTLE CLOSER TO LOVE', 'à¤ªà¥à¤¯à¤¾à¤° à¤•à¥‡ à¤¥à¥‹à¤¡à¤¼à¤¾ à¤”à¤° à¤•à¤°à¥€à¤¬', 'Ù…Ø­Ø¨Øª Ú©Û’ Ú©Ú†Ú¾ Ø§ÙˆØ± Ù‚Ø±ÛŒØ¨'], discoverCopy: ['Meet someone who shares your intentions.', 'à¤…à¤ªà¤¨à¥‡ à¤œà¥ˆà¤¸à¥‡ à¤‡à¤°à¤¾à¤¦à¥‹à¤‚ à¤µà¤¾à¤²à¥‡ à¤•à¤¿à¤¸à¥€ à¤µà¥à¤¯à¤•à¥à¤¤à¤¿ à¤¸à¥‡ à¤®à¤¿à¤²à¥‡à¤‚à¥¤', 'Ø§Ù¾Ù†Û’ Ø¬ÛŒØ³Û’ Ø§Ø±Ø§Ø¯Û’ Ø±Ú©Ú¾Ù†Û’ ÙˆØ§Ù„Û’ Ú©Ø³ÛŒ Ø´Ø®Øµ Ø³Û’ Ù…Ù„ÛŒÚºÛ”'],
+        minAge: ['Minimum age', 'à¤¨à¥à¤¯à¥‚à¤¨à¤¤à¤® à¤‰à¤®à¥à¤°', 'Ú©Ù… Ø§Ø² Ú©Ù… Ø¹Ù…Ø±'], maxAge: ['Maximum age', 'à¤…à¤§à¤¿à¤•à¤¤à¤® à¤‰à¤®à¥à¤°', 'Ø²ÛŒØ§Ø¯Û Ø³Û’ Ø²ÛŒØ§Ø¯Û Ø¹Ù…Ø±'], applyFilter: ['Apply filter', 'à¤«à¤¼à¤¿à¤²à¥à¤Ÿà¤° à¤²à¤—à¤¾à¤à¤', 'ÙÙ„Ù¹Ø± Ù„Ú¯Ø§Ø¦ÛŒÚº'],
+        filterTitle: ['Discovery filters', 'à¤–à¥‹à¤œ à¤«à¤¼à¤¿à¤²à¥à¤Ÿà¤°', 'ØªÙ„Ø§Ø´ Ú©Û’ ÙÙ„Ù¹Ø±'], ageRange: ['Age range', 'à¤‰à¤®à¥à¤° à¤¸à¥€à¤®à¤¾', 'Ø¹Ù…Ø± Ú©ÛŒ Ø­Ø¯'],
+        maxDistance: ['Max distance', 'à¤…à¤§à¤¿à¤•à¤¤à¤® à¤¦à¥‚à¤°à¥€', 'Ø²ÛŒØ§Ø¯Û Ø³Û’ Ø²ÛŒØ§Ø¯Û ÙØ§ØµÙ„Û'],
+        reset: ['Reset', 'à¤°à¥€à¤¸à¥‡à¤Ÿ', 'Ø±ÛŒ Ø³ÛŒÙ¹'], showMe: ['Show me', 'à¤®à¥à¤à¥‡ à¤¦à¤¿à¤–à¤¾à¤à¤', 'Ù…Ø¬Ú¾Û’ Ø¯Ú©Ú¾Ø§Ø¦ÛŒÚº'], women: ['Women', 'à¤®à¤¹à¤¿à¤²à¤¾à¤à¤', 'Ø®ÙˆØ§ØªÛŒÙ†'], men: ['Men', 'à¤ªà¥à¤°à¥à¤·', 'Ù…Ø±Ø¯'],
+        genderHelp: ['Your profile preferences still apply.', 'à¤†à¤ªà¤•à¥€ à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤² à¤ªà¥à¤°à¤¾à¤¥à¤®à¤¿à¤•à¤¤à¤¾à¤à¤ à¤­à¥€ à¤²à¤¾à¤—à¥‚ à¤¹à¥‹à¤‚à¤—à¥€à¥¤', 'Ø¢Ù¾ Ú©ÛŒ Ù¾Ø±ÙˆÙØ§Ø¦Ù„ ØªØ±Ø¬ÛŒØ­Ø§Øª Ø¨Ú¾ÛŒ Ù„Ø§Ú¯Ùˆ ÛÙˆÚº Ú¯ÛŒÛ”'],
+        lookingFor: ['Looking for', 'à¤•à¤¿à¤¸ à¤¤à¤°à¤¹ à¤•à¤¾ à¤°à¤¿à¤¶à¥à¤¤à¤¾', 'Ú©Ø³ Ù‚Ø³Ù… Ú©Ø§ Ø±Ø´ØªÛ'], notSpecified: ['Not specified', 'à¤¨à¤¹à¥€à¤‚ à¤¬à¤¤à¤¾à¤¯à¤¾', 'Ù†ÛÛŒÚº Ø¨ØªØ§ÛŒØ§'],
+        any: ['Any', 'à¤•à¥‹à¤ˆ à¤­à¥€', 'Ú©ÙˆØ¦ÛŒ Ø¨Ú¾ÛŒ'], seriousRelationship: ['Serious relationship', 'à¤—à¤‚à¤­à¥€à¤° à¤°à¤¿à¤¶à¥à¤¤à¤¾', 'Ø³Ù†Ø¬ÛŒØ¯Û Ø±Ø´ØªÛ'], marriage: ['Marriage', 'à¤¶à¤¾à¤¦à¥€', 'Ø´Ø§Ø¯ÛŒ'], casual: ['Casual', 'à¤¸à¤¾à¤®à¤¾à¤¨à¥à¤¯', 'ØºÛŒØ± Ø³Ù†Ø¬ÛŒØ¯Û'], friends: ['Friends', 'à¤¦à¥‹à¤¸à¥à¤¤à¥€', 'Ø¯ÙˆØ³ØªÛŒ'],
+        vibes: ['Interests / vibes', 'à¤°à¥à¤šà¤¿à¤¯à¤¾à¤', 'Ø¯Ù„Ú†Ø³Ù¾ÛŒØ§Úº'], yourVibes: ['Your interests', 'à¤†à¤ªà¤•à¥€ à¤°à¥à¤šà¤¿à¤¯à¤¾à¤', 'Ø¢Ù¾ Ú©ÛŒ Ø¯Ù„Ú†Ø³Ù¾ÛŒØ§Úº'],
+        travel: ['Travel', 'à¤¯à¤¾à¤¤à¥à¤°à¤¾', 'Ø³ÙØ±'], coffee: ['Coffee', 'à¤•à¥‰à¤«à¤¼à¥€', 'Ú©Ø§ÙÛŒ'], fitness: ['Fitness', 'à¤«à¤¿à¤Ÿà¤¨à¥‡à¤¸', 'ÙÙ¹Ù†Ø³'], music: ['Music', 'à¤¸à¤‚à¤—à¥€à¤¤', 'Ù…ÙˆØ³ÛŒÙ‚ÛŒ'], movies: ['Movies', 'à¤«à¤¼à¤¿à¤²à¥à¤®à¥‡à¤‚', 'ÙÙ„Ù…ÛŒÚº'], foodie: ['Foodie', 'à¤–à¤¾à¤¨à¤¾', 'Ú©Ú¾Ø§Ù†Ø§'], art: ['Art', 'à¤•à¤²à¤¾', 'ÙÙ†'], gaming: ['Gaming', 'à¤—à¥‡à¤®à¤¿à¤‚à¤—', 'Ú¯ÛŒÙ…Ù†Ú¯'],
+        vibesHelp: ['Profiles matching at least one selected interest.', 'à¤šà¥à¤¨à¥€ à¤—à¤ˆ à¤•à¤® à¤¸à¥‡ à¤•à¤® à¤à¤• à¤°à¥à¤šà¤¿ à¤¸à¥‡ à¤®à¥‡à¤² à¤–à¤¾à¤¨à¥‡ à¤µà¤¾à¤²à¥€ à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤²à¥¤', 'Ú©Ù… Ø§Ø² Ú©Ù… Ø§ÛŒÚ© Ù…Ù†ØªØ®Ø¨ Ø¯Ù„Ú†Ø³Ù¾ÛŒ Ø³Û’ Ù…Ù„Ù†Û’ ÙˆØ§Ù„Û’ Ù¾Ø±ÙˆÙØ§Ø¦Ù„Û”'],
+        verifiedOnly: ['Verified profiles only (âœ“)', 'à¤•à¥‡à¤µà¤² à¤¸à¤¤à¥à¤¯à¤¾à¤ªà¤¿à¤¤ à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤² (âœ“)', 'ØµØ±Ù ØªØµØ¯ÛŒÙ‚ Ø´Ø¯Û Ù¾Ø±ÙˆÙØ§Ø¦Ù„ (âœ“)'],
+        activeOnly: ['Active recently', 'à¤¹à¤¾à¤² à¤¹à¥€ à¤®à¥‡à¤‚ à¤¸à¤•à¥à¤°à¤¿à¤¯', 'Ø­Ø§Ù„ ÛÛŒ Ù…ÛŒÚº ÙØ¹Ø§Ù„'], activeHelp: ['Active in the last 7 days.', 'à¤ªà¤¿à¤›à¤²à¥‡ 7 à¤¦à¤¿à¤¨à¥‹à¤‚ à¤®à¥‡à¤‚ à¤¸à¤•à¥à¤°à¤¿à¤¯à¥¤', 'Ú¯Ø²Ø´ØªÛ 7 Ø¯Ù†ÙˆÚº Ù…ÛŒÚº ÙØ¹Ø§Ù„Û”'],
+        relaxFilters: ['Relax filters', 'à¤«à¤¼à¤¿à¤²à¥à¤Ÿà¤° à¤•à¤® à¤•à¤°à¥‡à¤‚', 'ÙÙ„Ù¹Ø± Ú©Ù… Ú©Ø±ÛŒÚº'],
+        distancePriority: ['Profiles within this approximate distance appear first, followed by your country and the world.', 'à¤‡à¤¸ à¤…à¤¨à¥à¤®à¤¾à¤¨à¤¿à¤¤ à¤¦à¥‚à¤°à¥€ à¤•à¥‡ à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤² à¤ªà¤¹à¤²à¥‡ à¤¦à¤¿à¤–à¥‡à¤‚à¤—à¥‡, à¤«à¤¿à¤° à¤†à¤ªà¤•à¥‡ à¤¦à¥‡à¤¶ à¤”à¤° à¤¦à¥à¤¨à¤¿à¤¯à¤¾ à¤•à¥‡à¥¤', 'Ø§Ø³ Ø§Ù†Ø¯Ø§Ø²Ø§Ù‹ ÙØ§ØµÙ„Û’ Ú©Û’ Ù¾Ø±ÙˆÙØ§Ø¦Ù„ Ù¾ÛÙ„Û’ØŒ Ù¾Ú¾Ø± Ø¢Ù¾ Ú©Û’ Ù…Ù„Ú© Ø§ÙˆØ± Ø¯Ù†ÛŒØ§ Ú©Û’ Ù¾Ø±ÙˆÙØ§Ø¦Ù„ Ù†Ø¸Ø± Ø¢Ø¦ÛŒÚº Ú¯Û’Û”'],
+        distanceDisabled: ['Enable nearby discovery in Profile to prioritize by distance.', 'à¤¦à¥‚à¤°à¥€ à¤•à¥‡ à¤…à¤¨à¥à¤¸à¤¾à¤° à¤ªà¥à¤°à¤¾à¤¥à¤®à¤¿à¤•à¤¤à¤¾ à¤¦à¥‡à¤¨à¥‡ à¤•à¥‡ à¤²à¤¿à¤ à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤² à¤®à¥‡à¤‚ à¤†à¤¸-à¤ªà¤¾à¤¸ à¤•à¥€ à¤–à¥‹à¤œ à¤šà¤¾à¤²à¥‚ à¤•à¤°à¥‡à¤‚à¥¤', 'ÙØ§ØµÙ„Û’ Ú©ÛŒ Ø¨Ù†ÛŒØ§Ø¯ Ù¾Ø± ØªØ±Ø¬ÛŒØ­ Ú©Û’ Ù„ÛŒÛ’ Ù¾Ø±ÙˆÙØ§Ø¦Ù„ Ù…ÛŒÚº Ù‚Ø±ÛŒØ¨ÛŒ ØªÙ„Ø§Ø´ ÙØ¹Ø§Ù„ Ú©Ø±ÛŒÚºÛ”'],
+        distanceInvalid: ['Choose a distance from 10 to 500 km.', '10 à¤¸à¥‡ 500 à¤•à¤¿à¤®à¥€ à¤•à¥‡ à¤¬à¥€à¤š à¤¦à¥‚à¤°à¥€ à¤šà¥à¤¨à¥‡à¤‚à¥¤', '10 Ø³Û’ 500 Ú©Ù„ÙˆÙ…ÛŒÙ¹Ø± Ú©Û’ Ø¯Ø±Ù…ÛŒØ§Ù† ÙØ§ØµÙ„Û Ù…Ù†ØªØ®Ø¨ Ú©Ø±ÛŒÚºÛ”'],
+        seenNearby: ["You've seen everyone nearby", 'à¤†à¤ªà¤¨à¥‡ à¤†à¤¸-à¤ªà¤¾à¤¸ à¤¸à¤­à¥€ à¤•à¥‹ à¤¦à¥‡à¤– à¤²à¤¿à¤¯à¤¾', 'Ø¢Ù¾ Ø¢Ø³ Ù¾Ø§Ø³ Ø³Ø¨ Ú©Ùˆ Ø¯ÛŒÚ©Ú¾ Ú†Ú©Û’ ÛÛŒÚº'],
+        noSearchProfiles: ['No more profiles in your search', 'à¤†à¤ªà¤•à¥€ à¤–à¥‹à¤œ à¤®à¥‡à¤‚ à¤”à¤° à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤² à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆà¤‚', 'Ø¢Ù¾ Ú©ÛŒ ØªÙ„Ø§Ø´ Ù…ÛŒÚº Ù…Ø²ÛŒØ¯ Ù¾Ø±ÙˆÙØ§Ø¦Ù„ Ù†ÛÛŒÚº ÛÛŒÚº'],
+        expandSearchCopy: ['Adjust your preferences or check back later.', 'à¤…à¤ªà¤¨à¥€ à¤ªà¥à¤°à¤¾à¤¥à¤®à¤¿à¤•à¤¤à¤¾à¤à¤ à¤¬à¤¦à¤²à¥‡à¤‚ à¤¯à¤¾ à¤¬à¤¾à¤¦ à¤®à¥‡à¤‚ à¤¦à¥‡à¤–à¥‡à¤‚à¥¤', 'Ø§Ù¾Ù†ÛŒ ØªØ±Ø¬ÛŒØ­Ø§Øª ØªØ¨Ø¯ÛŒÙ„ Ú©Ø±ÛŒÚº ÛŒØ§ Ø¨Ø¹Ø¯ Ù…ÛŒÚº Ø¯ÛŒÚ©Ú¾ÛŒÚºÛ”'],
+        expandSearch: ['Refresh / Expand Search', 'à¤°à¥€à¤«à¤¼à¥à¤°à¥‡à¤¶ à¤•à¤°à¥‡à¤‚ / à¤–à¥‹à¤œ à¤¬à¤¢à¤¼à¤¾à¤à¤', 'Ø±ÛŒÙØ±ÛŒØ´ Ú©Ø±ÛŒÚº / ØªÙ„Ø§Ø´ Ø¨Ú‘Ú¾Ø§Ø¦ÛŒÚº'],
+        chatKicker: ['MEANINGFUL CONVERSATIONS', 'à¤¸à¤¾à¤°à¥à¤¥à¤• à¤¬à¤¾à¤¤à¤šà¥€à¤¤', 'Ø¨Ø§Ù…Ø¹Ù†ÛŒ Ú¯ÙØªÚ¯Ùˆ'], matches: ['Matches & chat', 'à¤®à¥ˆà¤š à¤”à¤° à¤šà¥ˆà¤Ÿ', 'Ù…ÛŒÚ†Ø² Ø§ÙˆØ± Ú†ÛŒÙ¹'], matchesCopy: ['Your mutual connections live here.', 'à¤†à¤ªà¤•à¥‡ à¤†à¤ªà¤¸à¥€ à¤®à¥ˆà¤š à¤¯à¤¹à¤¾à¤ à¤¹à¥ˆà¤‚à¥¤', 'Ø¢Ù¾ Ú©Û’ Ø¨Ø§ÛÙ…ÛŒ Ù…ÛŒÚ†Ø² ÛŒÛØ§Úº ÛÛŒÚºÛ”'],
+        yourConnections: ['Your connections', 'à¤†à¤ªà¤•à¥‡ à¤¸à¤‚à¤¬à¤‚à¤§', 'Ø¢Ù¾ Ú©Û’ ØªØ¹Ù„Ù‚Ø§Øª'], conversations: ['Conversations', 'à¤¬à¤¾à¤¤à¤šà¥€à¤¤', 'Ú¯ÙØªÚ¯Ùˆ'], yourMatch: ['Your match', 'à¤†à¤ªà¤•à¤¾ à¤®à¥ˆà¤š', 'Ø¢Ù¾ Ú©Ø§ Ù…ÛŒÚ†'],
+        backMatches: ['â† Back to matches', 'â† à¤®à¥ˆà¤š à¤ªà¤° à¤µà¤¾à¤ªà¤¸', 'â† Ù…ÛŒÚ†Ø² Ù¾Ø± ÙˆØ§Ù¾Ø³'], block: ['Block user', 'à¤‰à¤ªà¤¯à¥‹à¤—à¤•à¤°à¥à¤¤à¤¾ à¤•à¥‹ à¤¬à¥à¤²à¥‰à¤• à¤•à¤°à¥‡à¤‚', 'ØµØ§Ø±Ù Ú©Ùˆ Ø¨Ù„Ø§Ú© Ú©Ø±ÛŒÚº'], report: ['Report user', 'à¤‰à¤ªà¤¯à¥‹à¤—à¤•à¤°à¥à¤¤à¤¾ à¤•à¥€ à¤°à¤¿à¤ªà¥‹à¤°à¥à¤Ÿ à¤•à¤°à¥‡à¤‚', 'ØµØ§Ø±Ù Ú©ÛŒ Ø±Ù¾ÙˆØ±Ù¹ Ú©Ø±ÛŒÚº'],
+        messagePlaceholder: ['Write a message...', 'à¤¸à¤‚à¤¦à¥‡à¤¶ à¤²à¤¿à¤–à¥‡à¤‚...', 'Ù¾ÛŒØºØ§Ù… Ù„Ú©Ú¾ÛŒÚº...'], send: ['Send', 'à¤­à¥‡à¤œà¥‡à¤‚', 'Ø¨Ú¾ÛŒØ¬ÛŒÚº'], likesKicker: ['A LITTLE SPARK', 'à¤à¤• à¤›à¥‹à¤Ÿà¥€ à¤¸à¥€ à¤šà¤¿à¤‚à¤—à¤¾à¤°à¥€', 'Ø§ÛŒÚ© Ú†Ú¾ÙˆÙ¹ÛŒ Ø³ÛŒ Ú†Ù†Ú¯Ø§Ø±ÛŒ'],
+        likes: ['Likes', 'à¤ªà¤¸à¤‚à¤¦', 'Ù¾Ø³Ù†Ø¯'], likesCopy: ['People who would like to get to know you.', 'à¤µà¥‡ à¤²à¥‹à¤— à¤œà¥‹ à¤†à¤ªà¤•à¥‹ à¤œà¤¾à¤¨à¤¨à¤¾ à¤šà¤¾à¤¹à¤¤à¥‡ à¤¹à¥ˆà¤‚à¥¤', 'ÙˆÛ Ù„ÙˆÚ¯ Ø¬Ùˆ Ø¢Ù¾ Ú©Ùˆ Ø¬Ø§Ù†Ù†Ø§ Ú†Ø§ÛØªÛ’ ÛÛŒÚºÛ”'],
+        yourStory: ['YOUR STORY', 'à¤†à¤ªà¤•à¥€ à¤•à¤¹à¤¾à¤¨à¥€', 'Ø¢Ù¾ Ú©ÛŒ Ú©ÛØ§Ù†ÛŒ'], myProfile: ['My profile', 'à¤®à¥‡à¤°à¥€ à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤²', 'Ù…ÛŒØ±Ø§ Ù¾Ø±ÙˆÙØ§Ø¦Ù„'], profileCopy: ['Your details and discovery preferences.', 'à¤†à¤ªà¤•à¥€ à¤œà¤¾à¤¨à¤•à¤¾à¤°à¥€ à¤”à¤° à¤–à¥‹à¤œ à¤ªà¥à¤°à¤¾à¤¥à¤®à¤¿à¤•à¤¤à¤¾à¤à¤à¥¤', 'Ø¢Ù¾ Ú©ÛŒ Ù…Ø¹Ù„ÙˆÙ…Ø§Øª Ø§ÙˆØ± ØªÙ„Ø§Ø´ Ú©ÛŒ ØªØ±Ø¬ÛŒØ­Ø§ØªÛ”'],
+        language: ['Language', 'à¤­à¤¾à¤·à¤¾', 'Ø²Ø¨Ø§Ù†'], editProfile: ['Edit profile & preferences', 'à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤² à¤”à¤° à¤ªà¥à¤°à¤¾à¤¥à¤®à¤¿à¤•à¤¤à¤¾à¤à¤ à¤¬à¤¦à¤²à¥‡à¤‚', 'Ù¾Ø±ÙˆÙØ§Ø¦Ù„ Ø§ÙˆØ± ØªØ±Ø¬ÛŒØ­Ø§Øª ØªØ¨Ø¯ÛŒÙ„ Ú©Ø±ÛŒÚº'], logout: ['Log out', 'à¤²à¥‰à¤— à¤†à¤‰à¤Ÿ', 'Ù„Ø§Ú¯ Ø¢Ø¤Ù¹'], profile: ['Profile', 'à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤²', 'Ù¾Ø±ÙˆÙØ§Ø¦Ù„'],
+        accountSecurity: ['Account security', 'à¤–à¤¾à¤¤à¤¾ à¤¸à¥à¤°à¤•à¥à¤·à¤¾', 'Ø§Ú©Ø§Ø¤Ù†Ù¹ Ú©ÛŒ Ø­ÙØ§Ø¸Øª'],
+        confirmPassword: ['Confirm new password', 'à¤¨à¤ à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ à¤•à¥€ à¤ªà¥à¤·à¥à¤Ÿà¤¿ à¤•à¤°à¥‡à¤‚', 'Ù†Ø¦Û’ Ù¾Ø§Ø³ ÙˆØ±Úˆ Ú©ÛŒ ØªØµØ¯ÛŒÙ‚ Ú©Ø±ÛŒÚº'],
+        passwordsMismatch: ['Passwords do not match.', 'à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ à¤®à¥‡à¤² à¤¨à¤¹à¥€à¤‚ à¤–à¤¾à¤¤à¥‡à¥¤', 'Ù¾Ø§Ø³ ÙˆØ±Úˆ Ø§ÛŒÚ© Ø¬ÛŒØ³Û’ Ù†ÛÛŒÚº ÛÛŒÚºÛ”'],
+        passwordChanged: ['Password updated.', 'à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ à¤¬à¤¦à¤² à¤¦à¤¿à¤¯à¤¾ à¤—à¤¯à¤¾à¥¤', 'Ù¾Ø§Ø³ ÙˆØ±Úˆ ØªØ¨Ø¯ÛŒÙ„ ÛÙˆ Ú¯ÛŒØ§Û”'],
+        verification: ['Verification', 'à¤¸à¤¤à¥à¤¯à¤¾à¤ªà¤¨', 'ØªØµØ¯ÛŒÙ‚'],
+        verificationHelp: ['Request verification for an administrator to review. A request does not automatically verify your profile.', 'à¤µà¥à¤¯à¤µà¤¸à¥à¤¥à¤¾à¤ªà¤• à¤¸à¥‡ à¤¸à¤¤à¥à¤¯à¤¾à¤ªà¤¨ à¤•à¥€ à¤¸à¤®à¥€à¤•à¥à¤·à¤¾ à¤•à¤¾ à¤…à¤¨à¥à¤°à¥‹à¤§ à¤•à¤°à¥‡à¤‚à¥¤ à¤…à¤¨à¥à¤°à¥‹à¤§ à¤¸à¥‡ à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤² à¤¸à¥à¤µà¤¤à¤ƒ à¤¸à¤¤à¥à¤¯à¤¾à¤ªà¤¿à¤¤ à¤¨à¤¹à¥€à¤‚ à¤¹à¥‹à¤¤à¥€à¥¤', 'Ù…Ù†ØªØ¸Ù… Ø³Û’ ØªØµØ¯ÛŒÙ‚ Ú©Û’ Ø¬Ø§Ø¦Ø²Û’ Ú©ÛŒ Ø¯Ø±Ø®ÙˆØ§Ø³Øª Ú©Ø±ÛŒÚºÛ” Ø¯Ø±Ø®ÙˆØ§Ø³Øª Ø³Û’ Ù¾Ø±ÙˆÙØ§Ø¦Ù„ Ø®ÙˆØ¯Ú©Ø§Ø± Ø·ÙˆØ± Ù¾Ø± ØªØµØ¯ÛŒÙ‚ Ù†ÛÛŒÚº ÛÙˆØªØ§Û”'],
+        getVerified: ['Get verified', 'à¤¸à¤¤à¥à¤¯à¤¾à¤ªà¤¨ à¤•à¤¾ à¤…à¤¨à¥à¤°à¥‹à¤§ à¤•à¤°à¥‡à¤‚', 'ØªØµØ¯ÛŒÙ‚ Ú©ÛŒ Ø¯Ø±Ø®ÙˆØ§Ø³Øª Ø¯ÛŒÚº'],
+        accountManagement: ['Account management', 'à¤–à¤¾à¤¤à¤¾ à¤ªà¥à¤°à¤¬à¤‚à¤§à¤¨', 'Ø§Ú©Ø§Ø¤Ù†Ù¹ Ú©Ø§ Ø§Ù†ØªØ¸Ø§Ù…'],
+        deleteAccount: ['Delete account', 'à¤–à¤¾à¤¤à¤¾ à¤¹à¤Ÿà¤¾à¤à¤', 'Ø§Ú©Ø§Ø¤Ù†Ù¹ Ø­Ø°Ù Ú©Ø±ÛŒÚº'],
+        deletionHelp: ['Request account deletion. An administrator must review and complete it; your account remains active until then.', 'à¤–à¤¾à¤¤à¤¾ à¤¹à¤Ÿà¤¾à¤¨à¥‡ à¤•à¤¾ à¤…à¤¨à¥à¤°à¥‹à¤§ à¤•à¤°à¥‡à¤‚à¥¤ à¤µà¥à¤¯à¤µà¤¸à¥à¤¥à¤¾à¤ªà¤• à¤•à¥€ à¤¸à¤®à¥€à¤•à¥à¤·à¤¾ à¤”à¤° à¤•à¤¾à¤°à¥à¤°à¤µà¤¾à¤ˆ à¤¤à¤• à¤–à¤¾à¤¤à¤¾ à¤¸à¤•à¥à¤°à¤¿à¤¯ à¤°à¤¹à¥‡à¤—à¤¾à¥¤', 'Ø§Ú©Ø§Ø¤Ù†Ù¹ Ø­Ø°Ù Ú©Ø±Ù†Û’ Ú©ÛŒ Ø¯Ø±Ø®ÙˆØ§Ø³Øª Ø¯ÛŒÚºÛ” Ù…Ù†ØªØ¸Ù… Ú©Û’ Ø¬Ø§Ø¦Ø²Û’ Ø§ÙˆØ± Ú©Ø§Ø±Ø±ÙˆØ§Ø¦ÛŒ ØªÚ© Ø§Ú©Ø§Ø¤Ù†Ù¹ ÙØ¹Ø§Ù„ Ø±ÛÛ’ Ú¯Ø§Û”'],
+        deletionConfirm: ['Send an account deletion request? An administrator must complete it, and your account remains active until then.', 'à¤–à¤¾à¤¤à¤¾ à¤¹à¤Ÿà¤¾à¤¨à¥‡ à¤•à¤¾ à¤…à¤¨à¥à¤°à¥‹à¤§ à¤­à¥‡à¤œà¥‡à¤‚? à¤µà¥à¤¯à¤µà¤¸à¥à¤¥à¤¾à¤ªà¤• à¤•à¥€ à¤•à¤¾à¤°à¥à¤°à¤µà¤¾à¤ˆ à¤¤à¤• à¤–à¤¾à¤¤à¤¾ à¤¸à¤•à¥à¤°à¤¿à¤¯ à¤°à¤¹à¥‡à¤—à¤¾à¥¤', 'Ø§Ú©Ø§Ø¤Ù†Ù¹ Ø­Ø°Ù Ú©Ø±Ù†Û’ Ú©ÛŒ Ø¯Ø±Ø®ÙˆØ§Ø³Øª Ø¨Ú¾ÛŒØ¬ÛŒÚºØŸ Ù…Ù†ØªØ¸Ù… Ú©ÛŒ Ú©Ø§Ø±Ø±ÙˆØ§Ø¦ÛŒ ØªÚ© Ø§Ú©Ø§Ø¤Ù†Ù¹ ÙØ¹Ø§Ù„ Ø±ÛÛ’ Ú¯Ø§Û”'],
+        sendDeletionRequest: ['Send deletion request', 'à¤¹à¤Ÿà¤¾à¤¨à¥‡ à¤•à¤¾ à¤…à¤¨à¥à¤°à¥‹à¤§ à¤­à¥‡à¤œà¥‡à¤‚', 'Ø­Ø°Ù Ú©ÛŒ Ø¯Ø±Ø®ÙˆØ§Ø³Øª Ø¨Ú¾ÛŒØ¬ÛŒÚº'],
+        requestSent: ['Request sent for administrator review.', 'à¤…à¤¨à¥à¤°à¥‹à¤§ à¤µà¥à¤¯à¤µà¤¸à¥à¤¥à¤¾à¤ªà¤• à¤•à¥€ à¤¸à¤®à¥€à¤•à¥à¤·à¤¾ à¤•à¥‡ à¤²à¤¿à¤ à¤­à¥‡à¤œ à¤¦à¤¿à¤¯à¤¾ à¤—à¤¯à¤¾à¥¤', 'Ø¯Ø±Ø®ÙˆØ§Ø³Øª Ù…Ù†ØªØ¸Ù… Ú©Û’ Ø¬Ø§Ø¦Ø²Û’ Ú©Û’ Ù„ÛŒÛ’ Ø¨Ú¾ÛŒØ¬ Ø¯ÛŒ Ú¯Ø¦ÛŒÛ”'],
+        requestPending: ['A request is already awaiting review.', 'à¤à¤• à¤…à¤¨à¥à¤°à¥‹à¤§ à¤ªà¤¹à¤²à¥‡ à¤¸à¥‡ à¤¸à¤®à¥€à¤•à¥à¤·à¤¾ à¤•à¥€ à¤ªà¥à¤°à¤¤à¥€à¤•à¥à¤·à¤¾ à¤®à¥‡à¤‚ à¤¹à¥ˆà¥¤', 'Ø§ÛŒÚ© Ø¯Ø±Ø®ÙˆØ§Ø³Øª Ù¾ÛÙ„Û’ ÛÛŒ Ø¬Ø§Ø¦Ø²Û’ Ú©ÛŒ Ù…Ù†ØªØ¸Ø± ÛÛ’Û”'],
+        reportReason: ['Reason for report', 'à¤°à¤¿à¤ªà¥‹à¤°à¥à¤Ÿ à¤•à¤¾ à¤•à¤¾à¤°à¤£', 'Ø±Ù¾ÙˆØ±Ù¹ Ú©ÛŒ ÙˆØ¬Û'], reportPlaceholder: ['Describe your concern', 'à¤…à¤ªà¤¨à¥€ à¤šà¤¿à¤‚à¤¤à¤¾ à¤¬à¤¤à¤¾à¤à¤', 'Ø§Ù¾Ù†ÛŒ ØªØ´ÙˆÛŒØ´ Ø¨ÛŒØ§Ù† Ú©Ø±ÛŒÚº'],
+        care: ['SoulBond Care', 'SoulBond à¤¸à¤¹à¤¾à¤¯à¤¤à¤¾', 'SoulBond Ù…Ø¯Ø¯'], listen: ['We are here to listen.', 'à¤¹à¤® à¤¸à¥à¤¨à¤¨à¥‡ à¤•à¥‡ à¤²à¤¿à¤ à¤¯à¤¹à¤¾à¤ à¤¹à¥ˆà¤‚à¥¤', 'ÛÙ… Ø³Ù†Ù†Û’ Ú©Û’ Ù„ÛŒÛ’ Ø­Ø§Ø¶Ø± ÛÛŒÚºÛ”'],
+        supportDemo: ['Fill out the form below to submit a ticket to the SoulBond Care team. For urgent safety concerns, email support@soulbond.app.', 'à¤¸à¤¹à¤¾à¤¯à¤¤à¤¾ à¤Ÿà¥€à¤® à¤•à¥‹ à¤…à¤ªà¤¨à¤¾ à¤¸à¤‚à¤¦à¥‡à¤¶ à¤­à¥‡à¤œà¤¨à¥‡ à¤•à¥‡ à¤²à¤¿à¤ à¤¨à¥€à¤šà¥‡ à¤¦à¤¿à¤¯à¤¾ à¤—à¤¯à¤¾ à¤«à¤¼à¥‰à¤°à¥à¤® à¤­à¤°à¥‡à¤‚ à¤¯à¤¾ support@soulbond.app à¤ªà¤° à¤¸à¤‚à¤ªà¤°à¥à¤• à¤•à¤°à¥‡à¤‚à¥¤', 'Ø³Ù¾ÙˆØ±Ù¹ Ù¹ÛŒÙ… Ú©Ùˆ Ù¾ÛŒØºØ§Ù… Ø¨Ú¾ÛŒØ¬Ù†Û’ Ú©Û’ Ù„ÛŒÛ’ Ù†ÛŒÚ†Û’ Ø¯ÛŒØ§ Ú¯ÛŒØ§ ÙØ§Ø±Ù… Ù¾ÙØ± Ú©Ø±ÛŒÚº ÛŒØ§ support@soulbond.app Ù¾Ø± Ø±Ø§Ø¨Ø·Û Ú©Ø±ÛŒÚºÛ”'],
+        supportRequired: ['Please complete every support field.', 'à¤•à¥ƒà¤ªà¤¯à¤¾ à¤¸à¤¹à¤¾à¤¯à¤¤à¤¾ à¤•à¥‡ à¤¸à¤­à¥€ à¤«à¤¼à¥€à¤²à¥à¤¡ à¤­à¤°à¥‡à¤‚à¥¤', 'Ø¨Ø±Ø§Û Ú©Ø±Ù… Ø³Ù¾ÙˆØ±Ù¹ Ú©Û’ ØªÙ…Ø§Ù… Ø®Ø§Ù†Û’ Ù¾ÙØ± Ú©Ø±ÛŒÚºÛ”'],
+        supportSaved: ['Saved in this browser only. It was not sent to a support team.', 'à¤•à¥‡à¤µà¤² à¤‡à¤¸ à¤¬à¥à¤°à¤¾à¤‰à¤œà¤¼à¤° à¤®à¥‡à¤‚ à¤¸à¤¹à¥‡à¤œà¤¾ à¤—à¤¯à¤¾à¥¤ à¤¯à¤¹ à¤¸à¤¹à¤¾à¤¯à¤¤à¤¾ à¤Ÿà¥€à¤® à¤•à¥‹ à¤¨à¤¹à¥€à¤‚ à¤­à¥‡à¤œà¤¾ à¤—à¤¯à¤¾à¥¤', 'ØµØ±Ù Ø§Ø³ Ø¨Ø±Ø§Ø¤Ø²Ø± Ù…ÛŒÚº Ù…Ø­ÙÙˆØ¸ ÛÙˆØ§Û” ÛŒÛ Ø³Ù¾ÙˆØ±Ù¹ Ù¹ÛŒÙ… Ú©Ùˆ Ù†ÛÛŒÚº Ø¨Ú¾ÛŒØ¬Ø§ Ú¯ÛŒØ§Û”'],
+        contactSupport: ['Contact support', 'à¤¸à¤¹à¤¾à¤¯à¤¤à¤¾ à¤¸à¥‡ à¤¸à¤‚à¤ªà¤°à¥à¤•', 'Ø³Ù¾ÙˆØ±Ù¹ Ø³Û’ Ø±Ø§Ø¨Ø·Û'], yourName: ['Your name', 'à¤†à¤ªà¤•à¤¾ à¤¨à¤¾à¤®', 'Ø¢Ù¾ Ú©Ø§ Ù†Ø§Ù…'], contact: ['Email or mobile number', 'à¤ˆà¤®à¥‡à¤² à¤¯à¤¾ à¤®à¥‹à¤¬à¤¾à¤‡à¤² à¤¨à¤‚à¤¬à¤°', 'Ø§ÛŒ Ù…ÛŒÙ„ ÛŒØ§ Ù…ÙˆØ¨Ø§Ø¦Ù„ Ù†Ù…Ø¨Ø±'],
+        contactPlaceholder: ['How can we reach you?', 'à¤¹à¤® à¤†à¤ªà¤¸à¥‡ à¤•à¥ˆà¤¸à¥‡ à¤¸à¤‚à¤ªà¤°à¥à¤• à¤•à¤°à¥‡à¤‚?', 'ÛÙ… Ø¢Ù¾ Ø³Û’ Ú©ÛŒØ³Û’ Ø±Ø§Ø¨Ø·Û Ú©Ø±ÛŒÚºØŸ'], helpWith: ['What do you need help with?', 'à¤†à¤ªà¤•à¥‹ à¤•à¤¿à¤¸à¤®à¥‡à¤‚ à¤®à¤¦à¤¦ à¤šà¤¾à¤¹à¤¿à¤?', 'Ø¢Ù¾ Ú©Ùˆ Ú©Ø³ Ú†ÛŒØ² Ù…ÛŒÚº Ù…Ø¯Ø¯ Ú†Ø§ÛÛŒÛ’ØŸ'],
+        accountIssue: ['Account issue', 'à¤–à¤¾à¤¤à¥‡ à¤•à¥€ à¤¸à¤®à¤¸à¥à¤¯à¤¾', 'Ø§Ú©Ø§Ø¤Ù†Ù¹ Ú©Ø§ Ù…Ø³Ø¦Ù„Û'], profileIssue: ['Profile or verification', 'à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤² à¤¯à¤¾ à¤¸à¤¤à¥à¤¯à¤¾à¤ªà¤¨', 'Ù¾Ø±ÙˆÙØ§Ø¦Ù„ ÛŒØ§ ØªØµØ¯ÛŒÙ‚'], safetyIssue: ['Safety concern', 'à¤¸à¥à¤°à¤•à¥à¤·à¤¾ à¤¸à¤‚à¤¬à¤‚à¤§à¥€ à¤šà¤¿à¤‚à¤¤à¤¾', 'Ø­ÙØ§Ø¸ØªÛŒ ØªØ´ÙˆÛŒØ´'], technicalIssue: ['Technical issue', 'à¤¤à¤•à¤¨à¥€à¤•à¥€ à¤¸à¤®à¤¸à¥à¤¯à¤¾', 'ØªÚ©Ù†ÛŒÚ©ÛŒ Ù…Ø³Ø¦Ù„Û'],
+        message: ['Message', 'à¤¸à¤‚à¤¦à¥‡à¤¶', 'Ù¾ÛŒØºØ§Ù…'], describe: ['Describe what happened...', 'à¤¬à¤¤à¤¾à¤à¤ à¤•à¥à¤¯à¤¾ à¤¹à¥à¤†...', 'Ø¨ØªØ§Ø¦ÛŒÚº Ú©ÛŒØ§ ÛÙˆØ§...'], saveDemo: ['Send Message', 'à¤¡à¥‡à¤®à¥‹ à¤¸à¤‚à¤¦à¥‡à¤¶ à¤¸à¤¹à¥‡à¤œà¥‡à¤‚', 'ÚˆÛŒÙ…Ùˆ Ù¾ÛŒØºØ§Ù… Ù…Ø­ÙÙˆØ¸ Ú©Ø±ÛŒÚº'],
+        finding: ['Finding profiles...', 'à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤² à¤–à¥‹à¤œ à¤°à¤¹à¥‡ à¤¹à¥ˆà¤‚...', 'Ù¾Ø±ÙˆÙØ§Ø¦Ù„ ØªÙ„Ø§Ø´ Ú©ÛŒÛ’ Ø¬Ø§ Ø±ÛÛ’ ÛÛŒÚº...'], noProfiles: ['No more profiles right now. Check back later.', 'à¤…à¤­à¥€ à¤•à¥‹à¤ˆ à¤”à¤° à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤² à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆà¥¤ à¤¬à¤¾à¤¦ à¤®à¥‡à¤‚ à¤¦à¥‡à¤–à¥‡à¤‚à¥¤', 'Ø§Ø¨Ú¾ÛŒ Ù…Ø²ÛŒØ¯ Ù¾Ø±ÙˆÙØ§Ø¦Ù„Ø² Ù†ÛÛŒÚº ÛÛŒÚºÛ” Ø¨Ø¹Ø¯ Ù…ÛŒÚº Ø¯ÛŒÚ©Ú¾ÛŒÚºÛ”'],
+        discoverySetup: ['Discovery setup is incomplete. Ask the administrator to apply the web discovery SQL migrations.', 'à¤–à¥‹à¤œ à¤¸à¥‡à¤Ÿà¤…à¤ª à¤…à¤§à¥‚à¤°à¤¾ à¤¹à¥ˆà¥¤ à¤µà¥à¤¯à¤µà¤¸à¥à¤¥à¤¾à¤ªà¤• à¤¸à¥‡ à¤µà¥‡à¤¬ à¤–à¥‹à¤œ SQL à¤®à¤¾à¤‡à¤—à¥à¤°à¥‡à¤¶à¤¨ à¤²à¤¾à¤—à¥‚ à¤•à¤°à¤¨à¥‡ à¤•à¥‹ à¤•à¤¹à¥‡à¤‚à¥¤', 'Ø¯Ø±ÛŒØ§ÙØª Ú©ÛŒ ØªØ±ØªÛŒØ¨ Ù†Ø§Ù…Ú©Ù…Ù„ ÛÛ’Û” Ù…Ù†ØªØ¸Ù… Ø³Û’ ÙˆÛŒØ¨ Ø¯Ø±ÛŒØ§ÙØª Ú©ÛŒ SQL Ù…Ø§Ø¦ÛŒÚ¯Ø±ÛŒØ´Ù†Ø² Ù„Ø§Ú¯Ùˆ Ú©Ø±Ù†Û’ Ú©Ùˆ Ú©ÛÛŒÚºÛ”'],
+        discoveryTimeout: ['Loading profiles timed out. Please try again.', 'à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤² à¤²à¥‹à¤¡ à¤•à¤°à¤¨à¥‡ à¤•à¤¾ à¤¸à¤®à¤¯ à¤¸à¤®à¤¾à¤ªà¥à¤¤ à¤¹à¥à¤†à¥¤ à¤«à¤¿à¤° à¤•à¥‹à¤¶à¤¿à¤¶ à¤•à¤°à¥‡à¤‚à¥¤', 'Ù¾Ø±ÙˆÙØ§Ø¦Ù„ Ù„ÙˆÚˆ Ú©Ø±Ù†Û’ Ú©Ø§ ÙˆÙ‚Øª Ø®ØªÙ… ÛÙˆ Ú¯ÛŒØ§Û” Ø¯ÙˆØ¨Ø§Ø±Û Ú©ÙˆØ´Ø´ Ú©Ø±ÛŒÚºÛ”'],
+        retry: ['Try again', 'à¤«à¤¿à¤° à¤•à¥‹à¤¶à¤¿à¤¶ à¤•à¤°à¥‡à¤‚', 'Ø¯ÙˆØ¨Ø§Ø±Û Ú©ÙˆØ´Ø´ Ú©Ø±ÛŒÚº'],
+        pass: ['âœ• Pass', 'âœ• à¤›à¥‹à¤¡à¤¼à¥‡à¤‚', 'âœ• Ú†Ú¾ÙˆÚ‘ÛŒÚº'], like: ['â™¥ Like', 'â™¥ à¤ªà¤¸à¤‚à¤¦', 'â™¥ Ù¾Ø³Ù†Ø¯'], chat: ['Chat', 'à¤šà¥ˆà¤Ÿ', 'Ú†ÛŒÙ¹'], likeBack: ['Like back', 'à¤µà¤¾à¤ªà¤¸ à¤ªà¤¸à¤‚à¤¦ à¤•à¤°à¥‡à¤‚', 'ÙˆØ§Ù¾Ø³ Ù¾Ø³Ù†Ø¯ Ú©Ø±ÛŒÚº'],
+        loadingMatches: ['Loading matches...', 'à¤®à¥ˆà¤š à¤²à¥‹à¤¡ à¤¹à¥‹ à¤°à¤¹à¥‡ à¤¹à¥ˆà¤‚...', 'Ù…ÛŒÚ†Ø² Ù„ÙˆÚˆ ÛÙˆ Ø±ÛÛ’ ÛÛŒÚº...'], noMatches: ['No matches yet. Mutual likes appear here.', 'à¤…à¤­à¥€ à¤•à¥‹à¤ˆ à¤®à¥ˆà¤š à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆà¥¤ à¤†à¤ªà¤¸à¥€ à¤ªà¤¸à¤‚à¤¦ à¤¯à¤¹à¤¾à¤ à¤¦à¤¿à¤–à¥‡à¤—à¥€à¥¤', 'Ø§Ø¨Ú¾ÛŒ Ú©ÙˆØ¦ÛŒ Ù…ÛŒÚ† Ù†ÛÛŒÚºÛ” Ø¨Ø§ÛÙ…ÛŒ Ù¾Ø³Ù†Ø¯ ÛŒÛØ§Úº Ù†Ø¸Ø± Ø¢Ø¦Û’ Ú¯ÛŒÛ”'],
+        loadingLikes: ['Loading likes...', 'à¤ªà¤¸à¤‚à¤¦ à¤²à¥‹à¤¡ à¤¹à¥‹ à¤°à¤¹à¥€ à¤¹à¥ˆà¤‚...', 'Ù¾Ø³Ù†Ø¯ Ù„ÙˆÚˆ ÛÙˆ Ø±ÛÛŒ ÛÛŒÚº...'], noLikes: ['No likes yet. New connections will appear here.', 'à¤…à¤­à¥€ à¤•à¥‹à¤ˆ à¤ªà¤¸à¤‚à¤¦ à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆà¥¤ à¤¨à¤ à¤¸à¤‚à¤¬à¤‚à¤§ à¤¯à¤¹à¤¾à¤ à¤¦à¤¿à¤–à¥‡à¤‚à¤—à¥‡à¥¤', 'Ø§Ø¨Ú¾ÛŒ Ú©ÙˆØ¦ÛŒ Ù¾Ø³Ù†Ø¯ Ù†ÛÛŒÚºÛ” Ù†Ø¦Û’ ØªØ¹Ù„Ù‚Ø§Øª ÛŒÛØ§Úº Ù†Ø¸Ø± Ø¢Ø¦ÛŒÚº Ú¯Û’Û”'],
+        blockCopy: ['Blocking prevents you both from seeing each other or exchanging messages.', 'à¤¬à¥à¤²à¥‰à¤• à¤•à¤°à¤¨à¥‡ à¤ªà¤° à¤†à¤ª à¤¦à¥‹à¤¨à¥‹à¤‚ à¤à¤•-à¤¦à¥‚à¤¸à¤°à¥‡ à¤•à¥‹ à¤¨à¤¹à¥€à¤‚ à¤¦à¥‡à¤– à¤ªà¤¾à¤à¤à¤—à¥‡ à¤¯à¤¾ à¤¸à¤‚à¤¦à¥‡à¤¶ à¤¨à¤¹à¥€à¤‚ à¤­à¥‡à¤œ à¤ªà¤¾à¤à¤à¤—à¥‡à¥¤', 'Ø¨Ù„Ø§Ú© Ú©Ø±Ù†Û’ Ø³Û’ Ø¢Ù¾ Ø¯ÙˆÙ†ÙˆÚº Ø§ÛŒÚ© Ø¯ÙˆØ³Ø±Û’ Ú©Ùˆ Ø¯ÛŒÚ©Ú¾ ÛŒØ§ Ù¾ÛŒØºØ§Ù… Ù†ÛÛŒÚº Ø¨Ú¾ÛŒØ¬ Ø³Ú©ÛŒÚº Ú¯Û’Û”'],
+        reportCopy: ['Tell us what happened. Reports are available for administrator review.', 'à¤¬à¤¤à¤¾à¤à¤ à¤•à¥à¤¯à¤¾ à¤¹à¥à¤†à¥¤ à¤°à¤¿à¤ªà¥‹à¤°à¥à¤Ÿ à¤µà¥à¤¯à¤µà¤¸à¥à¤¥à¤¾à¤ªà¤• à¤•à¥€ à¤¸à¤®à¥€à¤•à¥à¤·à¤¾ à¤•à¥‡ à¤²à¤¿à¤ à¤‰à¤ªà¤²à¤¬à¥à¤§ à¤¹à¥‹à¤—à¥€à¥¤', 'Ø¨ØªØ§Ø¦ÛŒÚº Ú©ÛŒØ§ ÛÙˆØ§Û” Ø±Ù¾ÙˆØ±Ù¹ Ù…Ù†ØªØ¸Ù… Ú©Û’ Ø¬Ø§Ø¦Ø²Û’ Ú©Û’ Ù„ÛŒÛ’ Ø¯Ø³ØªÛŒØ§Ø¨ ÛÙˆÚ¯ÛŒÛ”'],
+        blocked: ['User blocked.', 'à¤‰à¤ªà¤¯à¥‹à¤—à¤•à¤°à¥à¤¤à¤¾ à¤¬à¥à¤²à¥‰à¤• à¤•à¤° à¤¦à¤¿à¤¯à¤¾ à¤—à¤¯à¤¾à¥¤', 'ØµØ§Ø±Ù Ø¨Ù„Ø§Ú© Ú©Ø± Ø¯ÛŒØ§ Ú¯ÛŒØ§Û”'], reported: ['Report submitted.', 'à¤°à¤¿à¤ªà¥‹à¤°à¥à¤Ÿ à¤­à¥‡à¤œ à¤¦à¥€ à¤—à¤ˆà¥¤', 'Ø±Ù¾ÙˆØ±Ù¹ Ø¬Ù…Ø¹ Ú©Ø± Ø¯ÛŒ Ú¯Ø¦ÛŒÛ”'], reasonRequired: ['Please describe your concern.', 'à¤•à¥ƒà¤ªà¤¯à¤¾ à¤…à¤ªà¤¨à¥€ à¤šà¤¿à¤‚à¤¤à¤¾ à¤¬à¤¤à¤¾à¤à¤à¥¤', 'Ø¨Ø±Ø§Û Ú©Ø±Ù… Ø§Ù¾Ù†ÛŒ ØªØ´ÙˆÛŒØ´ Ø¨ÛŒØ§Ù† Ú©Ø±ÛŒÚºÛ”'],
+        ageError: ['Choose an age range from 18 to 80 with minimum no greater than maximum.', '18 à¤¸à¥‡ 80 à¤•à¥‡ à¤¬à¥€à¤š à¤¸à¤¹à¥€ à¤‰à¤®à¥à¤° à¤¸à¥€à¤®à¤¾ à¤šà¥à¤¨à¥‡à¤‚à¥¤', '18 Ø³Û’ 80 Ú©Û’ Ø¯Ø±Ù…ÛŒØ§Ù† Ø¯Ø±Ø³Øª Ø¹Ù…Ø± Ú©ÛŒ Ø­Ø¯ Ù…Ù†ØªØ®Ø¨ Ú©Ø±ÛŒÚºÛ”'],
+        rewind: ['Rewind', 'à¤µà¤¾à¤ªà¤¸ à¤œà¤¾à¤à¤', 'ÙˆØ§Ù¾Ø³ Ø¬Ø§Ø¦ÛŒÚº'], superLike: ['Super Like', 'à¤¸à¥à¤ªà¤° à¤²à¤¾à¤‡à¤•', 'Ø³Ù¾Ø± Ù„Ø§Ø¦Ú©'], comingSoon: ['Not available yet', 'à¤…à¤­à¥€ à¤‰à¤ªà¤²à¤¬à¥à¤§ à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆ', 'Ø§Ø¨Ú¾ÛŒ Ø¯Ø³ØªÛŒØ§Ø¨ Ù†ÛÛŒÚº'],
+        passLabel: ['Pass', 'à¤›à¥‹à¤¡à¤¼à¥‡à¤‚', 'Ú†Ú¾ÙˆÚ‘ÛŒÚº'], likeLabel: ['Like', 'à¤ªà¤¸à¤‚à¤¦', 'Ù¾Ø³Ù†Ø¯'],
+        darkTheme: ['Switch to dark theme', 'à¤¡à¤¾à¤°à¥à¤• à¤¥à¥€à¤® à¤šà¥à¤¨à¥‡à¤‚', 'ÚˆØ§Ø±Ú© ØªÚ¾ÛŒÙ… Ù…Ù†ØªØ®Ø¨ Ú©Ø±ÛŒÚº'], lightTheme: ['Switch to light theme', 'à¤²à¤¾à¤‡à¤Ÿ à¤¥à¥€à¤® à¤šà¥à¤¨à¥‡à¤‚', 'Ù„Ø§Ø¦Ù¹ ØªÚ¾ÛŒÙ… Ù…Ù†ØªØ®Ø¨ Ú©Ø±ÛŒÚº'],
+        hello: ['Hello', 'à¤¨à¤®à¤¸à¥à¤¤à¥‡', 'Ø³Ù„Ø§Ù…'], matchSuccess: ['Itâ€™s a match! Open Matches & Chat to say hello.', 'à¤¯à¤¹ à¤à¤• à¤®à¥ˆà¤š à¤¹à¥ˆ! à¤¬à¤¾à¤¤à¤šà¥€à¤¤ à¤¶à¥à¤°à¥‚ à¤•à¤°à¤¨à¥‡ à¤•à¥‡ à¤²à¤¿à¤ à¤®à¥ˆà¤š à¤”à¤° à¤šà¥ˆà¤Ÿ à¤–à¥‹à¤²à¥‡à¤‚à¥¤', 'ÛŒÛ Ø§ÛŒÚ© Ù…ÛŒÚ† ÛÛ’! Ú¯ÙØªÚ¯Ùˆ Ø´Ø±ÙˆØ¹ Ú©Ø±Ù†Û’ Ú©Û’ Ù„ÛŒÛ’ Ù…ÛŒÚ†Ø² Ø§ÙˆØ± Ú†ÛŒÙ¹ Ú©Ú¾ÙˆÙ„ÛŒÚºÛ”'],
+        signupInvalid: ['Enter your name, a valid email and a password of at least 8 characters.', 'à¤¨à¤¾à¤®, à¤¸à¤¹à¥€ à¤ˆà¤®à¥‡à¤² à¤”à¤° à¤•à¤® à¤¸à¥‡ à¤•à¤® 8 à¤…à¤•à¥à¤·à¤°à¥‹à¤‚ à¤•à¤¾ à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚à¥¤', 'Ù†Ø§Ù…ØŒ Ø¯Ø±Ø³Øª Ø§ÛŒ Ù…ÛŒÙ„ Ø§ÙˆØ± Ú©Ù… Ø§Ø² Ú©Ù… 8 Ø­Ø±ÙˆÙ Ú©Ø§ Ù¾Ø§Ø³ ÙˆØ±Úˆ Ø¯Ø±Ø¬ Ú©Ø±ÛŒÚºÛ”'],
+        phoneInvalid: ['Choose a country code and enter a phone number of 6 to 15 digits, or leave it empty.', 'à¤¦à¥‡à¤¶ à¤•à¥‹à¤¡ à¤šà¥à¤¨à¥‡à¤‚ à¤”à¤° 6 à¤¸à¥‡ 15 à¤…à¤‚à¤•à¥‹à¤‚ à¤•à¤¾ à¤«à¤¼à¥‹à¤¨ à¤¨à¤‚à¤¬à¤° à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚, à¤¯à¤¾ à¤–à¤¾à¤²à¥€ à¤›à¥‹à¤¡à¤¼à¥‡à¤‚à¥¤', 'Ù…Ù„Ú©ÛŒ Ú©ÙˆÚˆ Ù…Ù†ØªØ®Ø¨ Ú©Ø±ÛŒÚº Ø§ÙˆØ± 6 Ø³Û’ 15 ÛÙ†Ø¯Ø³ÙˆÚº Ú©Ø§ ÙÙˆÙ† Ù†Ù…Ø¨Ø± Ø¯Ø±Ø¬ Ú©Ø±ÛŒÚºØŒ ÛŒØ§ Ø®Ø§Ù„ÛŒ Ú†Ú¾ÙˆÚ‘ Ø¯ÛŒÚºÛ”'],
+        confirmEmail: ['Check your email to confirm your account, then sign in.', 'à¤…à¤ªà¤¨à¤¾ à¤–à¤¾à¤¤à¤¾ à¤¸à¤¤à¥à¤¯à¤¾à¤ªà¤¿à¤¤ à¤•à¤°à¤¨à¥‡ à¤•à¥‡ à¤²à¤¿à¤ à¤ˆà¤®à¥‡à¤² à¤¦à¥‡à¤–à¥‡à¤‚, à¤«à¤¿à¤° à¤¸à¤¾à¤‡à¤¨ à¤‡à¤¨ à¤•à¤°à¥‡à¤‚à¥¤', 'Ø§Ú©Ø§Ø¤Ù†Ù¹ Ú©ÛŒ ØªØµØ¯ÛŒÙ‚ Ú©Û’ Ù„ÛŒÛ’ Ø§ÛŒ Ù…ÛŒÙ„ Ø¯ÛŒÚ©Ú¾ÛŒÚºØŒ Ù¾Ú¾Ø± Ø³Ø§Ø¦Ù† Ø§Ù† Ú©Ø±ÛŒÚºÛ”'],
+        signupFailed: ['Could not create your account. If you already signed up, check your email or try signing in.', 'à¤–à¤¾à¤¤à¤¾ à¤¨à¤¹à¥€à¤‚ à¤¬à¤¨ à¤¸à¤•à¤¾à¥¤ à¤¯à¤¦à¤¿ à¤†à¤ªà¤¨à¥‡ à¤ªà¤¹à¤²à¥‡ à¤¸à¤¾à¤‡à¤¨ à¤…à¤ª à¤•à¤¿à¤¯à¤¾ à¤¹à¥ˆ, à¤¤à¥‹ à¤ˆà¤®à¥‡à¤² à¤¦à¥‡à¤–à¥‡à¤‚ à¤¯à¤¾ à¤¸à¤¾à¤‡à¤¨ à¤‡à¤¨ à¤•à¤°à¥‡à¤‚à¥¤', 'Ø§Ú©Ø§Ø¤Ù†Ù¹ Ù†ÛÛŒÚº Ø¨Ù† Ø³Ú©Ø§Û” Ø§Ú¯Ø± Ø¢Ù¾ Ù¾ÛÙ„Û’ Ø³Ø§Ø¦Ù† Ø§Ù¾ Ú©Ø± Ú†Ú©Û’ ÛÛŒÚº ØªÙˆ Ø§ÛŒ Ù…ÛŒÙ„ Ø¯ÛŒÚ©Ú¾ÛŒÚº ÛŒØ§ Ø³Ø§Ø¦Ù† Ø§Ù† Ú©Ø±ÛŒÚºÛ”'],
+        signinInvalid: ['Enter your email and password.', 'à¤…à¤ªà¤¨à¤¾ à¤ˆà¤®à¥‡à¤² à¤”à¤° à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚à¥¤', 'Ø§Ù¾Ù†Ø§ Ø§ÛŒ Ù…ÛŒÙ„ Ø§ÙˆØ± Ù¾Ø§Ø³ ÙˆØ±Úˆ Ø¯Ø±Ø¬ Ú©Ø±ÛŒÚºÛ”'],
+        emailRequired: ['Enter your email address.', 'à¤…à¤ªà¤¨à¤¾ à¤ˆà¤®à¥‡à¤² à¤ªà¤¤à¤¾ à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚à¥¤', 'Ø§Ù¾Ù†Ø§ Ø§ÛŒ Ù…ÛŒÙ„ Ù¾ØªÛ Ø¯Ø±Ø¬ Ú©Ø±ÛŒÚºÛ”'],
+        resetSent: ['If an account exists for this address, check your email for a reset link.', 'à¤¯à¤¦à¤¿ à¤‡à¤¸ à¤ªà¤¤à¥‡ à¤¸à¥‡ à¤–à¤¾à¤¤à¤¾ à¤¹à¥ˆ, à¤¤à¥‹ à¤°à¥€à¤¸à¥‡à¤Ÿ à¤²à¤¿à¤‚à¤• à¤•à¥‡ à¤²à¤¿à¤ à¤…à¤ªà¤¨à¤¾ à¤ˆà¤®à¥‡à¤² à¤¦à¥‡à¤–à¥‡à¤‚à¥¤', 'Ø§Ú¯Ø± Ø§Ø³ Ù¾ØªÛ’ Ù¾Ø± Ø§Ú©Ø§Ø¤Ù†Ù¹ ÛÛ’ ØªÙˆ Ø±ÛŒ Ø³ÛŒÙ¹ Ù„Ù†Ú© Ú©Û’ Ù„ÛŒÛ’ Ø§Ù¾Ù†Ø§ Ø§ÛŒ Ù…ÛŒÙ„ Ø¯ÛŒÚ©Ú¾ÛŒÚºÛ”'],
+        passwordInvalid: ['Choose a password with at least 8 characters.', 'à¤•à¤® à¤¸à¥‡ à¤•à¤® 8 à¤…à¤•à¥à¤·à¤°à¥‹à¤‚ à¤•à¤¾ à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ à¤šà¥à¤¨à¥‡à¤‚à¥¤', 'Ú©Ù… Ø§Ø² Ú©Ù… 8 Ø­Ø±ÙˆÙ Ú©Ø§ Ù¾Ø§Ø³ ÙˆØ±Úˆ Ù…Ù†ØªØ®Ø¨ Ú©Ø±ÛŒÚºÛ”'],
+        profileInvalid: ['Name and bio cannot be empty.', 'à¤¨à¤¾à¤® à¤”à¤° à¤ªà¤°à¤¿à¤šà¤¯ à¤–à¤¾à¤²à¥€ à¤¨à¤¹à¥€à¤‚ à¤¹à¥‹ à¤¸à¤•à¤¤à¥‡à¥¤', 'Ù†Ø§Ù… Ø§ÙˆØ± ØªØ¹Ø§Ø±Ù Ø®Ø§Ù„ÛŒ Ù†ÛÛŒÚº ÛÙˆ Ø³Ú©ØªÛ’Û”'],
+        photoInvalid: ['Choose a JPEG, PNG or WebP photo under 5 MB.', '5 MB à¤¸à¥‡ à¤•à¤® JPEG, PNG à¤¯à¤¾ WebP à¤«à¤¼à¥‹à¤Ÿà¥‹ à¤šà¥à¤¨à¥‡à¤‚à¥¤', '5 MB Ø³Û’ Ú©Ù… JPEGØŒ PNG ÛŒØ§ WebP ØªØµÙˆÛŒØ± Ù…Ù†ØªØ®Ø¨ Ú©Ø±ÛŒÚºÛ”'],
+        chatDisconnected: ['Live chat disconnected. Reopen this conversation to reconnect.', 'à¤²à¤¾à¤‡à¤µ à¤šà¥ˆà¤Ÿ à¤¡à¤¿à¤¸à¥à¤•à¤¨à¥‡à¤•à¥à¤Ÿ à¤¹à¥‹ à¤—à¤ˆà¥¤ à¤«à¤¿à¤° à¤¸à¥‡ à¤œà¥à¤¡à¤¼à¤¨à¥‡ à¤•à¥‡ à¤²à¤¿à¤ à¤¬à¤¾à¤¤à¤šà¥€à¤¤ à¤–à¥‹à¤²à¥‡à¤‚à¥¤', 'Ù„Ø§Ø¦ÛŒÙˆ Ú†ÛŒÙ¹ Ù…Ù†Ù‚Ø·Ø¹ ÛÙˆ Ú¯Ø¦ÛŒÛ” Ø¯ÙˆØ¨Ø§Ø±Û Ø±Ø§Ø¨Ø·Û’ Ú©Û’ Ù„ÛŒÛ’ Ú¯ÙØªÚ¯Ùˆ Ú©Ú¾ÙˆÙ„ÛŒÚºÛ”']
     };
     const languages = ['en', 'hi', 'ur'];
     let language = languages.includes(localStorage.getItem('soulbond-language')) ? localStorage.getItem('soulbond-language') : 'en';
@@ -196,7 +196,7 @@
     function renderTheme() {
         document.documentElement.dataset.theme = theme;
         const label = t(theme === 'dark' ? 'lightTheme' : 'darkTheme');
-        themeButton.textContent = theme === 'dark' ? '☀' : '☾';
+        themeButton.textContent = theme === 'dark' ? 'â˜€' : 'â˜¾';
         themeButton.setAttribute('aria-label', label);
         themeButton.title = label;
         $('profile-theme-toggle').textContent = label;
@@ -843,10 +843,10 @@
             button.title = t(button.dataset.i18nTitle);
             return button;
         }
-        const rewind = swipeButton('↶', 'rewind', 'action-rewind', true);
-        const pass = swipeButton('×', 'passLabel', 'action-pass');
-        const superLike = swipeButton('★', 'superLike', 'action-super', true);
-        const like = swipeButton('♥', 'likeLabel', 'action-like');
+        const rewind = swipeButton('â†¶', 'rewind', 'action-rewind', true);
+        const pass = swipeButton('Ã—', 'passLabel', 'action-pass');
+        const superLike = swipeButton('â˜…', 'superLike', 'action-super', true);
+        const like = swipeButton('â™¥', 'likeLabel', 'action-like');
         pass.onclick = () => swipe(profile.id, false);
         like.onclick = () => swipe(profile.id, true);
         actions.append(rewind, pass, superLike, like);
@@ -936,7 +936,7 @@
             preview.setAttribute('aria-label', `${t('previewProfile')}: ${profile.name}`);
             preview.dataset.likePreviewName = profile.name;
             preview.onclick = () => openLikePreview(profile);
-            const like = node('button', 'like-back-action', '♥');
+            const like = node('button', 'like-back-action', 'â™¥');
             like.type = 'button';
             like.setAttribute('aria-label', `${t('likeBack')}: ${profile.name}`);
             like.dataset.likeBackName = profile.name;
@@ -975,7 +975,7 @@
         const img = node('img'); img.src = url; img.alt = 'Your profile photo';
         const preferences = node('p');
         const genderKey = { Man: 'man', Woman: 'woman', 'Non-binary': 'nonbinary', Everyone: 'everyone' };
-        preferences.append(translatedNode('span', '', genderKey[p.gender]), document.createTextNode(' · '), translatedNode('span', '', 'interested'), document.createTextNode(': '), translatedNode('span', '', genderKey[p.interested_in]));
+        preferences.append(translatedNode('span', '', genderKey[p.gender]), document.createTextNode(' Â· '), translatedNode('span', '', 'interested'), document.createTextNode(': '), translatedNode('span', '', genderKey[p.interested_in]));
         summary.append(img, node('h2', '', `${p.name}, ${p.age}`), preferences, node('p', '', p.bio));
         $('dashboard-profile').replaceChildren(summary);
     }
@@ -1188,7 +1188,7 @@
                 const comms = Array.isArray(m.comments) ? m.comments : [];
                 const timeStr = new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                 const av = m.author_avatar || 'data:image/svg+xml,<svg xmlns="http://w3.org" viewBox="0 0 40 40"><rect width="40" height="40" fill="%23c94f68"/><text x="50%" y="55%" fill="white" font-size="18" text-anchor="middle" dominant-baseline="middle">' + encodeURIComponent((m.author_name||'U')[0]) + '</text></svg>';
-                return `<article class="moment-card"><div class="moment-header"><img src="${av}" alt=""><div><strong>${m.author_name}</strong><small>${timeStr}</small></div></div>${m.caption ? `<p class="moment-caption">${m.caption}</p>` : ''}${m.photo_url ? `<img class="moment-image" src="${m.photo_url}" alt="Moment">` : ''}<div class="moment-actions"><button type="button" class="moment-act-btn" onclick="likeRealMoment('${m.id}', ${m.likes_count || 0})">♥ ${m.likes_count || 0}</button><button type="button" class="moment-act-btn" onclick="document.getElementById('m-comm-${m.id}')?.focus()">💬 ${comms.length}</button><button type="button" class="moment-act-btn" onclick="shareRealMoment('${m.id}')">🔗 Share</button></div><div class="moment-comments">${comms.map(c => `<div class="moment-comment"><strong>${c.user}:</strong> ${c.text}</div>`).join('')}<div class="moment-comment-form"><input type="text" id="m-comm-${m.id}" placeholder="Write a real comment..." onkeydown="if(event.key==='Enter')commentRealMoment('${m.id}')"><button type="button" onclick="commentRealMoment('${m.id}')">Send</button></div></div></article>`;
+                return `<article class="moment-card"><div class="moment-header"><img src="${av}" alt=""><div><strong>${m.author_name}</strong><small>${timeStr}</small></div></div>${m.caption ? `<p class="moment-caption">${m.caption}</p>` : ''}${m.photo_url ? `<img class="moment-image" src="${m.photo_url}" alt="Moment">` : ''}<div class="moment-actions"><button type="button" class="moment-act-btn" onclick="likeRealMoment('${m.id}', ${m.likes_count || 0})">â™¥ ${m.likes_count || 0}</button><button type="button" class="moment-act-btn" onclick="document.getElementById('m-comm-${m.id}')?.focus()">ðŸ’¬ ${comms.length}</button><button type="button" class="moment-act-btn" onclick="shareRealMoment('${m.id}')">ðŸ”— Share</button></div><div class="moment-comments">${comms.map(c => `<div class="moment-comment"><strong>${c.user}:</strong> ${c.text}</div>`).join('')}<div class="moment-comment-form"><input type="text" id="m-comm-${m.id}" placeholder="Write a real comment..." onkeydown="if(event.key==='Enter')commentRealMoment('${m.id}')"><button type="button" onclick="commentRealMoment('${m.id}')">Send</button></div></div></article>`;
             }).join('');
         } catch (err) { container.innerHTML = `<div class="empty-state">Could not load moments: ${err.message}</div>`; }
     };
@@ -1198,7 +1198,7 @@
         const inp = document.getElementById('m-comm-' + id);
         const text = (inp ? inp.value : '').trim();
         if (!text) return;
-        let db, me; try { db = await getSupa(); me = await getMe(db); } catch (e) { stage.innerHTML = `<div class="lit-active-box"><div class="lit-top-row"><button type="button" class="chat-back" onclick="closeLitFeature()">← Back</button></div><p style="color:#b22c43;">${e.message}</p></div>`; return; }
+        let db, me; try { db = await getSupa(); me = await getMe(db); } catch (e) { stage.innerHTML = `<div class="lit-active-box"><div class="lit-top-row"><button type="button" class="chat-back" onclick="closeLitFeature()">â† Back</button></div><p style="color:#b22c43;">${e.message}</p></div>`; return; }
         const { data } = await db.from('sb_moments').select('comments').eq('id', id).single();
         const comms = Array.isArray(data?.comments) ? data.comments : [];
         comms.push({ user: me.name, text });
@@ -1222,7 +1222,7 @@
                 listEl.innerHTML = '<div style="text-align:center;padding:12px;color:#756c7c;font-size:0.85rem;">No live rooms right now. Click <strong>+ Create Room</strong> to start the first live group!</div>';
                 return;
             }
-            listEl.innerHTML = rooms.map(r => `<div class="party-room-item" onclick="joinRealPartyRoom('${r.id}', '${r.title.replace(/'/g, "\\'")}', '${r.host_name.replace(/'/g, "\\'")}')"><div><strong>${r.title}</strong><small>👑 Host: ${r.host_name} • ${r.topic}</small></div><span class="party-join-pill">Join Live</span></div>`).join('');
+            listEl.innerHTML = rooms.map(r => `<div class="party-room-item" onclick="joinRealPartyRoom('${r.id}', '${r.title.replace(/'/g, "\\'")}', '${r.host_name.replace(/'/g, "\\'")}')"><div><strong>${r.title}</strong><small>ðŸ‘‘ Host: ${r.host_name} â€¢ ${r.topic}</small></div><span class="party-join-pill">Join Live</span></div>`).join('');
         } catch (err) { listEl.innerHTML = '<small style="color:#b22c43;">' + (err.message || 'Error loading rooms') + '</small>'; }
     };
 
@@ -1231,7 +1231,7 @@
         if (!title || !title.trim()) return;
         const topic = prompt('Room topic (e.g., Music, Making Friends, Deep Talks):') || 'Live Hangout';
         try {
-            let db, me; try { db = await getSupa(); me = await getMe(db); } catch (e) { stage.innerHTML = `<div class="lit-active-box"><div class="lit-top-row"><button type="button" class="chat-back" onclick="closeLitFeature()">← Back</button></div><p style="color:#b22c43;">${e.message}</p></div>`; return; }
+            let db, me; try { db = await getSupa(); me = await getMe(db); } catch (e) { stage.innerHTML = `<div class="lit-active-box"><div class="lit-top-row"><button type="button" class="chat-back" onclick="closeLitFeature()">â† Back</button></div><p style="color:#b22c43;">${e.message}</p></div>`; return; }
             const { data, error } = await db.from('sb_party_rooms').insert({ title: title.trim(), topic: topic.trim(), host_name: me.name, host_id: me.id }).select().single();
             if (error) throw error;
             await loadRealPartyRooms();
@@ -1240,11 +1240,11 @@
     };
 
     async function pollRoomMessages(roomKey, logId) {
-        let db, me; try { db = await getSupa(); me = await getMe(db); } catch (e) { stage.innerHTML = `<div class="lit-active-box"><div class="lit-top-row"><button type="button" class="chat-back" onclick="closeLitFeature()">← Back</button></div><p style="color:#b22c43;">${e.message}</p></div>`; return; }
+        let db, me; try { db = await getSupa(); me = await getMe(db); } catch (e) { stage.innerHTML = `<div class="lit-active-box"><div class="lit-top-row"><button type="button" class="chat-back" onclick="closeLitFeature()">â† Back</button></div><p style="color:#b22c43;">${e.message}</p></div>`; return; }
         const { data: msgs } = await db.from('sb_live_messages').select('*').eq('room_key', roomKey).order('created_at', { ascending: true }).limit(50);
         const log = document.getElementById(logId);
         if (!log || !msgs) return;
-        if (!msgs.length) { log.innerHTML = '<div class="lit-system-msg">Room is live! Say hello to everyone 👋</div>'; return; }
+        if (!msgs.length) { log.innerHTML = '<div class="lit-system-msg">Room is live! Say hello to everyone ðŸ‘‹</div>'; return; }
         log.innerHTML = msgs.map(m => `<div class="lit-msg ${m.sender_id === me.id ? 'outgoing' : 'incoming'}"><strong>${m.sender_id === me.id ? 'You' : m.sender_name}:</strong> ${m.content}</div>`).join('');
         log.scrollTop = log.scrollHeight;
     }
@@ -1254,7 +1254,7 @@
         const stage = document.getElementById('litmatch-stage'); const hub = document.getElementById('litmatch-hub'); const disc = document.getElementById('discovery-card');
         if (!stage) return; if (hub) hub.hidden = true; if (disc) disc.hidden = true; stage.hidden = false;
         const roomKey = 'party_' + roomId;
-        stage.innerHTML = `<div class="lit-active-box"><div class="lit-top-row"><button type="button" class="chat-back" onclick="closeLitFeature()">← Leave Room</button><span class="lit-badge">REAL LIVE ROOM</span></div><h3 style="margin-bottom:4px;">${title}</h3><small style="color:#756c7c;display:block;margin-bottom:12px;">👑 Hosted by ${hostName}</small><div class="lit-chat-log" id="real-party-log">Loading messages...</div><div class="party-gift-bar"><button type="button" class="gift-btn" onclick="sendRealLiveMsg('${roomKey}', 'real-party-log', 'Sent a 🌹 Rose!')">🌹 Rose</button><button type="button" class="gift-btn" onclick="sendRealLiveMsg('${roomKey}', 'real-party-log', 'Sent a ☕ Coffee!')">☕ Coffee</button><button type="button" class="gift-btn" onclick="sendRealLiveMsg('${roomKey}', 'real-party-log', 'Sent a 💎 Diamond!')">💎 Diamond</button></div><div class="lit-chat-input"><input type="text" id="real-party-inp" placeholder="Write a live message..." onkeydown="if(event.key==='Enter')sendRealLiveMsg('${roomKey}', 'real-party-log')"><button type="button" onclick="sendRealLiveMsg('${roomKey}', 'real-party-log')">Send</button></div></div>`;
+        stage.innerHTML = `<div class="lit-active-box"><div class="lit-top-row"><button type="button" class="chat-back" onclick="closeLitFeature()">â† Leave Room</button><span class="lit-badge">REAL LIVE ROOM</span></div><h3 style="margin-bottom:4px;">${title}</h3><small style="color:#756c7c;display:block;margin-bottom:12px;">ðŸ‘‘ Hosted by ${hostName}</small><div class="lit-chat-log" id="real-party-log">Loading messages...</div><div class="party-gift-bar"><button type="button" class="gift-btn" onclick="sendRealLiveMsg('${roomKey}', 'real-party-log', 'Sent a ðŸŒ¹ Rose!')">ðŸŒ¹ Rose</button><button type="button" class="gift-btn" onclick="sendRealLiveMsg('${roomKey}', 'real-party-log', 'Sent a â˜• Coffee!')">â˜• Coffee</button><button type="button" class="gift-btn" onclick="sendRealLiveMsg('${roomKey}', 'real-party-log', 'Sent a ðŸ’Ž Diamond!')">ðŸ’Ž Diamond</button></div><div class="lit-chat-input"><input type="text" id="real-party-inp" placeholder="Write a live message..." onkeydown="if(event.key==='Enter')sendRealLiveMsg('${roomKey}', 'real-party-log')"><button type="button" onclick="sendRealLiveMsg('${roomKey}', 'real-party-log')">Send</button></div></div>`;
         await pollRoomMessages(roomKey, 'real-party-log');
         pollTimer = setInterval(() => pollRoomMessages(roomKey, 'real-party-log'), 2500);
     };
@@ -1263,7 +1263,7 @@
         const inp = document.getElementById(logId === 'real-party-log' ? 'real-party-inp' : 'real-soul-inp');
         const text = presetText || (inp ? inp.value : '').trim();
         if (!text) return; if (inp && !presetText) inp.value = '';
-        let db, me; try { db = await getSupa(); me = await getMe(db); } catch (e) { stage.innerHTML = `<div class="lit-active-box"><div class="lit-top-row"><button type="button" class="chat-back" onclick="closeLitFeature()">← Back</button></div><p style="color:#b22c43;">${e.message}</p></div>`; return; }
+        let db, me; try { db = await getSupa(); me = await getMe(db); } catch (e) { stage.innerHTML = `<div class="lit-active-box"><div class="lit-top-row"><button type="button" class="chat-back" onclick="closeLitFeature()">â† Back</button></div><p style="color:#b22c43;">${e.message}</p></div>`; return; }
         await db.from('sb_live_messages').insert({ room_key: roomKey, sender_name: me.name, sender_id: me.id, content: text });
         await pollRoomMessages(roomKey, logId);
     };
@@ -1272,8 +1272,8 @@
         closeLitFeature();
         const stage = document.getElementById('litmatch-stage'); const hub = document.getElementById('litmatch-hub'); const disc = document.getElementById('discovery-card');
         if (!stage) return; if (hub) hub.hidden = true; if (disc) disc.hidden = true; stage.hidden = false;
-        let db, me; try { db = await getSupa(); me = await getMe(db); } catch (e) { stage.innerHTML = `<div class="lit-active-box"><div class="lit-top-row"><button type="button" class="chat-back" onclick="closeLitFeature()">← Back</button></div><p style="color:#b22c43;">${e.message}</p></div>`; return; }
-        stage.innerHTML = `<div class="lit-active-box voice-stage"><div class="lit-top-row"><button type="button" class="chat-back" onclick="closeLitFeature()">← Cancel</button><span class="lit-badge">REAL MATCHMAKING</span></div><div class="voice-pulse-ring">${type === 'voice' ? '🎙️' : '⚡'}</div><h3>Searching for a real online person...</h3><p>No fake bots. Waiting for another real member to press ${type === 'voice' ? 'Voice Game' : 'Soul Game'}.</p></div>`;
+        let db, me; try { db = await getSupa(); me = await getMe(db); } catch (e) { stage.innerHTML = `<div class="lit-active-box"><div class="lit-top-row"><button type="button" class="chat-back" onclick="closeLitFeature()">â† Back</button></div><p style="color:#b22c43;">${e.message}</p></div>`; return; }
+        stage.innerHTML = `<div class="lit-active-box voice-stage"><div class="lit-top-row"><button type="button" class="chat-back" onclick="closeLitFeature()">â† Cancel</button><span class="lit-badge">REAL MATCHMAKING</span></div><div class="voice-pulse-ring">${type === 'voice' ? 'ðŸŽ™ï¸' : 'âš¡'}</div><h3>Searching for a real online person...</h3><p>No fake bots. Waiting for another real member to press ${type === 'voice' ? 'Voice Game' : 'Soul Game'}.</p></div>`;
 
         const twoMinsAgo = new Date(Date.now() - 120000).toISOString();
         const { data: waiting } = await db.from('sb_soul_queue').select('*').eq('status', 'waiting').neq('user_id', me.id).gte('updated_at', twoMinsAgo).limit(1);
@@ -1296,7 +1296,7 @@
     function startRealSoulChat(roomKey, partnerName, type) {
         const stage = document.getElementById('litmatch-stage'); if (!stage) return;
         let sec = type === 'voice' ? 420 : 120;
-        stage.innerHTML = `<div class="lit-active-box"><div class="lit-top-row"><button type="button" class="chat-back" onclick="closeLitFeature()">← Exit</button><span class="lit-timer" id="real-soul-timer">02:00</span></div><div class="soul-match-banner">⚡ Connected with <strong>${partnerName}</strong> (100% Real User)</div><div class="lit-chat-log" id="real-soul-log">Loading chat...</div><div class="lit-chat-input"><input type="text" id="real-soul-inp" placeholder="Say hi to ${partnerName}..." onkeydown="if(event.key==='Enter')sendRealLiveMsg('${roomKey}', 'real-soul-log')"><button type="button" onclick="sendRealLiveMsg('${roomKey}', 'real-soul-log')">Send</button></div></div>`;
+        stage.innerHTML = `<div class="lit-active-box"><div class="lit-top-row"><button type="button" class="chat-back" onclick="closeLitFeature()">â† Exit</button><span class="lit-timer" id="real-soul-timer">02:00</span></div><div class="soul-match-banner">âš¡ Connected with <strong>${partnerName}</strong> (100% Real User)</div><div class="lit-chat-log" id="real-soul-log">Loading chat...</div><div class="lit-chat-input"><input type="text" id="real-soul-inp" placeholder="Say hi to ${partnerName}..." onkeydown="if(event.key==='Enter')sendRealLiveMsg('${roomKey}', 'real-soul-log')"><button type="button" onclick="sendRealLiveMsg('${roomKey}', 'real-soul-log')">Send</button></div></div>`;
         pollRoomMessages(roomKey, 'real-soul-log');
         pollTimer = setInterval(() => pollRoomMessages(roomKey, 'real-soul-log'), 2000);
         countdownTimer = setInterval(() => {
@@ -1369,7 +1369,7 @@
                 user_id: user.id, user_name: uName, id_type: idType, id_document_url: doc64, selfie_url: sel64, status: 'pending'
             });
             if (error) throw error;
-            if (stEl) stEl.innerHTML = '<div class="success">✓ Documents & Selfie sent to Admin for review!</div>';
+            if (stEl) stEl.innerHTML = '<div class="success">âœ“ Documents & Selfie sent to Admin for review!</div>';
         } catch (err) {
             if (stEl) stEl.innerHTML = `<div class="error">${err.message}</div>`;
         } finally {
@@ -1439,7 +1439,7 @@
             backBtn.type = 'button';
             backBtn.className = 'chat-back subpage-back-btn';
             backBtn.style.cssText = 'display:block;margin-bottom:14px;';
-            backBtn.textContent = '← Back to Profile';
+            backBtn.textContent = 'â† Back to Profile';
             backBtn.onclick = (ev) => {
                 ev.stopPropagation();
                 details.removeAttribute('open');
@@ -1533,7 +1533,7 @@
                 try { await db.from('sb_account_requests').insert({ user_id: user.id, kind: 'verification', status: 'pending' }); } catch (e) {}
             }
             if (error) throw error;
-            if (stEl) stEl.innerHTML = '<div class="success">✓ ID Document & Live Camera Selfie sent to Admin!</div>';
+            if (stEl) stEl.innerHTML = '<div class="success">âœ“ ID Document & Live Camera Selfie sent to Admin!</div>';
         } catch (err) {
             if (stEl) stEl.innerHTML = `<div class="error">${err.message}</div>`;
         } finally {
@@ -1588,8 +1588,8 @@
                         kycBox.before(banner);
                     }
                     banner.innerHTML = isApproved
-                        ? '<div class="success" style="padding:16px;border-radius:14px;font-weight:700;">✅ Profile Verified! Your Blue Tick is now active on your profile.</div>'
-                        : '<div class="success" style="padding:16px;border-radius:14px;font-weight:700;background:#fff8e6;color:#9a6700;">⏳ Verification Under Review — Your ID Document & Live Selfie have been submitted to Admin.</div>';
+                        ? '<div class="success" style="padding:16px;border-radius:14px;font-weight:700;">âœ… Profile Verified! Your Blue Tick is now active on your profile.</div>'
+                        : '<div class="success" style="padding:16px;border-radius:14px;font-weight:700;background:#fff8e6;color:#9a6700;">â³ Verification Under Review â€” Your ID Document & Live Selfie have been submitted to Admin.</div>';
                 }
             }
         } catch (e) {}
@@ -1598,7 +1598,9 @@
     setInterval(syncVerificationState, 1500);
     setTimeout(syncVerificationState, 300);
 })();
-/* === SOULBOND WALLET, $10 GIFT SPLIT ($4 ADMIN / $1 CASHBACK / $5 CREATOR) & $10 PAYOUT === */
+
+
+/* === SOULBOND WALLET, SEPARATE DEPOSIT & WITHDRAW MODALS === */
 (function initSoulBondWalletAndGifts() {
   async function getDb() {
     return typeof window.getSbClient === 'function' ? await window.getSbClient() : null;
@@ -1613,39 +1615,135 @@
     return data || { soul_coins: 0, withdrawable_usd: 0 };
   }
 
+  function injectModals() {
+    if (document.getElementById('sb-deposit-modal')) return;
+    const modalHtml = `
+      <div id="sb-deposit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+        <div style="background:#fff;border-radius:16px;max-width:400px;width:100%;padding:22px;color:#111827;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h3 style="margin:0;font-size:19px;">🪙 Deposit / Buy Gift Coins</h3>
+            <button type="button" onclick="document.getElementById('sb-deposit-modal').style.display='none'" style="border:none;background:#f3f4f6;border-radius:50%;width:30px;height:30px;cursor:pointer;">✕</button>
+          </div>
+          <p style="font-size:13px;color:#4b5563;margin:0 0 14px;">100 Coins = $1.00 USD. Get 10% cashback coins on every gift!</p>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button type="button" onclick="window.buySoulCoins(1000, 10)" style="padding:14px;border-radius:10px;border:1px solid #2563eb;background:#eff6ff;color:#1d4ed8;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;">
+              <span>💎 1,000 Gift Coins</span><span>$10.00 USD</span>
+            </button>
+            <button type="button" onclick="window.buySoulCoins(5000, 50)" style="padding:14px;border-radius:10px;border:1px solid #7c3aed;background:#f5f3ff;color:#6d28d9;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;">
+              <span>👑 5,000 Gift Coins</span><span>$50.00 USD</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="sb-withdraw-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+        <div style="background:#fff;border-radius:16px;max-width:400px;width:100%;padding:22px;color:#111827;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h3 style="margin:0;font-size:19px;">💸 Withdraw Creator Earnings</h3>
+            <button type="button" onclick="document.getElementById('sb-withdraw-modal').style.display='none'" style="border:none;background:#f3f4f6;border-radius:50%;width:30px;height:30px;cursor:pointer;">✕</button>
+          </div>
+          <div style="padding:12px;background:#ecfdf5;border-radius:10px;margin-bottom:14px;border:1px solid #a7f3d0;">
+            <div style="font-size:12px;color:#065f46;">Available to Withdraw (Min $10.00)</div>
+            <div id="sb-modal-usd" style="font-size:24px;font-weight:700;color:#059669;">$0.00</div>
+          </div>
+          <select id="sb-payout-method" style="width:100%;padding:10px;border-radius:8px;border:1px solid #d1d5db;margin-bottom:10px;background:#fff;">
+            <option value="Payoneer">Payoneer</option>
+            <option value="Wise">Wise</option>
+            <option value="USDT (TRC20)">USDT (TRC20)</option>
+          </select>
+          <input id="sb-payout-details" type="text" placeholder="Payoneer/Wise Email or USDT Address" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #d1d5db;margin-bottom:12px;" />
+          <button id="sb-withdraw-btn" type="button" style="width:100%;padding:12px;border-radius:8px;border:none;background:#059669;color:#fff;font-weight:700;cursor:pointer;">Confirm Withdraw ($10 Min)</button>
+          <div id="sb-wallet-status" style="margin-top:10px;font-size:13px;"></div>
+        </div>
+      </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+  }
+
+/* === SOULBOND WALLET, SEPARATE DEPOSIT & WITHDRAW MODALS === */
+(function initSoulBondWalletAndGifts() {
+  async function getDb() {
+    return typeof window.getSbClient === 'function' ? await window.getSbClient() : null;
+  }
+
+  async function ensureWallet(db, uid) {
+    let { data } = await db.from('wallets').select('soul_coins, withdrawable_usd').eq('user_id', uid).maybeSingle();
+    if (!data) {
+      const ins = await db.from('wallets').insert({ user_id: uid, soul_coins: 1000, withdrawable_usd: 0 }).select('soul_coins, withdrawable_usd').single();
+      data = ins.data;
+    }
+    return data || { soul_coins: 0, withdrawable_usd: 0 };
+  }
+
+  function injectModals() {
+    if (document.getElementById('sb-deposit-modal')) return;
+    const modalHtml = `
+      <div id="sb-deposit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+        <div style="background:#fff;border-radius:16px;max-width:400px;width:100%;padding:22px;color:#111827;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h3 style="margin:0;font-size:19px;">🪙 Deposit / Buy Gift Coins</h3>
+            <button type="button" onclick="document.getElementById('sb-deposit-modal').style.display='none'" style="border:none;background:#f3f4f6;border-radius:50%;width:30px;height:30px;cursor:pointer;">✕</button>
+          </div>
+          <p style="font-size:13px;color:#4b5563;margin:0 0 14px;">100 Coins = $1.00 USD. Get 10% cashback coins on every gift!</p>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button type="button" onclick="window.buySoulCoins(1000, 10)" style="padding:14px;border-radius:10px;border:1px solid #2563eb;background:#eff6ff;color:#1d4ed8;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;">
+              <span>💎 1,000 Gift Coins</span><span>$10.00 USD</span>
+            </button>
+            <button type="button" onclick="window.buySoulCoins(5000, 50)" style="padding:14px;border-radius:10px;border:1px solid #7c3aed;background:#f5f3ff;color:#6d28d9;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;">
+              <span>👑 5,000 Gift Coins</span><span>$50.00 USD</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="sb-withdraw-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+        <div style="background:#fff;border-radius:16px;max-width:400px;width:100%;padding:22px;color:#111827;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h3 style="margin:0;font-size:19px;">💸 Withdraw Creator Earnings</h3>
+            <button type="button" onclick="document.getElementById('sb-withdraw-modal').style.display='none'" style="border:none;background:#f3f4f6;border-radius:50%;width:30px;height:30px;cursor:pointer;">✕</button>
+          </div>
+          <div style="padding:12px;background:#ecfdf5;border-radius:10px;margin-bottom:14px;border:1px solid #a7f3d0;">
+            <div style="font-size:12px;color:#065f46;">Available to Withdraw (Min $10.00)</div>
+            <div id="sb-modal-usd" style="font-size:24px;font-weight:700;color:#059669;">$0.00</div>
+          </div>
+          <select id="sb-payout-method" style="width:100%;padding:10px;border-radius:8px;border:1px solid #d1d5db;margin-bottom:10px;background:#fff;">
+            <option value="Payoneer">Payoneer</option>
+            <option value="Wise">Wise</option>
+            <option value="USDT (TRC20)">USDT (TRC20)</option>
+          </select>
+          <input id="sb-payout-details" type="text" placeholder="Payoneer/Wise Email or USDT Address" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #d1d5db;margin-bottom:12px;" />
+          <button id="sb-withdraw-btn" type="button" style="width:100%;padding:12px;border-radius:8px;border:none;background:#059669;color:#fff;font-weight:700;cursor:pointer;">Confirm Withdraw ($10 Min)</button>
+          <div id="sb-wallet-status" style="margin-top:10px;font-size:13px;"></div>
+        </div>
+      </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+  }
   function injectWalletUI() {
+    injectModals();
     const profileSection = document.querySelector('#dashboard-profile');
     if (!profileSection || document.getElementById('sb-creator-wallet-box')) return;
 
     const box = document.createElement('div');
     box.id = 'sb-creator-wallet-box';
-    box.style.cssText = 'margin:18px 0;padding:18px;border-radius:14px;background:linear-gradient(135deg,#fff9eb,#f0fdf4);border:1px solid #d1fae5;box-shadow:0 4px 14px rgba(0,0,0,0.05);';
+    box.style.cssText = 'margin:18px 0;padding:16px;border-radius:14px;background:linear-gradient(135deg,#fff9eb,#f0fdf4);border:1px solid #d1fae5;box-shadow:0 4px 14px rgba(0,0,0,0.05);';
     box.innerHTML = `
-      <h3 style="margin:0 0 10px;font-size:18px;color:#111827;">💰 SoulBond Wallet & Creator Earnings</h3>
-      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-        <div style="flex:1;min-width:130px;padding:12px;background:#fff;border-radius:10px;border:1px solid #fde68a;">
-          <div style="font-size:12px;color:#6b7280;">Gift Coins (100 = $1)</div>
-          <div id="sb-wallet-coins" style="font-size:22px;font-weight:700;color:#d97706;">Loading...</div>
-          <div style="font-size:11px;color:#9ca3af;">10% cashback on every gift!</div>
+      <h3 style="margin:0 0 10px;font-size:17px;color:#111827;">💰 My SoulBond Wallet</h3>
+      <div style="display:flex;gap:10px;margin-bottom:12px;">
+        <div style="flex:1;padding:10px;background:#fff;border-radius:10px;border:1px solid #fde68a;">
+          <div style="font-size:11px;color:#6b7280;">Gift Coins</div>
+          <div id="sb-wallet-coins" style="font-size:19px;font-weight:700;color:#d97706;">Loading...</div>
         </div>
-        <div style="flex:1;min-width:130px;padding:12px;background:#fff;border-radius:10px;border:1px solid #a7f3d0;">
-          <div style="font-size:12px;color:#6b7280;">Creator Balance (USD)</div>
-          <div id="sb-wallet-usd" style="font-size:22px;font-weight:700;color:#059669;">$0.00</div>
-          <div style="font-size:11px;color:#9ca3af;">50% creator share ($10 min withdraw)</div>
+        <div style="flex:1;padding:10px;background:#fff;border-radius:10px;border:1px solid #a7f3d0;">
+          <div style="font-size:11px;color:#6b7280;">Creator Balance</div>
+          <div id="sb-wallet-usd" style="font-size:19px;font-weight:700;color:#059669;">$0.00</div>
         </div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <select id="sb-payout-method" style="padding:10px;border-radius:8px;border:1px solid #d1d5db;background:#fff;">
-          <option value="Payoneer">Payoneer</option>
-          <option value="Wise">Wise</option>
-          <option value="USDT (TRC20)">USDT (TRC20)</option>
-        </select>
-        <input id="sb-payout-details" type="text" placeholder="Payoneer/Wise Email or USDT Address" style="flex:1;min-width:180px;padding:10px;border-radius:8px;border:1px solid #d1d5db;" />
-        <button id="sb-withdraw-btn" type="button" style="padding:10px 16px;border-radius:8px;border:none;background:#059669;color:#fff;font-weight:600;cursor:pointer;">Withdraw ($10 Min)</button>
+      <div style="display:flex;gap:10px;">
+        <button type="button" onclick="document.getElementById('sb-deposit-modal').style.display='flex'" style="flex:1;padding:11px;border-radius:10px;border:none;background:#2563eb;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">🪙 Deposit</button>
+        <button type="button" onclick="document.getElementById('sb-withdraw-modal').style.display='flex'" style="flex:1;padding:11px;border-radius:10px;border:none;background:#059669;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">💸 Withdraw</button>
       </div>
-      <div id="sb-wallet-status" style="margin-top:8px;font-size:13px;"></div>
     `;
-
     profileSection.insertBefore(box, profileSection.children[2] || null);
 
     document.getElementById('sb-withdraw-btn').addEventListener('click', async () => {
@@ -1671,13 +1769,32 @@
           user_id: uid, amount_usd: bal, payout_method: method, payout_details: details
         });
         if (error) throw error;
+        await db.from('wallets').update({ withdrawable_usd: 0 }).eq('user_id', uid);
         st.innerHTML = `<span style="color:#059669;">✓ $${bal.toFixed(2)} withdrawal request sent via ${method}!</span>`;
         document.getElementById('sb-payout-details').value = '';
+        refreshWallet();
       } catch (e) {
         st.innerHTML = `<span style="color:#dc2626;">${e.message}</span>`;
       }
     });
   }
+
+  window.buySoulCoins = async function(coinsToAdd, usdPrice) {
+    try {
+      const db = await getDb();
+      const { data: uData } = await db.auth.getUser();
+      const uid = uData?.user?.id;
+      if (!uid) { alert('Please sign in first.'); return; }
+      const w = await ensureWallet(db, uid);
+      const newTotal = Number(w.soul_coins || 0) + coinsToAdd;
+      await db.from('wallets').update({ soul_coins: newTotal }).eq('user_id', uid);
+      alert(`✓ ${coinsToAdd} Coins ($${usdPrice}) deposited to your wallet!`);
+      document.getElementById('sb-deposit-modal').style.display = 'none';
+      refreshWallet();
+    } catch (e) {
+      alert('Deposit error: ' + e.message);
+    }
+  };
 
   function injectChatGiftButton() {
     const chatHeader = document.querySelector('#dashboard-chat h2, #chat-container h3, #chat-title');
@@ -1728,10 +1845,13 @@
       const uid = uData?.user?.id;
       if (!uid) return;
       const w = await ensureWallet(db, uid);
+      const usdVal = `$${Number(w.withdrawable_usd || 0).toFixed(2)}`;
       const cEl = document.getElementById('sb-wallet-coins');
       const uEl = document.getElementById('sb-wallet-usd');
+      const mEl = document.getElementById('sb-modal-usd');
       if (cEl) cEl.textContent = `${w.soul_coins} Coins`;
-      if (uEl) uEl.textContent = `$${Number(w.withdrawable_usd || 0).toFixed(2)}`;
+      if (uEl) uEl.textContent = usdVal;
+      if (mEl) mEl.textContent = usdVal;
     } catch (e) {}
   }
 
