@@ -1861,3 +1861,128 @@
   }, 1500);
   setTimeout(refreshWallet, 2000);
 })();
+  function injectWalletUI() {
+    injectModals();
+    const profileSection = document.querySelector('#dashboard-profile');
+    if (!profileSection || document.getElementById('sb-creator-wallet-box')) return;
+
+    const box = document.createElement('div');
+    box.id = 'sb-creator-wallet-box';
+    box.style.cssText = 'margin:18px 0;padding:16px;border-radius:14px;background:linear-gradient(135deg,#fff9eb,#f0fdf4);border:1px solid #d1fae5;box-shadow:0 4px 14px rgba(0,0,0,0.05);';
+    box.innerHTML = `
+      <h3 style="margin:0 0 10px;font-size:17px;color:#111827;">💰 My SoulBond Wallet</h3>
+      <div style="display:flex;gap:10px;margin-bottom:12px;">
+        <div style="flex:1;padding:10px;background:#fff;border-radius:10px;border:1px solid #fde68a;">
+          <div style="font-size:11px;color:#6b7280;">Gift Coins</div>
+          <div id="sb-wallet-coins" style="font-size:19px;font-weight:700;color:#d97706;">Loading...</div>
+        </div>
+        <div style="flex:1;padding:10px;background:#fff;border-radius:10px;border:1px solid #a7f3d0;">
+          <div style="font-size:11px;color:#6b7280;">Creator Balance</div>
+          <div id="sb-wallet-usd" style="font-size:19px;font-weight:700;color:#059669;">$0.00</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button type="button" onclick="window.resetDepositModal();document.getElementById('sb-deposit-modal').style.display='flex'" style="flex:1;padding:11px;border-radius:10px;border:none;background:#2563eb;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">🪙 Deposit</button>
+        <button type="button" onclick="document.getElementById('sb-withdraw-modal').style.display='flex'" style="flex:1;padding:11px;border-radius:10px;border:none;background:#059669;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">💸 Withdraw</button>
+      </div>
+    `;
+    profileSection.insertBefore(box, profileSection.children[2] || null);
+
+    document.getElementById('sb-withdraw-btn').addEventListener('click', async () => {
+      const st = document.getElementById('sb-wallet-status');
+      const method = document.getElementById('sb-payout-method').value;
+      const details = document.getElementById('sb-payout-details').value.trim();
+      try {
+        const db = await getDb();
+        const { data: uData } = await db.auth.getUser();
+        const uid = uData?.user?.id;
+        if (!uid) return;
+        const w = await ensureWallet(db, uid);
+        const bal = Number(w.withdrawable_usd || 0);
+        if (bal < 10) {
+          st.innerHTML = '<span style="color:#dc2626;">Minimum $10.00 balance required to withdraw.</span>';
+          return;
+        }
+        if (!details) {
+          st.innerHTML = '<span style="color:#dc2626;">Please enter your payment email or wallet address.</span>';
+          return;
+        }
+        const { error } = await db.from('payout_requests').insert({
+          user_id: uid, amount_usd: bal, payout_method: method, payout_details: details
+        });
+        if (error) throw error;
+        await db.from('wallets').update({ withdrawable_usd: 0 }).eq('user_id', uid);
+        st.innerHTML = `<span style="color:#059669;">✓ $${bal.toFixed(2)} withdrawal request sent via ${method}!</span>`;
+        document.getElementById('sb-payout-details').value = '';
+        refreshWallet();
+      } catch (e) {
+        st.innerHTML = `<span style="color:#dc2626;">${e.message}</span>`;
+      }
+    });
+  }
+
+  function injectChatGiftButton() {
+    const chatHeader = document.querySelector('#dashboard-chat h2, #chat-container h3, #chat-title');
+    if (!chatHeader || document.getElementById('sb-send-gift-btn')) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'sb-send-gift-btn';
+    btn.type = 'button';
+    btn.textContent = '🎁 Send $10 Gift';
+    btn.style.cssText = 'margin-left:10px;padding:6px 12px;border-radius:20px;border:none;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-size:13px;font-weight:700;cursor:pointer;';
+    chatHeader.parentNode.insertBefore(btn, chatHeader.nextSibling);
+
+    btn.addEventListener('click', async () => {
+      try {
+        const db = await getDb();
+        const { data: uData } = await db.auth.getUser();
+        const senderId = uData?.user?.id;
+        const receiverId = window._activeChatUserId || document.querySelector('[data-chat-user-id]')?.getAttribute('data-chat-user-id');
+        if (!senderId) { alert('Please sign in first.'); return; }
+        if (!receiverId) { alert('Open a match conversation first to send a gift!'); return; }
+
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+        const { data, error } = await db.rpc('send_gift_auto_split', {
+          p_sender_id: senderId, p_receiver_id: receiverId, p_coins_spent: 1000
+        });
+        if (error) throw error;
+        if (data?.success) {
+          alert('🎁 $10 Gift Sent!\n\n• You got 100 Cashback Coins ($1) back!\n• Creator earned $5.00!');
+          refreshWallet();
+        } else {
+          alert(data?.message || 'Insufficient coins (Need 1,000 Coins = $10)');
+        }
+      } catch (e) {
+        alert('Gift error: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🎁 Send $10 Gift';
+      }
+    });
+  }
+
+  async function refreshWallet() {
+    try {
+      const db = await getDb();
+      if (!db) return;
+      const { data: uData } = await db.auth.getUser();
+      const uid = uData?.user?.id;
+      if (!uid) return;
+      const w = await ensureWallet(db, uid);
+      const usdVal = `$${Number(w.withdrawable_usd || 0).toFixed(2)}`;
+      const cEl = document.getElementById('sb-wallet-coins');
+      const uEl = document.getElementById('sb-wallet-usd');
+      const mEl = document.getElementById('sb-modal-usd');
+      if (cEl) cEl.textContent = `${w.soul_coins} Coins`;
+      if (uEl) uEl.textContent = usdVal;
+      if (mEl) mEl.textContent = usdVal;
+    } catch (e) {}
+  }
+
+  setInterval(() => {
+    injectWalletUI();
+    injectChatGiftButton();
+  }, 1500);
+  setTimeout(refreshWallet, 2000);
+})();
