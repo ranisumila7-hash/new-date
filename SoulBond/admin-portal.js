@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   'use strict';
   if (window.location.pathname !== '/admin') return;
 
@@ -16,12 +16,12 @@
   document.body.appendChild(root);
   const pageSize = 25;
   const navigation = [
-    ['dashboard', 'Overview', 'Dashboard', 'â–¦'],
-    ['users', 'People', 'Users & Roles', 'â—Ž'],
-    ['verifications', 'People', 'Verifications', 'â—‡'],
-    ['matches', 'Moderation', 'Matches & Activity', 'â™¡'],
-    ['safety', 'Moderation', 'Safety & Reports', 'âš‘'],
-    ['deletions', 'Moderation', 'Deletion Requests', 'â–¤']
+    ['dashboard', 'Overview', 'Dashboard', '▦'],
+    ['users', 'People', 'Users & Roles', '◎'],
+    ['verifications', 'People', 'Verifications', '◇'],
+    ['matches', 'Moderation', 'Matches & Activity', '♡'],
+    ['safety', 'Moderation', 'Safety & Reports', '⚑'],
+    ['deletions', 'Moderation', 'Deletion Requests', '▤']
   ];
   const state = { view: 'dashboard', userFilter: 'all', search: '', safety: 'reports', pages: {} };
   let db;
@@ -87,10 +87,10 @@
   function page(key) { return state.pages[key] || 0; }
   function paging(element, key, rows) {
     const controls = node('div', 'admin-pagination');
-    controls.append(button('â† Previous', async () => { state.pages[key] = page(key) - 1; await render(); }, 'admin-button secondary'));
+    controls.append(button('← Previous', async () => { state.pages[key] = page(key) - 1; await render(); }, 'admin-button secondary'));
     controls.firstChild.disabled = page(key) === 0;
     controls.append(node('span', '', `Page ${page(key) + 1}`));
-    const next = button('Next â†’', async () => { state.pages[key] = page(key) + 1; await render(); }, 'admin-button secondary');
+    const next = button('Next →', async () => { state.pages[key] = page(key) + 1; await render(); }, 'admin-button secondary');
     next.disabled = rows.length < pageSize;
     controls.append(next);
     element.append(controls);
@@ -145,7 +145,7 @@
     return checked(await query).count;
   }
   async function signedPhoto(path, className, alt) {
-    if (!path) return node('div', `${className} admin-photo-placeholder`, 'â€”');
+    if (!path) return node('div', `${className} admin-photo-placeholder`, '—');
     const photo = checked(await db.storage.from('soulbond-profile-photos').createSignedUrl(path, 300));
     const image = node('img', className);
     image.alt = alt;
@@ -215,7 +215,7 @@
     const top = node('header', 'admin-topbar');
     const current = navigation.find(item => item[0] === state.view);
     top.append(node('div', 'admin-breadcrumb', `Workspace  /  ${current[2]}`),
-      node('span', 'admin-top-badge', 'â—  Admin portal'));
+      node('span', 'admin-top-badge', '●  Admin portal'));
     content = node('div', 'admin-content');
     message = node('div', 'admin-message');
     message.hidden = true;
@@ -227,7 +227,7 @@
     const heading = node('div', 'admin-page-heading');
     const text = node('div');
     text.append(node('div', 'admin-eyebrow', 'SOULBOND ADMIN'), node('h1', '', title), node('p', '', description));
-    heading.append(text, button('â†»  Refresh', render, 'admin-button secondary'));
+    heading.append(text, button('↻  Refresh', render, 'admin-button secondary'));
     content.append(heading);
   }
   function bar(label, value, total, color) {
@@ -252,11 +252,11 @@
     ]);
     const stats = node('div', 'admin-stats');
     [
-      ['Total users', total, 'â—Ž', 'View members', 'users', 'all'],
-      ['Verified', verified, 'âœ¦', 'View verified members', 'users', 'verified'],
-      ['Matches', matches, 'â™¡', 'View matches', 'matches'],
-      ['Pending verifications', pending, 'â—‡', 'Review requests', 'verifications'],
-      ['Open reports', reports, 'âš‘', 'Review reports', 'safety']
+      ['Total users', total, '◎', 'View members', 'users', 'all'],
+      ['Verified', verified, '✦', 'View verified members', 'users', 'verified'],
+      ['Matches', matches, '♡', 'View matches', 'matches'],
+      ['Pending verifications', pending, '◇', 'Review requests', 'verifications'],
+      ['Open reports', reports, '⚑', 'Review reports', 'safety']
     ].forEach(([label, value, icon, caption, view, filter]) => {
       const card = button('', async () => {
         state.view = view;
@@ -280,7 +280,7 @@
     const signups = section('Recent signups', 'The newest members of your community');
     if (!recent.length) empty(signups, 'No signups yet.');
     for (const user of recent) {
-      const item = row(user.name, `${user.gender} Â· Joined ${date(user.created_at)}`);
+      const item = row(user.name, `${user.gender} · Joined ${date(user.created_at)}`);
       item.prepend(await signedPhoto(user.photo_path, 'admin-avatar', ''));
       item.append(node('span', `admin-pill ${user.is_banned ? 'warning' : 'success'}`, user.is_banned ? 'Banned' : 'Active'));
       signups.append(item);
@@ -328,7 +328,7 @@
     };
     overlay.onclick = event => { if (event.target === overlay) close(); };
     const head = node('div', 'admin-drawer-head');
-    head.append(node('h2', '', 'Member profile'), button('âœ•', close, 'admin-icon-button'));
+    head.append(node('h2', '', 'Member profile'), button('✕', close, 'admin-icon-button'));
     drawer.append(head, drawerMessage, await signedPhoto(user.photo_path, 'admin-profile-photo', `Photo of ${user.name}`),
       node('h2', 'admin-profile-name', `${user.name}, ${user.age}`),
       node('p', 'admin-profile-id', user.id));
@@ -406,9 +406,9 @@
     const list = await loadUsers(state.userFilter, page('users') * pageSize, pageSize, state.search);
     if (!list.length) empty(panel, 'No members found.');
     for (const user of list) {
-      const item = row(`${user.name}, ${user.age}`, `${user.gender} Â· ${user.role} Â· Joined ${date(user.created_at)}`);
+      const item = row(`${user.name}, ${user.age}`, `${user.gender} · ${user.role} · Joined ${date(user.created_at)}`);
       item.prepend(await signedPhoto(user.photo_path, 'admin-avatar', ''));
-      if (user.verified) item.append(node('span', 'admin-pill verified', 'âœ¦ Verified'));
+      if (user.verified) item.append(node('span', 'admin-pill verified', '✦ Verified'));
       item.append(node('span', `admin-pill ${user.is_banned ? 'warning' : 'success'}`, user.is_banned ? 'Banned' : 'Active'));
       item.append(button('View profile', () => profileDrawer(user), 'admin-button secondary'));
       panel.append(item);
@@ -427,34 +427,8 @@
     if (!list.length) empty(panel, 'No pending requests.');
     for (const request of list) {
       const profile = checked(await db.from('sb_profiles').select('id,name,photo_path').eq('id', request.user_id).maybeSingle()).data;
-      const item = row(profile ? profile.name : request.user_id, `Requested ${date(request.created_at)} Â· ${request.user_id}`);
+      const item = row(profile ? profile.name : request.user_id, `Requested ${date(request.created_at)} · ${request.user_id}`);
       if (verification && profile) item.prepend(await signedPhoto(profile.photo_path, 'admin-request-photo', `Photo of ${profile.name}`));
-      if (verification) {
-        const { data: kycDocs } = await db.from('sb_verification_requests').select('*').eq('user_id', request.user_id).order('created_at', { ascending: false }).limit(1);
-        if (kycDocs && kycDocs.length) {
-          const k = kycDocs[0];
-          const kycWrap = node('div', 'admin-kyc-docs');
-          kycWrap.style.cssText = 'display:flex;gap:12px;align-items:center;margin:10px 0;flex-wrap:wrap;width:100%;';
-          const badge = node('span', '', `ID Type: ${k.id_type || 'ID'}`);
-          badge.style.cssText = 'background:#fdf0f3;color:#c94f68;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;';
-          kycWrap.append(badge);
-          if (k.id_document_url) {
-            const dImg = document.createElement('img');
-            dImg.src = k.id_document_url; dImg.alt = 'ID Document'; dImg.title = 'Click to view full ID';
-            dImg.style.cssText = 'width:84px;height:60px;object-fit:cover;border-radius:8px;border:1.5px solid #ddd;cursor:pointer;';
-            dImg.onclick = () => { const w = window.open(''); w.document.write('<img src="' + k.id_document_url + '" style="max-width:100%">'); };
-            kycWrap.append(dImg);
-          }
-          if (k.selfie_url) {
-            const sImg = document.createElement('img');
-            sImg.src = k.selfie_url; sImg.alt = 'Live Selfie'; sImg.title = 'Live Camera Selfie';
-            sImg.style.cssText = 'width:60px;height:60px;object-fit:cover;border-radius:50%;border:2px solid #23744a;cursor:pointer;';
-            sImg.onclick = () => { const w = window.open(''); w.document.write('<img src="' + k.selfie_url + '" style="max-width:100%">'); };
-            kycWrap.append(sImg);
-          }
-          item.append(kycWrap);
-        }
-      }
       item.append(button('Approve', async () => {
         if (!verification) return deleteAccount(request.user_id, request.id);
         if (!window.confirm('Approve this verification request?')) return;
@@ -481,7 +455,7 @@
     const byMatch = new Map(counts.map(item => [item.match_id, item.message_count]));
     if (!list.length) empty(panel, 'No matches yet.');
     for (const match of list) {
-      const item = row(`${match.user_1}  â†”  ${match.user_2}`, `Matched ${date(match.created_at)} Â· ${match.id}`);
+      const item = row(`${match.user_1}  ↔  ${match.user_2}`, `Matched ${date(match.created_at)} · ${match.id}`);
       item.append(node('span', 'admin-pill verified', `${byMatch.get(match.id) || 0} messages`));
       panel.append(item);
     }
@@ -506,7 +480,7 @@
     if (!list.length) empty(panel, reports ? 'No open reports.' : 'No blocks.');
     for (const entry of list) {
       if (reports) {
-        const item = row(entry.reason, `Reporter: ${entry.reporter_id} Â· Reported: ${entry.reported_id} Â· ${date(entry.created_at)}`);
+        const item = row(entry.reason, `Reporter: ${entry.reporter_id} · Reported: ${entry.reported_id} · ${date(entry.created_at)}`);
         for (const [label, status] of [['Resolve', 'resolved'], ['Dismiss', 'dismissed']]) {
           item.append(button(label, async () => {
             await updateOne('sb_reports', { status }, [['id', entry.id], ['status', 'open']]); await render();
@@ -515,7 +489,7 @@
         item.append(button('Ban reported', () => banReported(entry.reported_id), 'admin-button danger'));
         panel.append(item);
       } else {
-        const item = row('Blocked profile', `${entry.blocker_id} â†’ ${entry.blocked_id} Â· ${date(entry.created_at)}`);
+        const item = row('Blocked profile', `${entry.blocker_id} → ${entry.blocked_id} · ${date(entry.created_at)}`);
         item.append(button('Ban blocked user', () => banReported(entry.blocked_id), 'admin-button danger'));
         item.append(button('Remove block', async () => {
           if (!window.confirm('Remove this member-created block?')) return;
@@ -533,7 +507,7 @@
   async function render() {
     buildShell();
     const views = { dashboard, users, verifications: () => requests('verification'), matches, safety, deletions: () => requests('deletion') };
-    const loading = node('p', 'admin-loading', 'Loadingâ€¦');
+    const loading = node('p', 'admin-loading', 'Loading…');
     loading.setAttribute('role', 'status');
     content.append(loading);
     const buttons = navigationButtons;
@@ -563,8 +537,7 @@
   start();
 }());
 
-
-/* === ADMIN EARNINGS ($4 CUT), DEPOSITS, PAYOUTS & FREE COINS === */
+/* === ADMIN EARNINGS, DEPOSITS, PAYOUTS & FREE COINS === */
 (function initAdminPayoutsAndEarnings() {
   async function getAdminDb() {
     if (window._sbAdminDb) return window._sbAdminDb;
@@ -599,6 +572,7 @@
     await db.from('payout_requests').update({ status: 'paid' }).eq('id', id);
     document.getElementById('nav-payouts-earnings')?.click();
   };
+
   function injectAdminTab() {
     const nav = document.querySelector('aside nav, .admin-sidebar nav, nav');
     const content = document.querySelector('main, .admin-content');
@@ -639,8 +613,6 @@
                 <div style="font-size:26px;font-weight:700;color:#d97706;">$${totalCreatorUsd.toFixed(2)}</div>
               </div>
             </div>
-
-            <!-- SEND FREE COINS TO ANY USER -->
             <div style="padding:18px;background:#eff6ff;border:1px solid #93c5fd;border-radius:12px;margin-bottom:24px;">
               <h3 style="margin:0 0 10px;font-size:16px;color:#1e3a8a;">🎁 Send Free Bonus Coins to User</h3>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -648,12 +620,10 @@
                   <option value="">-- Select User --</option>
                   ${userOptions}
                 </select>
-                <input id="admin-free-coins" type="number" value="1000" min="1" placeholder="Coins (e.g. 1000)" style="flex:1;min-width:110px;padding:10px;border-radius:8px;border:1px solid #bfdbfe;" />
+                <input id="admin-free-coins" type="number" value="1000" min="1" style="flex:1;min-width:110px;padding:10px;border-radius:8px;border:1px solid #bfdbfe;" />
                 <button id="admin-send-free-btn" type="button" style="padding:10px 18px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;">+ Send Free Coins</button>
               </div>
             </div>
-
-            <!-- PENDING USDT DEPOSITS -->
             <h3>🪙 User USDT Deposit Requests</h3>
             <div style="display:flex;flex-direction:column;gap:10px;margin:10px 0 24px;">
         `;
@@ -709,18 +679,4 @@
   }
 
   setInterval(injectAdminTab, 1200);
-  setInterval(async () => {
-    try {
-      const btn = document.getElementById('nav-payouts-earnings');
-      if (!btn) return;
-      const db = await getAdminDb();
-      const [{ count: pCount }, { count: dCount }] = await Promise.all([
-        db.from('payout_requests').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
-        db.from('deposit_requests').select('*', { count: 'exact', head: true }).eq('status', 'pending')
-      ]);
-      const totalPending = (pCount || 0) + (dCount || 0);
-      btn.textContent = totalPending > 0 ? `💰 Earnings & Payouts (${totalPending})` : '💰 Earnings & Payouts';
-      btn.style.color = totalPending > 0 ? '#dc2626' : '';
-    } catch (e) {}
-  }, 5000);
 })();
