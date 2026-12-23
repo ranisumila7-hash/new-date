@@ -1651,11 +1651,10 @@
             <button type="button" onclick="window.goDepositStep(2)" style="border:none;background:none;color:#2563eb;font-size:13px;font-weight:600;cursor:pointer;padding:0;margin-bottom:10px;">← Change Network</button>
             <div style="text-align:center;padding:12px;background:#f9fafb;border-radius:12px;border:1px solid #e5e7eb;margin-bottom:12px;">
               <div id="sb-net-label" style="font-size:13px;font-weight:700;color:#111827;margin-bottom:8px;"></div>
-              <img id="sb-net-qr" src="" alt="QR Code" style="width:150px;height:150px;border-radius:10px;border:1px solid #d1d5db;background:#fff;padding:6px;" />
-              <div style="display:flex;gap:6px;margin-top:10px;">
-                <input id="sb-net-address" type="text" readonly style="flex:1;padding:8px;font-size:11px;border-radius:6px;border:1px solid #d1d5db;background:#fff;" />
-                <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('sb-net-address').value);alert('Address Copied!')" style="padding:8px 12px;border-radius:6px;border:none;background:#111827;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">Copy</button>
-              </div>
+              <img id="sb-net-qr" src="" alt="QR Code" style="width:160px;height:160px;margin:0 auto 10px;display:block;border-radius:10px;border:1px solid #d1d5db;background:#fff;padding:6px;" />
+              <div id="sb-net-address-text" style="word-break:break-all;font-family:monospace;font-size:12px;font-weight:700;color:#111827;background:#fff;padding:10px;border-radius:8px;border:1px solid #d1d5db;margin-bottom:8px;"></div>
+              <input id="sb-net-address" type="hidden" />
+              <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('sb-net-address').value);this.textContent='✓ Address Copied!';setTimeout(()=>this.textContent='📋 Copy Address',2000)" style="width:100%;padding:9px;border-radius:8px;border:none;background:#111827;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">📋 Copy Address</button>
             </div>
             <select id="sb-dep-pack" style="width:100%;padding:10px;border-radius:8px;border:1px solid #d1d5db;margin-bottom:8px;background:#fff;">
               <option value="1000|10">💎 1,000 Coins — $10.00 USDT</option>
@@ -1703,7 +1702,9 @@
       const info = USDT_OPTIONS[net];
       document.getElementById('sb-net-label').textContent = info.title;
       document.getElementById('sb-net-address').value = info.id;
-      document.getElementById('sb-net-qr').src = 'https://qrserver.com' + encodeURIComponent(info.id);
+      const txtEl = document.getElementById('sb-net-address-text');
+      if (txtEl) txtEl.textContent = info.id;
+      document.getElementById('sb-net-qr').src = 'https://quickchart.io' + encodeURIComponent(info.id);
       window.goDepositStep(3);
     };
   }
@@ -1853,3 +1854,4 @@
   }, 1500);
   setTimeout(refreshWallet, 2000);
 })();
+
