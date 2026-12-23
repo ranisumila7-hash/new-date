@@ -1600,267 +1600,113 @@
 })();
 
 
-/* === SOULBOND WALLET, SEPARATE DEPOSIT & WITHDRAW MODALS === */
+
+/* === SOULBOND WALLET, 3-STEP USDT DEPOSIT (TRC20 & BSC) & WITHDRAW === */
 (function initSoulBondWalletAndGifts() {
-  async function getDb() {
-    return typeof window.getSbClient === 'function' ? await window.getSbClient() : null;
-  }
-
-  async function ensureWallet(db, uid) {
-    let { data } = await db.from('wallets').select('soul_coins, withdrawable_usd').eq('user_id', uid).maybeSingle();
-    if (!data) {
-      const ins = await db.from('wallets').insert({ user_id: uid, soul_coins: 1000, withdrawable_usd: 0 }).select('soul_coins, withdrawable_usd').single();
-      data = ins.data;
-    }
-    return data || { soul_coins: 0, withdrawable_usd: 0 };
-  }
-
-  function injectModals() {
-    if (document.getElementById('sb-deposit-modal')) return;
-    const modalHtml = `
-      <div id="sb-deposit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;padding:16px;">
-        <div style="background:#fff;border-radius:16px;max-width:400px;width:100%;padding:22px;color:#111827;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-            <h3 style="margin:0;font-size:19px;">🪙 Deposit / Buy Gift Coins</h3>
-            <button type="button" onclick="document.getElementById('sb-deposit-modal').style.display='none'" style="border:none;background:#f3f4f6;border-radius:50%;width:30px;height:30px;cursor:pointer;">✕</button>
-          </div>
-          <p style="font-size:13px;color:#4b5563;margin:0 0 14px;">100 Coins = $1.00 USD. Get 10% cashback coins on every gift!</p>
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <button type="button" onclick="window.buySoulCoins(1000, 10)" style="padding:14px;border-radius:10px;border:1px solid #2563eb;background:#eff6ff;color:#1d4ed8;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;">
-              <span>💎 1,000 Gift Coins</span><span>$10.00 USD</span>
-            </button>
-            <button type="button" onclick="window.buySoulCoins(5000, 50)" style="padding:14px;border-radius:10px;border:1px solid #7c3aed;background:#f5f3ff;color:#6d28d9;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;">
-              <span>👑 5,000 Gift Coins</span><span>$50.00 USD</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div id="sb-withdraw-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;padding:16px;">
-        <div style="background:#fff;border-radius:16px;max-width:400px;width:100%;padding:22px;color:#111827;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-            <h3 style="margin:0;font-size:19px;">💸 Withdraw Creator Earnings</h3>
-            <button type="button" onclick="document.getElementById('sb-withdraw-modal').style.display='none'" style="border:none;background:#f3f4f6;border-radius:50%;width:30px;height:30px;cursor:pointer;">✕</button>
-          </div>
-          <div style="padding:12px;background:#ecfdf5;border-radius:10px;margin-bottom:14px;border:1px solid #a7f3d0;">
-            <div style="font-size:12px;color:#065f46;">Available to Withdraw (Min $10.00)</div>
-            <div id="sb-modal-usd" style="font-size:24px;font-weight:700;color:#059669;">$0.00</div>
-          </div>
-          <select id="sb-payout-method" style="width:100%;padding:10px;border-radius:8px;border:1px solid #d1d5db;margin-bottom:10px;background:#fff;">
-            <option value="Payoneer">Payoneer</option>
-            <option value="Wise">Wise</option>
-            <option value="USDT (TRC20)">USDT (TRC20)</option>
-          </select>
-          <input id="sb-payout-details" type="text" placeholder="Payoneer/Wise Email or USDT Address" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #d1d5db;margin-bottom:12px;" />
-          <button id="sb-withdraw-btn" type="button" style="width:100%;padding:12px;border-radius:8px;border:none;background:#059669;color:#fff;font-weight:700;cursor:pointer;">Confirm Withdraw ($10 Min)</button>
-          <div id="sb-wallet-status" style="margin-top:10px;font-size:13px;"></div>
-        </div>
-      </div>
-    `;
-    document.body.insertAdjacentHTML('beforeend', modalHtml);
-  }
-
-/* === SOULBOND WALLET, SEPARATE DEPOSIT & WITHDRAW MODALS === */
-(function initSoulBondWalletAndGifts() {
-  async function getDb() {
-    return typeof window.getSbClient === 'function' ? await window.getSbClient() : null;
-  }
-
-  async function ensureWallet(db, uid) {
-    let { data } = await db.from('wallets').select('soul_coins, withdrawable_usd').eq('user_id', uid).maybeSingle();
-    if (!data) {
-      const ins = await db.from('wallets').insert({ user_id: uid, soul_coins: 1000, withdrawable_usd: 0 }).select('soul_coins, withdrawable_usd').single();
-      data = ins.data;
-    }
-    return data || { soul_coins: 0, withdrawable_usd: 0 };
-  }
-
-  function injectModals() {
-    if (document.getElementById('sb-deposit-modal')) return;
-    const modalHtml = `
-      <div id="sb-deposit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;padding:16px;">
-        <div style="background:#fff;border-radius:16px;max-width:400px;width:100%;padding:22px;color:#111827;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-            <h3 style="margin:0;font-size:19px;">🪙 Deposit / Buy Gift Coins</h3>
-            <button type="button" onclick="document.getElementById('sb-deposit-modal').style.display='none'" style="border:none;background:#f3f4f6;border-radius:50%;width:30px;height:30px;cursor:pointer;">✕</button>
-          </div>
-          <p style="font-size:13px;color:#4b5563;margin:0 0 14px;">100 Coins = $1.00 USD. Get 10% cashback coins on every gift!</p>
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <button type="button" onclick="window.buySoulCoins(1000, 10)" style="padding:14px;border-radius:10px;border:1px solid #2563eb;background:#eff6ff;color:#1d4ed8;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;">
-              <span>💎 1,000 Gift Coins</span><span>$10.00 USD</span>
-            </button>
-            <button type="button" onclick="window.buySoulCoins(5000, 50)" style="padding:14px;border-radius:10px;border:1px solid #7c3aed;background:#f5f3ff;color:#6d28d9;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;">
-              <span>👑 5,000 Gift Coins</span><span>$50.00 USD</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div id="sb-withdraw-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;padding:16px;">
-        <div style="background:#fff;border-radius:16px;max-width:400px;width:100%;padding:22px;color:#111827;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-            <h3 style="margin:0;font-size:19px;">💸 Withdraw Creator Earnings</h3>
-            <button type="button" onclick="document.getElementById('sb-withdraw-modal').style.display='none'" style="border:none;background:#f3f4f6;border-radius:50%;width:30px;height:30px;cursor:pointer;">✕</button>
-          </div>
-          <div style="padding:12px;background:#ecfdf5;border-radius:10px;margin-bottom:14px;border:1px solid #a7f3d0;">
-            <div style="font-size:12px;color:#065f46;">Available to Withdraw (Min $10.00)</div>
-            <div id="sb-modal-usd" style="font-size:24px;font-weight:700;color:#059669;">$0.00</div>
-          </div>
-          <select id="sb-payout-method" style="width:100%;padding:10px;border-radius:8px;border:1px solid #d1d5db;margin-bottom:10px;background:#fff;">
-            <option value="Payoneer">Payoneer</option>
-            <option value="Wise">Wise</option>
-            <option value="USDT (TRC20)">USDT (TRC20)</option>
-          </select>
-          <input id="sb-payout-details" type="text" placeholder="Payoneer/Wise Email or USDT Address" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #d1d5db;margin-bottom:12px;" />
-          <button id="sb-withdraw-btn" type="button" style="width:100%;padding:12px;border-radius:8px;border:none;background:#059669;color:#fff;font-weight:700;cursor:pointer;">Confirm Withdraw ($10 Min)</button>
-          <div id="sb-wallet-status" style="margin-top:10px;font-size:13px;"></div>
-        </div>
-      </div>
-    `;
-    document.body.insertAdjacentHTML('beforeend', modalHtml);
-  }
-  function injectWalletUI() {
-    injectModals();
-    const profileSection = document.querySelector('#dashboard-profile');
-    if (!profileSection || document.getElementById('sb-creator-wallet-box')) return;
-
-    const box = document.createElement('div');
-    box.id = 'sb-creator-wallet-box';
-    box.style.cssText = 'margin:18px 0;padding:16px;border-radius:14px;background:linear-gradient(135deg,#fff9eb,#f0fdf4);border:1px solid #d1fae5;box-shadow:0 4px 14px rgba(0,0,0,0.05);';
-    box.innerHTML = `
-      <h3 style="margin:0 0 10px;font-size:17px;color:#111827;">💰 My SoulBond Wallet</h3>
-      <div style="display:flex;gap:10px;margin-bottom:12px;">
-        <div style="flex:1;padding:10px;background:#fff;border-radius:10px;border:1px solid #fde68a;">
-          <div style="font-size:11px;color:#6b7280;">Gift Coins</div>
-          <div id="sb-wallet-coins" style="font-size:19px;font-weight:700;color:#d97706;">Loading...</div>
-        </div>
-        <div style="flex:1;padding:10px;background:#fff;border-radius:10px;border:1px solid #a7f3d0;">
-          <div style="font-size:11px;color:#6b7280;">Creator Balance</div>
-          <div id="sb-wallet-usd" style="font-size:19px;font-weight:700;color:#059669;">$0.00</div>
-        </div>
-      </div>
-      <div style="display:flex;gap:10px;">
-        <button type="button" onclick="document.getElementById('sb-deposit-modal').style.display='flex'" style="flex:1;padding:11px;border-radius:10px;border:none;background:#2563eb;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">🪙 Deposit</button>
-        <button type="button" onclick="document.getElementById('sb-withdraw-modal').style.display='flex'" style="flex:1;padding:11px;border-radius:10px;border:none;background:#059669;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">💸 Withdraw</button>
-      </div>
-    `;
-    profileSection.insertBefore(box, profileSection.children[2] || null);
-
-    document.getElementById('sb-withdraw-btn').addEventListener('click', async () => {
-      const st = document.getElementById('sb-wallet-status');
-      const method = document.getElementById('sb-payout-method').value;
-      const details = document.getElementById('sb-payout-details').value.trim();
-      try {
-        const db = await getDb();
-        const { data: uData } = await db.auth.getUser();
-        const uid = uData?.user?.id;
-        if (!uid) return;
-        const w = await ensureWallet(db, uid);
-        const bal = Number(w.withdrawable_usd || 0);
-        if (bal < 10) {
-          st.innerHTML = '<span style="color:#dc2626;">Minimum $10.00 balance required to withdraw.</span>';
-          return;
-        }
-        if (!details) {
-          st.innerHTML = '<span style="color:#dc2626;">Please enter your payment email or wallet address.</span>';
-          return;
-        }
-        const { error } = await db.from('payout_requests').insert({
-          user_id: uid, amount_usd: bal, payout_method: method, payout_details: details
-        });
-        if (error) throw error;
-        await db.from('wallets').update({ withdrawable_usd: 0 }).eq('user_id', uid);
-        st.innerHTML = `<span style="color:#059669;">✓ $${bal.toFixed(2)} withdrawal request sent via ${method}!</span>`;
-        document.getElementById('sb-payout-details').value = '';
-        refreshWallet();
-      } catch (e) {
-        st.innerHTML = `<span style="color:#dc2626;">${e.message}</span>`;
-      }
-    });
-  }
-
-  window.buySoulCoins = async function(coinsToAdd, usdPrice) {
-    try {
-      const db = await getDb();
-      const { data: uData } = await db.auth.getUser();
-      const uid = uData?.user?.id;
-      if (!uid) { alert('Please sign in first.'); return; }
-      const w = await ensureWallet(db, uid);
-      const newTotal = Number(w.soul_coins || 0) + coinsToAdd;
-      await db.from('wallets').update({ soul_coins: newTotal }).eq('user_id', uid);
-      alert(`✓ ${coinsToAdd} Coins ($${usdPrice}) deposited to your wallet!`);
-      document.getElementById('sb-deposit-modal').style.display = 'none';
-      refreshWallet();
-    } catch (e) {
-      alert('Deposit error: ' + e.message);
-    }
+  const USDT_OPTIONS = {
+    'USDT (TRC20)': { id: 'TJx1XLB6CGRx8V8inPUDLhxtfHHaxeLJk8', title: 'USDT TRC20 (Tron Network)' },
+    'USDT (BSC)': { id: '0x71854d8b9ddcefc89fde3b5a59bd1c6fa42c1077', title: 'USDT BSC (BNB Smart Chain BEP20)' }
   };
 
-  function injectChatGiftButton() {
-    const chatHeader = document.querySelector('#dashboard-chat h2, #chat-container h3, #chat-title');
-    if (!chatHeader || document.getElementById('sb-send-gift-btn')) return;
-
-    const btn = document.createElement('button');
-    btn.id = 'sb-send-gift-btn';
-    btn.type = 'button';
-    btn.textContent = '🎁 Send $10 Gift';
-    btn.style.cssText = 'margin-left:10px;padding:6px 12px;border-radius:20px;border:none;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-size:13px;font-weight:700;cursor:pointer;';
-    chatHeader.parentNode.insertBefore(btn, chatHeader.nextSibling);
-
-    btn.addEventListener('click', async () => {
-      try {
-        const db = await getDb();
-        const { data: uData } = await db.auth.getUser();
-        const senderId = uData?.user?.id;
-        const receiverId = window._activeChatUserId || document.querySelector('[data-chat-user-id]')?.getAttribute('data-chat-user-id');
-        if (!senderId) { alert('Please sign in first.'); return; }
-        if (!receiverId) { alert('Open a match conversation first to send a gift!'); return; }
-
-        btn.disabled = true;
-        btn.textContent = 'Sending...';
-        const { data, error } = await db.rpc('send_gift_auto_split', {
-          p_sender_id: senderId, p_receiver_id: receiverId, p_coins_spent: 1000
-        });
-        if (error) throw error;
-        if (data?.success) {
-          alert('🎁 $10 Gift Sent!\n\n• You got 100 Cashback Coins ($1) back!\n• Creator earned $5.00!');
-          refreshWallet();
-        } else {
-          alert(data?.message || 'Insufficient coins (Need 1,000 Coins = $10)');
-        }
-      } catch (e) {
-        alert('Gift error: ' + e.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '🎁 Send $10 Gift';
-      }
-    });
+  async function getDb() {
+    return typeof window.getSbClient === 'function' ? await window.getSbClient() : null;
   }
 
-  async function refreshWallet() {
-    try {
-      const db = await getDb();
-      if (!db) return;
-      const { data: uData } = await db.auth.getUser();
-      const uid = uData?.user?.id;
-      if (!uid) return;
-      const w = await ensureWallet(db, uid);
-      const usdVal = `$${Number(w.withdrawable_usd || 0).toFixed(2)}`;
-      const cEl = document.getElementById('sb-wallet-coins');
-      const uEl = document.getElementById('sb-wallet-usd');
-      const mEl = document.getElementById('sb-modal-usd');
-      if (cEl) cEl.textContent = `${w.soul_coins} Coins`;
-      if (uEl) uEl.textContent = usdVal;
-      if (mEl) mEl.textContent = usdVal;
-    } catch (e) {}
+  async function ensureWallet(db, uid) {
+    let { data } = await db.from('wallets').select('soul_coins, withdrawable_usd').eq('user_id', uid).maybeSingle();
+    if (!data) {
+      const ins = await db.from('wallets').insert({ user_id: uid, soul_coins: 1000, withdrawable_usd: 0 }).select('soul_coins, withdrawable_usd').single();
+      data = ins.data;
+    }
+    return data || { soul_coins: 0, withdrawable_usd: 0 };
   }
+  function injectModals() {
+    if (document.getElementById('sb-deposit-modal')) return;
+    const modalHtml = `
+      <div id="sb-deposit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+        <div style="background:#fff;border-radius:18px;max-width:400px;width:100%;padding:22px;color:#111827;box-shadow:0 12px 32px rgba(0,0,0,0.3);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h3 style="margin:0;font-size:19px;">🪙 Deposit Funds</h3>
+            <button type="button" onclick="window.resetDepositModal();document.getElementById('sb-deposit-modal').style.display='none'" style="border:none;background:#f3f4f6;border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer;">✕</button>
+          </div>
+          <div id="sb-dep-step-1">
+            <p style="font-size:13px;color:#6b7280;margin:0 0 14px;">Choose your deposit method to add Gift Coins (100 Coins = $1):</p>
+            <button type="button" onclick="window.goDepositStep(2)" style="width:100%;padding:16px;border-radius:12px;border:2px solid #10b981;background:#ecfdf5;color:#065f46;font-weight:700;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
+              <span>💵 USDT Deposit</span><span>→</span>
+            </button>
+          </div>
+          <div id="sb-dep-step-2" style="display:none;">
+            <button type="button" onclick="window.goDepositStep(1)" style="border:none;background:none;color:#2563eb;font-size:13px;font-weight:600;cursor:pointer;padding:0;margin-bottom:12px;">← Back</button>
+            <p style="font-size:13px;color:#6b7280;margin:0 0 12px;">Select USDT Payment Network:</p>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <button type="button" onclick="window.selectUsdtNetwork('USDT (TRC20)')" style="padding:14px;border-radius:12px;border:1px solid #10b981;background:#ecfdf5;color:#065f46;font-weight:700;font-size:15px;cursor:pointer;display:flex;justify-content:space-between;">
+                <span>🟢 USDT (TRC20)</span><span>Tron →</span>
+              </button>
+              <button type="button" onclick="window.selectUsdtNetwork('USDT (BSC)')" style="padding:14px;border-radius:12px;border:1px solid #f59e0b;background:#fffbeb;color:#92400e;font-weight:700;font-size:15px;cursor:pointer;display:flex;justify-content:space-between;">
+                <span>🟠 USDT (BSC / BEP20)</span><span>BNB →</span>
+              </button>
+            </div>
+          </div>
+          <div id="sb-dep-step-3" style="display:none;">
+            <button type="button" onclick="window.goDepositStep(2)" style="border:none;background:none;color:#2563eb;font-size:13px;font-weight:600;cursor:pointer;padding:0;margin-bottom:10px;">← Change Network</button>
+            <div style="text-align:center;padding:12px;background:#f9fafb;border-radius:12px;border:1px solid #e5e7eb;margin-bottom:12px;">
+              <div id="sb-net-label" style="font-size:13px;font-weight:700;color:#111827;margin-bottom:8px;"></div>
+              <img id="sb-net-qr" src="" alt="QR Code" style="width:150px;height:150px;border-radius:10px;border:1px solid #d1d5db;background:#fff;padding:6px;" />
+              <div style="display:flex;gap:6px;margin-top:10px;">
+                <input id="sb-net-address" type="text" readonly style="flex:1;padding:8px;font-size:11px;border-radius:6px;border:1px solid #d1d5db;background:#fff;" />
+                <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('sb-net-address').value);alert('Address Copied!')" style="padding:8px 12px;border-radius:6px;border:none;background:#111827;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">Copy</button>
+              </div>
+            </div>
+            <select id="sb-dep-pack" style="width:100%;padding:10px;border-radius:8px;border:1px solid #d1d5db;margin-bottom:8px;background:#fff;">
+              <option value="1000|10">💎 1,000 Coins — $10.00 USDT</option>
+              <option value="5000|50">👑 5,000 Coins — $50.00 USDT</option>
+            </select>
+            <input id="sb-dep-txid" type="text" placeholder="Paste Transaction ID (TxID / Hash)" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #d1d5db;margin-bottom:10px;" />
+            <button id="sb-submit-dep-btn" type="button" style="width:100%;padding:12px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">Submit Deposit</button>
+            <div id="sb-dep-status" style="margin-top:8px;font-size:12px;"></div>
+          </div>
+        </div>
+      </div>
+      <div id="sb-withdraw-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+        <div style="background:#fff;border-radius:16px;max-width:400px;width:100%;padding:22px;color:#111827;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h3 style="margin:0;font-size:19px;">💸 Withdraw Creator Earnings</h3>
+            <button type="button" onclick="document.getElementById('sb-withdraw-modal').style.display='none'" style="border:none;background:#f3f4f6;border-radius:50%;width:30px;height:30px;cursor:pointer;">✕</button>
+          </div>
+          <div style="padding:12px;background:#ecfdf5;border-radius:10px;margin-bottom:14px;border:1px solid #a7f3d0;">
+            <div style="font-size:12px;color:#065f46;">Available to Withdraw (Min $10.00)</div>
+            <div id="sb-modal-usd" style="font-size:24px;font-weight:700;color:#059669;">$0.00</div>
+          </div>
+          <select id="sb-payout-method" style="width:100%;padding:10px;border-radius:8px;border:1px solid #d1d5db;margin-bottom:10px;background:#fff;">
+            <option value="USDT (TRC20)">USDT (TRC20)</option>
+            <option value="USDT (BSC)">USDT (BSC / BEP20)</option>
+            <option value="Payoneer">Payoneer</option>
+            <option value="Wise">Wise</option>
+          </select>
+          <input id="sb-payout-details" type="text" placeholder="Enter Wallet Address or Email" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #d1d5db;margin-bottom:12px;" />
+          <button id="sb-withdraw-btn" type="button" style="width:100%;padding:12px;border-radius:8px;border:none;background:#059669;color:#fff;font-weight:700;cursor:pointer;">Confirm Withdraw ($10 Min)</button>
+          <div id="sb-wallet-status" style="margin-top:10px;font-size:13px;"></div>
+        </div>
+      </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
 
-  setInterval(() => {
-    injectWalletUI();
-    injectChatGiftButton();
-  }, 1500);
-  setTimeout(refreshWallet, 2000);
-})();
+    window._selectedUsdtNet = 'USDT (TRC20)';
+    window.goDepositStep = function(step) {
+      document.getElementById('sb-dep-step-1').style.display = step === 1 ? 'block' : 'none';
+      document.getElementById('sb-dep-step-2').style.display = step === 2 ? 'block' : 'none';
+      document.getElementById('sb-dep-step-3').style.display = step === 3 ? 'block' : 'none';
+    };
+    window.resetDepositModal = function() { window.goDepositStep(1); };
+    window.selectUsdtNetwork = function(net) {
+      window._selectedUsdtNet = net;
+      const info = USDT_OPTIONS[net];
+      document.getElementById('sb-net-label').textContent = info.title;
+      document.getElementById('sb-net-address').value = info.id;
+      document.getElementById('sb-net-qr').src = 'https://qrserver.com' + encodeURIComponent(info.id);
+      window.goDepositStep(3);
+    };
+  }
   function injectWalletUI() {
     injectModals();
     const profileSection = document.querySelector('#dashboard-profile');
@@ -1888,6 +1734,27 @@
     `;
     profileSection.insertBefore(box, profileSection.children[2] || null);
 
+    document.getElementById('sb-submit-dep-btn').addEventListener('click', async () => {
+      const st = document.getElementById('sb-dep-status');
+      const txId = document.getElementById('sb-dep-txid').value.trim();
+      const [coins, usd] = document.getElementById('sb-dep-pack').value.split('|').map(Number);
+      if (!txId) { st.innerHTML = '<span style="color:#dc2626;">Please paste your Transaction ID (TxID).</span>'; return; }
+      try {
+        const db = await getDb();
+        const { data: uData } = await db.auth.getUser();
+        const uid = uData?.user?.id;
+        if (!uid) return;
+        const { error } = await db.from('deposit_requests').insert({
+          user_id: uid, coins_amount: coins, amount_usd: usd, payment_network: window._selectedUsdtNet, tx_id: txId
+        });
+        if (error) throw error;
+        st.innerHTML = '<span style="color:#059669;">✓ Deposit submitted! Coins will be added after verification.</span>';
+        document.getElementById('sb-dep-txid').value = '';
+      } catch (e) {
+        st.innerHTML = `<span style="color:#dc2626;">${e.message}</span>`;
+      }
+    });
+
     document.getElementById('sb-withdraw-btn').addEventListener('click', async () => {
       const st = document.getElementById('sb-wallet-status');
       const method = document.getElementById('sb-payout-method').value;
@@ -1904,7 +1771,7 @@
           return;
         }
         if (!details) {
-          st.innerHTML = '<span style="color:#dc2626;">Please enter your payment email or wallet address.</span>';
+          st.innerHTML = '<span style="color:#dc2626;">Please enter your wallet address or email.</span>';
           return;
         }
         const { error } = await db.from('payout_requests').insert({
