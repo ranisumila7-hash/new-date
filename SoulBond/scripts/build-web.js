@@ -5,6 +5,8 @@ const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'dist');
 const files = [
   ['COMPREHENSIVE_APP.html', 'index.html'],
+  ['favicon.svg', 'favicon.svg'],
+  ['favicon.png', 'favicon.png'],
   ['web-dashboard.js', 'web-dashboard.js'],
   ['web-dashboard.css', 'web-dashboard.css'],
   ['admin-portal.js', 'admin-portal.js'],
@@ -17,3 +19,4 @@ for (const [source, destination] of files) {
   fs.copyFileSync(path.join(root, source), path.join(output, destination));
   console.log(`Built ${destination}`);
 }
+

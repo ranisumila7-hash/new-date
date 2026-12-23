@@ -373,3 +373,657 @@ body.member-view button:focus-visible, body.member-view input:focus-visible, bod
     .discovery-radar { animation: none; }
     body.member-view *, body.member-view *::before, body.member-view *::after { transition-duration: 0s !important; scroll-behavior: auto !important; }
 }
+
+/* === PREMIUM BRAND UPGRADE === */
+body.member-view {
+    background: radial-gradient(circle at top center, #fdf1f4 0%, #f7ecee 55%, #efe2e6 100%) !important;
+    min-height: 100vh;
+}
+body.member-view .dashboard-shell,
+body.member-view .setup-shell {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(201, 79, 104, 0.14);
+    box-shadow: 0 24px 60px rgba(62, 32, 48, 0.12);
+    border-radius: 28px;
+    margin-top: 18px;
+    margin-bottom: 18px;
+}
+.dashboard-brand {
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.discovery-card {
+    border: 1px solid rgba(201, 79, 104, 0.15);
+    box-shadow: 0 20px 50px rgba(70, 49, 78, 0.16);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.discovery-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 26px 60px rgba(201, 79, 104, 0.2);
+}
+
+/* === MODERN TINDER/BUMBLE STYLE APP REDESIGN === */
+body, button, input, select, textarea {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+
+body.member-view {
+    background: linear-gradient(135deg, #fff5f7 0%, #fce7ec 45%, #f3e8f0 100%) !important;
+    min-height: 100vh;
+}
+
+body.member-view.dark-theme {
+    background: radial-gradient(circle at top, #1f1624 0%, #120d16 100%) !important;
+}
+
+body.member-view .dashboard-shell,
+body.member-view .setup-shell {
+    max-width: 540px !important;
+    margin: 20px auto !important;
+    padding: 22px 22px 115px !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    border-radius: 32px !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    box-shadow: 0 25px 70px rgba(45, 24, 42, 0.14) !important;
+}
+
+body.member-view.dark-theme .dashboard-shell,
+body.member-view.dark-theme .setup-shell {
+    background: rgba(28, 21, 34, 0.96) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.55) !important;
+}
+
+.setup-header h1, .dash-heading h1 {
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.03em !important;
+    font-size: clamp(26px, 4vw, 34px) !important;
+}
+
+/* Full-Bleed Tinder/Bumble Style Swipe Card */
+.discovery-card {
+    max-width: 100% !important;
+    border-radius: 26px !important;
+    overflow: hidden !important;
+    background: #141018 !important;
+    box-shadow: 0 20px 50px rgba(34, 18, 32, 0.22) !important;
+    border: none !important;
+}
+
+.discovery-photo {
+    position: relative !important;
+    width: 100% !important;
+    height: 470px !important;
+    overflow: hidden !important;
+}
+
+.discovery-photo img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    transition: transform 0.4s ease !important;
+}
+
+.discovery-card:hover .discovery-photo img {
+    transform: scale(1.03) !important;
+}
+
+.discovery-photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(15, 10, 20, 0.94) 0%, rgba(15, 10, 20, 0.45) 42%, transparent 72%);
+    pointer-events: none;
+}
+
+.discovery-info {
+    position: absolute !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 2 !important;
+    padding: 24px 22px 20px !important;
+    color: #ffffff !important;
+    background: transparent !important;
+}
+
+.discovery-info h2 {
+    color: #ffffff !important;
+    font-size: 1.65rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em !important;
+    margin-bottom: 6px !important;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.4);
+}
+
+.discovery-info p {
+    color: rgba(255, 255, 255, 0.88) !important;
+    font-size: 0.95rem !important;
+    margin-bottom: 12px !important;
+}
+
+.discovery-tags {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+}
+
+.discovery-tag {
+    background: rgba(255, 255, 255, 0.18) !important;
+    backdrop-filter: blur(10px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    color: #ffffff !important;
+    padding: 6px 12px !important;
+    border-radius: 999px !important;
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+}
+
+/* Circular Floating Swipe Buttons */
+.swipe-actions {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 20px !important;
+    padding: 18px 20px 22px !important;
+    background: #ffffff !important;
+}
+
+body.member-view.dark-theme .swipe-actions {
+    background: #231a2b !important;
+}
+
+.swipe-action {
+    width: 62px !important;
+    height: 62px !important;
+    border-radius: 50% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 1.55rem !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12) !important;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease !important;
+}
+
+.swipe-action:hover:not(:disabled) {
+    transform: scale(1.12) !important;
+}
+
+.action-rewind {
+    width: 48px !important;
+    height: 48px !important;
+    font-size: 1.2rem !important;
+    background: #f5f2f7 !important;
+    color: #d99b26 !important;
+}
+
+.action-pass {
+    background: #ffffff !important;
+    color: #ff4458 !important;
+    border: 1.5px solid #ffe0e4 !important;
+}
+
+.action-like {
+    background: linear-gradient(135deg, #ff4b72 0%, #c94f68 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 12px 28px rgba(225, 67, 102, 0.38) !important;
+}
+
+/* Floating Glass Bottom Nav */
+.bottom-nav, nav.mobile-nav {
+    border-radius: 24px !important;
+    box-shadow: 0 12px 35px rgba(34, 18, 32, 0.14) !important;
+    backdrop-filter: blur(16px) !important;
+}
+/* === CLEAN HEADER & DROPDOWN FIX === */
+.dashboard-header {
+    padding: 8px 4px 16px !important;
+    gap: 8px !important;
+}
+.dashboard-header .language-switch {
+    min-width: 78px !important;
+    padding: 6px 10px !important;
+    font-size: 0.85rem !important;
+}
+#dashboard-greeting {
+    font-size: 0.85rem !important;
+    white-space: nowrap !important;
+}
+/* Sirf Discover tab par top brand header dikhayein, baaki tabs par clean view */
+.dashboard-shell:not([data-active-tab="discover"]) .dashboard-header {
+    display: none !important;
+}
+/* === MODERN CIRCULAR PROFILE & UPLOAD PHOTO DESIGN === */
+.profile-summary {
+    position: relative !important;
+    padding: 30px 22px !important;
+    border-radius: 26px !important;
+    background: linear-gradient(180deg, #fff8fa 0%, #ffffff 100%) !important;
+    border: 1px solid rgba(201, 79, 104, 0.16) !important;
+    box-shadow: 0 14px 35px rgba(70, 49, 78, 0.08) !important;
+}
+
+body.member-view.dark-theme .profile-summary {
+    background: linear-gradient(180deg, #281d30 0%, #1c1522 100%) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.profile-summary img {
+    width: 126px !important;
+    height: 126px !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+    object-position: center top !important;
+    padding: 4px !important;
+    background: linear-gradient(135deg, #ff4b72 0%, #c94f68 100%) !important;
+    box-shadow: 0 12px 28px rgba(201, 79, 104, 0.28) !important;
+    margin: 0 auto 14px !important;
+    display: block !important;
+}
+
+.profile-summary h2 {
+    font-size: 1.5rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em !important;
+    margin: 8px 0 6px !important;
+}
+
+/* Photo Upload Box (Create / Edit Profile) */
+.photo-upload {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    padding: 20px !important;
+    border: 2px dashed rgba(201, 79, 104, 0.35) !important;
+    border-radius: 22px !important;
+    background: #fff9fb !important;
+    gap: 14px !important;
+}
+
+body.member-view.dark-theme .photo-upload {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-color: rgba(255, 107, 138, 0.35) !important;
+}
+
+.photo-upload img {
+    width: 112px !important;
+    height: 112px !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+    object-position: center top !important;
+    padding: 3px !important;
+    background: linear-gradient(135deg, #ff4b72 0%, #c94f68 100%) !important;
+    box-shadow: 0 10px 24px rgba(201, 79, 104, 0.24) !important;
+}
+
+.photo-upload input[type="file"] {
+    max-width: 280px !important;
+    padding: 10px !important;
+    border-radius: 12px !important;
+    font-size: 0.88rem !important;
+    cursor: pointer !important;
+}
+/* === SINGLE-LINE PROFILE MENU ROWS & CLEAN HEADER === */
+.dashboard-shell:not([data-active-tab="discover"]) .dashboard-header {
+    display: none !important;
+}
+.dashboard-header .language-switch {
+    min-width: 78px !important;
+    padding: 6px 10px !important;
+}
+
+details.profile-menu-item {
+    background: #ffffff !important;
+    border: 1px solid #eee5e7 !important;
+    border-radius: 16px !important;
+    margin: 10px 0 !important;
+    overflow: hidden !important;
+    box-shadow: 0 4px 14px rgba(70, 49, 78, 0.04) !important;
+}
+
+body.member-view.dark-theme details.profile-menu-item {
+    background: #231a2b !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+details.profile-menu-item summary {
+    list-style: none !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: 16px 18px !important;
+    font-weight: 700 !important;
+    font-size: 0.96rem !important;
+    cursor: pointer !important;
+    user-select: none !important;
+}
+
+details.profile-menu-item summary::-webkit-details-marker {
+    display: none !important;
+}
+
+details.profile-menu-item .menu-icon {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+    background: #fdf0f3 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 1rem !important;
+}
+
+details.profile-menu-item .menu-arrow {
+    margin-left: auto !important;
+    font-size: 1.35rem !important;
+    color: #9e93a6 !important;
+    transition: transform 0.2s ease !important;
+}
+
+details.profile-menu-item[open] .menu-arrow {
+    transform: rotate(90deg) !important;
+    color: #c94f68 !important;
+}
+
+details.profile-menu-item .profile-menu-body {
+    padding: 4px 18px 18px !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+}
+/* === MOMENTS SOCIAL FEED STYLES === */
+.moment-composer, .moment-card { background: #ffffff; border: 1px solid #eee5e7; border-radius: 22px; padding: 18px; margin-bottom: 18px; box-shadow: 0 10px 28px rgba(70, 49, 78, 0.06); }
+body.member-view.dark-theme .moment-composer, body.member-view.dark-theme .moment-card { background: #231a2b; border-color: rgba(255,255,255,0.08); }
+.moment-composer textarea { margin: 0 0 10px !important; border-radius: 14px !important; resize: none; }
+.moment-composer-actions { display: flex; align-items: center; gap: 10px; }
+.moment-photo-btn { background: #fdf0f3; color: #c94f68; padding: 9px 14px; border-radius: 12px; font-size: 0.86rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.moment-file-name { font-size: 0.8rem; color: #756c7c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.moment-submit-btn { width: auto !important; margin: 0 0 0 auto !important; padding: 9px 18px !important; border-radius: 12px !important; font-size: 0.88rem !important; }
+.moment-preview, .moment-image { width: 100%; max-height: 340px; object-fit: cover; border-radius: 16px; margin: 12px 0; }
+.moment-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.moment-header img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid #c94f68; }
+.moment-header strong { display: block; font-size: 0.96rem; }
+.moment-header small { color: #8b8194; font-size: 0.8rem; }
+.moment-caption { margin-bottom: 10px; line-height: 1.5; font-size: 0.95rem; }
+.moment-actions { display: flex; gap: 10px; padding-top: 8px; border-top: 1px solid #f2eaec; }
+.moment-act-btn { width: auto !important; margin: 0 !important; padding: 8px 14px !important; background: #f7f2f4 !important; color: #4a3f54 !important; border-radius: 999px !important; font-size: 0.86rem !important; font-weight: 700 !important; }
+.moment-act-btn.liked { background: #ffe6ec !important; color: #d9385a !important; }
+.moment-comments { margin-top: 12px; }
+.moment-comment { background: #faf6f7; padding: 8px 12px; border-radius: 10px; font-size: 0.86rem; margin-bottom: 6px; }
+body.member-view.dark-theme .moment-comment { background: rgba(255,255,255,0.05); }
+.moment-comment-form { display: flex; gap: 8px; margin-top: 8px; }
+.moment-comment-form input { margin: 0 !important; padding: 9px 12px !important; font-size: 0.86rem !important; border-radius: 10px !important; }
+.moment-comment-form button { width: auto !important; margin: 0 !important; padding: 9px 14px !important; font-size: 0.85rem !important; }
+/* === 5-TAB SINGLE ROW NAV & MOMENTS VISIBILITY FIX === */
+.bottom-nav, nav.mobile-nav {
+    display: grid !important;
+    grid-template-columns: repeat(5, 1fr) !important;
+    gap: 2px !important;
+    padding: 8px 6px !important;
+}
+.bottom-nav button, nav.mobile-nav button {
+    padding: 6px 2px !important;
+    font-size: 0.72rem !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+}
+.dashboard-shell[data-active-tab="moments"] #dash-moments {
+    display: block !important;
+}
+/* === 4-TAB NAV & CHAT NOTIFICATION BELL === */
+.bottom-nav, nav.mobile-nav {
+    grid-template-columns: repeat(4, 1fr) !important;
+}
+.matches-top-bar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+}
+.notif-bell-btn {
+    position: relative !important;
+    width: 44px !important;
+    height: 44px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    background: #fdf0f3 !important;
+    color: #c94f68 !important;
+    font-size: 1.2rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 1px solid rgba(201, 79, 104, 0.2) !important;
+    box-shadow: 0 4px 12px rgba(201, 79, 104, 0.12) !important;
+    flex-shrink: 0 !important;
+}
+.notif-bell-btn .notif-dot {
+    position: absolute;
+    top: 9px;
+    right: 10px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ff2e55;
+    border: 2px solid #ffffff;
+}
+/* === SAFE JS-COMPATIBLE NAV & DISCOVER FIX === */
+button[data-tab="likes"] {
+    display: none !important;
+}
+.dashboard-shell:not([data-active-tab]) .dashboard-header,
+.dashboard-shell[data-active-tab="discover"] .dashboard-header {
+    display: flex !important;
+}
+/* === FULL SUB-PAGE MODE & CLEAN HEADER === */
+#dash-profile.subpage-active > *:not(details.profile-menu-item[open]),
+#dash-profile.subpage-active > details.profile-menu-item:not([open]),
+#dash-profile.subpage-active > details.profile-menu-item[open] > summary {
+    display: none !important;
+}
+#dash-profile.subpage-active > details.profile-menu-item[open] {
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    margin: 0 !important;
+}
+#dash-profile.subpage-active .profile-menu-body {
+    padding: 0 !important;
+}
+.subpage-title {
+    font-size: 1.55rem !important;
+    font-weight: 800 !important;
+    margin: 10px 0 16px !important;
+}
+body.member-view .dashboard-shell[data-active-tab="likes"] .dashboard-header,
+body.member-view .dashboard-shell[data-active-tab="matches"] .dashboard-header,
+body.member-view .dashboard-shell[data-active-tab="moments"] .dashboard-header,
+body.member-view .dashboard-shell[data-active-tab="profile"] .dashboard-header {
+    display: none !important;
+}
+/* === COMPLETE DARK THEME CONSISTENCY FIX === */
+body.member-view.dark-theme .profile-summary {
+    background: linear-gradient(180deg, #261d2e 0%, #1b1422 100%) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    color: #f4eef7 !important;
+}
+body.member-view.dark-theme .profile-summary p,
+body.member-view.dark-theme .dash-heading p {
+    color: #a99db3 !important;
+}
+body.member-view.dark-theme .btn-secondary,
+body.member-view.dark-theme .chat-back,
+body.member-view.dark-theme .moment-photo-btn,
+body.member-view.dark-theme .moment-act-btn,
+body.member-view.dark-theme .notif-bell-btn,
+body.member-view.dark-theme details.profile-menu-item .menu-icon {
+    background: #2d2236 !important;
+    color: #f4eef7 !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+body.member-view.dark-theme .moment-act-btn.liked {
+    background: rgba(225, 67, 102, 0.25) !important;
+    color: #ff6b8b !important;
+}
+body.member-view.dark-theme .bottom-nav,
+body.member-view.dark-theme nav.mobile-nav {
+    background: rgba(26, 20, 33, 0.96) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+body.member-view.dark-theme .bottom-nav button,
+body.member-view.dark-theme nav.mobile-nav button {
+    color: #9e93a8 !important;
+}
+body.member-view.dark-theme .bottom-nav button.active,
+body.member-view.dark-theme nav.mobile-nav button.active {
+    color: #ff5c80 !important;
+}
+body.member-view.dark-theme input,
+body.member-view.dark-theme textarea,
+body.member-view.dark-theme select {
+    background: #1a1321 !important;
+    color: #f4eef7 !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
+body.member-view.dark-theme .empty-state {
+    background: #231a2b !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    color: #a99db3 !important;
+}
+/* === LITMATCH SOUL GAME, VOICE GAME & PARTY ROOM STYLES === */
+.litmatch-hub { margin-bottom: 20px; }
+.lit-cards-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.lit-game-card { position: relative; text-align: left !important; padding: 16px !important; margin: 0 !important; border-radius: 20px !important; color: #fff !important; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 12px 26px rgba(70, 49, 78, 0.16); }
+.soul-card { background: linear-gradient(135deg, #ff4b72 0%, #c94f68 100%) !important; }
+.voice-card { background: linear-gradient(135deg, #6c47ff 0%, #3b248c 100%) !important; }
+.lit-badge { font-size: 0.68rem; font-weight: 800; background: rgba(255,255,255,0.22); padding: 3px 8px; border-radius: 999px; width: fit-content; }
+.lit-ico { font-size: 1.6rem; margin: 4px 0 2px; }
+.lit-game-card strong { font-size: 1rem; font-weight: 800; }
+.lit-game-card small { font-size: 0.78rem; opacity: 0.9; }
+
+.party-section { background: #ffffff; border: 1px solid #eee5e7; border-radius: 20px; padding: 14px 16px; box-shadow: 0 8px 22px rgba(70, 49, 78, 0.05); }
+body.member-view.dark-theme .party-section, body.member-view.dark-theme .lit-active-box { background: #231a2b; border-color: rgba(255,255,255,0.08); }
+.party-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.92rem; }
+.party-head span { color: #c94f68; font-size: 0.78rem; font-weight: 700; }
+.party-room-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 14px; background: #faf5f7; margin-bottom: 8px; cursor: pointer; }
+body.member-view.dark-theme .party-room-item { background: rgba(255,255,255,0.05); }
+.party-room-item strong { display: block; font-size: 0.9rem; }
+.party-room-item small { color: #756c7c; font-size: 0.78rem; }
+.party-join-pill { background: #c94f68; color: #fff; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+
+.lit-active-box { background: #ffffff; border: 1px solid #eee5e7; border-radius: 24px; padding: 18px; box-shadow: 0 14px 36px rgba(70, 49, 78, 0.1); }
+.lit-top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.lit-timer { background: #ffe6ec; color: #d9385a; font-weight: 800; padding: 6px 14px; border-radius: 999px; font-size: 0.92rem; }
+.soul-match-banner { background: #fdf0f3; color: #8c2d43; padding: 10px 12px; border-radius: 12px; font-size: 0.84rem; margin-bottom: 12px; text-align: center; }
+.lit-chat-log { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 8px 0; margin-bottom: 10px; }
+.lit-msg { padding: 10px 14px; border-radius: 14px; font-size: 0.88rem; max-width: 82%; line-height: 1.4; }
+.lit-msg.incoming { background: #f4eff2; color: #2d2437; align-self: flex-start; }
+.lit-msg.outgoing { background: #c94f68; color: #ffffff; align-self: flex-end; }
+.lit-system-msg { text-align: center; font-size: 0.8rem; color: #c94f68; background: #fff3f6; padding: 6px 10px; border-radius: 10px; }
+.lit-chat-input { display: flex; gap: 8px; }
+.lit-chat-input input { margin: 0 !important; }
+.lit-chat-input button { width: auto !important; margin: 0 !important; padding: 10px 16px !important; }
+
+.voice-stage { text-align: center; padding: 24px 18px; }
+.voice-pulse-ring { width: 84px; height: 84px; margin: 16px auto; border-radius: 50%; background: linear-gradient(135deg, #6c47ff, #ff4b72); color: #fff; font-size: 2rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 12px rgba(108, 71, 255, 0.15); }
+.voice-controls { display: flex; gap: 12px; margin-top: 20px; }
+
+.party-seats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; text-align: center; }
+.seat { background: #fdf0f3; padding: 10px 4px; border-radius: 14px; font-size: 0.78rem; font-weight: 700; }
+.seat span { display: block; font-size: 1.3rem; margin-bottom: 4px; }
+.seat.empty { border: 1.5px dashed #c94f68; background: transparent; cursor: pointer; }
+.party-gift-bar { display: flex; gap: 8px; margin-bottom: 10px; }
+.gift-btn { margin: 0 !important; padding: 7px 10px !important; font-size: 0.8rem !important; background: #fff0f4 !important; color: #c94f68 !important; border-radius: 999px !important; }
+/* === UNIVERSAL DARK MODE FIX (ALL SELECTORS) === */
+html[data-theme="dark"] body.member-view,
+body.member-view[data-theme="dark"],
+html.dark body.member-view,
+body.member-view.dark {
+    background: radial-gradient(circle at top, #1b1322 0%, #0f0a14 100%) !important;
+    color: #f4eef7 !important;
+}
+
+html[data-theme="dark"] .dashboard-shell,
+body.member-view[data-theme="dark"] .dashboard-shell,
+html.dark .dashboard-shell,
+body.member-view.dark .dashboard-shell {
+    background: #1a1321 !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    color: #f4eef7 !important;
+}
+
+html[data-theme="dark"] .profile-summary,
+body.member-view[data-theme="dark"] .profile-summary,
+html[data-theme="dark"] details.profile-menu-item,
+body.member-view[data-theme="dark"] details.profile-menu-item,
+html[data-theme="dark"] .moment-composer,
+html[data-theme="dark"] .moment-card,
+html[data-theme="dark"] .party-section,
+html[data-theme="dark"] .lit-active-box,
+html[data-theme="dark"] .empty-state {
+    background: #241b2e !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    color: #f4eef7 !important;
+}
+
+html[data-theme="dark"] details.profile-menu-item summary,
+html[data-theme="dark"] .profile-summary h2,
+html[data-theme="dark"] .dash-heading h1 {
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .btn-secondary,
+html[data-theme="dark"] .chat-back,
+html[data-theme="dark"] .moment-photo-btn,
+html[data-theme="dark"] .moment-act-btn,
+html[data-theme="dark"] .notif-bell-btn,
+html[data-theme="dark"] details.profile-menu-item .menu-icon,
+html[data-theme="dark"] .party-room-item,
+html[data-theme="dark"] .moment-comment {
+    background: #2f243b !important;
+    color: #f4eef7 !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+    background: #150f1c !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+}
+/* === CREATE ROOM BUTTON === */
+.create-room-btn { width: auto !important; margin: 0 !important; padding: 6px 12px !important; font-size: 0.78rem !important; border-radius: 999px !important; background: #c94f68 !important; color: #ffffff !important; }
+/* === EDIT PROFILE CLEAN FULL-PAGE VIEW === */
+#dash-profile.editing-subpage > *:not(#profile-edit-slot) {
+    display: none !important;
+}
+#dash-profile.editing-subpage #profile-edit-slot {
+    display: block !important;
+}
+/* === STRICT FULL SUB-PAGE HIDE OTHER ITEMS === */
+#dash-profile.subpage-active > *:not(details.profile-menu-item[open]) {
+    display: none !important;
+}
+#dash-profile.subpage-active > details.profile-menu-item[open] > summary {
+    display: none !important;
+}
+#dash-profile.subpage-active > details.profile-menu-item[open] {
+    display: block !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    margin: 0 !important;
+}
+#dash-profile.subpage-active .profile-menu-body {
+    padding: 0 !important;
+}
+html[data-theme="dark"] #live-camera-box, body.member-view[data-theme="dark"] #live-camera-box { background: #1a1321 !important; border-color: rgba(255,255,255,0.2) !important; }

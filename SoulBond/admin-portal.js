@@ -429,6 +429,32 @@
       const profile = checked(await db.from('sb_profiles').select('id,name,photo_path').eq('id', request.user_id).maybeSingle()).data;
       const item = row(profile ? profile.name : request.user_id, `Requested ${date(request.created_at)} · ${request.user_id}`);
       if (verification && profile) item.prepend(await signedPhoto(profile.photo_path, 'admin-request-photo', `Photo of ${profile.name}`));
+      if (verification) {
+        const { data: kycDocs } = await db.from('sb_verification_requests').select('*').eq('user_id', request.user_id).order('created_at', { ascending: false }).limit(1);
+        if (kycDocs && kycDocs.length) {
+          const k = kycDocs[0];
+          const kycWrap = node('div', 'admin-kyc-docs');
+          kycWrap.style.cssText = 'display:flex;gap:12px;align-items:center;margin:10px 0;flex-wrap:wrap;width:100%;';
+          const badge = node('span', '', `ID Type: ${k.id_type || 'ID'}`);
+          badge.style.cssText = 'background:#fdf0f3;color:#c94f68;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;';
+          kycWrap.append(badge);
+          if (k.id_document_url) {
+            const dImg = document.createElement('img');
+            dImg.src = k.id_document_url; dImg.alt = 'ID Document'; dImg.title = 'Click to view full ID';
+            dImg.style.cssText = 'width:84px;height:60px;object-fit:cover;border-radius:8px;border:1.5px solid #ddd;cursor:pointer;';
+            dImg.onclick = () => { const w = window.open(''); w.document.write('<img src="' + k.id_document_url + '" style="max-width:100%">'); };
+            kycWrap.append(dImg);
+          }
+          if (k.selfie_url) {
+            const sImg = document.createElement('img');
+            sImg.src = k.selfie_url; sImg.alt = 'Live Selfie'; sImg.title = 'Live Camera Selfie';
+            sImg.style.cssText = 'width:60px;height:60px;object-fit:cover;border-radius:50%;border:2px solid #23744a;cursor:pointer;';
+            sImg.onclick = () => { const w = window.open(''); w.document.write('<img src="' + k.selfie_url + '" style="max-width:100%">'); };
+            kycWrap.append(sImg);
+          }
+          item.append(kycWrap);
+        }
+      }
       item.append(button('Approve', async () => {
         if (!verification) return deleteAccount(request.user_id, request.id);
         if (!window.confirm('Approve this verification request?')) return;
@@ -536,3 +562,87 @@
   }
   start();
 }());
+
+/* === ADMIN EARNINGS ($4 CUT) & $10 PAYOUT APPROVALS === */
+(function initAdminPayoutsAndEarnings() {
+  async function getAdminDb() {
+    if (window._sbAdminDb) return window._sbAdminDb;
+    const res = await fetch('/api/public-config', { cache: 'no-store' });
+    const cfg = await res.json();
+    window._sbAdminDb = supabase.createClient(cfg.url, cfg.key, { auth: { storageKey: 'soulbond-admin-session' } });
+    return window._sbAdminDb;
+  }
+
+  function injectAdminTab() {
+    const nav = document.querySelector('aside nav, .admin-sidebar nav, nav');
+    const content = document.querySelector('main, .admin-content');
+    if (!nav || !content || document.getElementById('nav-payouts-earnings')) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'nav-payouts-earnings';
+    btn.type = 'button';
+    btn.className = nav.querySelector('button')?.className || 'admin-nav-button';
+    btn.textContent = '💰 Earnings & Payouts';
+    nav.appendChild(btn);
+
+    btn.addEventListener('click', async () => {
+      content.innerHTML = '<div style="padding:24px;"><h2>💰 Admin Earnings ($4 Cut) & Creator Payouts ($10 Min)</h2><p>Loading data...</p></div>';
+      try {
+        const db = await getAdminDb();
+        const [{ data: gifts }, { data: payouts }] = await Promise.all([
+          db.from('user_gifts').select('*').order('created_at', { ascending: false }),
+          db.from('payout_requests').select('*').order('created_at', { ascending: false })
+        ]);
+
+        const totalAdminUsd = (gifts || []).reduce((sum, g) => sum + Number(g.admin_cut_usd || 0), 0);
+        const totalCreatorUsd = (gifts || []).reduce((sum, g) => sum + Number(g.creator_earned_usd || 0), 0);
+
+        let html = `
+          <div style="padding:24px;max-width:900px;">
+            <h2 style="margin-bottom:16px;">💰 Admin Earnings ($4 Cut) & Creator Payouts</h2>
+            <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:24px;">
+              <div style="flex:1;min-width:200px;padding:18px;background:#ecfdf5;border:1px solid #10b981;border-radius:12px;">
+                <div style="font-size:13px;color:#065f46;">Total Admin Profit ($4 / $10 Gift)</div>
+                <div style="font-size:28px;font-weight:700;color:#059669;">$${totalAdminUsd.toFixed(2)}</div>
+              </div>
+              <div style="flex:1;min-width:200px;padding:18px;background:#fffbeb;border:1px solid #f59e0b;border-radius:12px;">
+                <div style="font-size:13px;color:#92400e;">Total Creator Share ($5 / $10 Gift)</div>
+                <div style="font-size:28px;font-weight:700;color:#d97706;">$${totalCreatorUsd.toFixed(2)}</div>
+              </div>
+            </div>
+            <h3>Creator Withdrawal Requests ($10.00 Minimum)</h3>
+            <div id="admin-payouts-list" style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+        `;
+
+        if (!payouts || !payouts.length) {
+          html += '<p style="color:#6b7280;">No withdrawal requests yet.</p>';
+        } else {
+          for (const p of payouts) {
+            html += `
+              <div style="padding:14px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                <div>
+                  <strong>$${Number(p.amount_usd).toFixed(2)} USD</strong> via <b>${p.payout_method}</b><br/>
+                  <span style="font-size:13px;color:#4b5563;">Account: ${p.payout_details} | Status: <b>${p.status.toUpperCase()}</b></span>
+                </div>
+                ${p.status === 'pending' ? `<button onclick="window.markPayoutPaid('${p.id}')" style="padding:8px 14px;background:#059669;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600;">✓ Mark Paid</button>` : '<span style="color:#059669;font-weight:600;">✓ Paid</span>'}
+              </div>
+            `;
+          }
+        }
+        html += '</div></div>';
+        content.innerHTML = html;
+      } catch (err) {
+        content.innerHTML = `<div style="padding:24px;color:red;">Error: ${err.message}</div>`;
+      }
+    });
+  }
+
+  window.markPayoutPaid = async function(id) {
+    if (!confirm('Confirm that you have sent the payment via Payoneer/Wise/USDT?')) return;
+    const db = await getAdminDb();
+    await db.from('payout_requests').update({ status: 'paid' }).eq('id', id);
+    document.getElementById('nav-payouts-earnings')?.click();
+  };
+
+  setInterval(injectAdminTab, 1200);
+})();

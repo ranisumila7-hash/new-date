@@ -1,8 +1,1 @@
-{
-  "framework": null,
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist",
-  "rewrites": [
-    { "source": "/:path((?!api/|web-dashboard\\.js$|web-dashboard\\.css$|admin-portal\\.js$|admin-portal\\.css$|supabase\\.js$).*)", "destination": "/index.html" }
-  ]
-}
+{"framework":null,"buildCommand":"npm run build","outputDirectory":"dist","rewrites":[{"source":"/:path((?!api/|web-dashboard\\.js$|web-dashboard\\.css$|admin-portal\\.js$|admin-portal\\.css$|supabase\\.js$|favicon\\.svg$|favicon\\.png$).*)" ,"destination":"/index.html"}]}

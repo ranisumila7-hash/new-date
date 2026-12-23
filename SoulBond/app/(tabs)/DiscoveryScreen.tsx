@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { View, ScrollView, Text, Image, TouchableOpacity, Modal, StyleSheet } from 'react-native';
+﻿import React, { useEffect, useState } from 'react';
+import { View, ScrollView, Text, Image, TouchableOpacity, Modal, StyleSheet, Alert } from 'react-native';
 import { COLORS, SIZES } from '../../constants/theme';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Button';
@@ -8,6 +8,8 @@ import { UserService } from '../../services/database/userService';
 import { useAuthStore, useDiscoveryStore, useWalletStore } from '../../hooks/useStore';
 import { MOCK_USERS, MOCK_MALE_USERS } from '../../utils/mockData';
 import { PaymentService } from '../../services/payment/paymentService';
+import { supabase } from '../../services/database/supabase';
+import { sendGiftToCreator } from '../../services/giftService';
 
 const DiscoveryScreen = ({ navigation }: any) => {
   const { user } = useAuthStore();
@@ -88,6 +90,37 @@ const DiscoveryScreen = ({ navigation }: any) => {
     }
   };
 
+  const handleSendGift = async () => {
+    try {
+      const currentProfile = discoveryFeed[currentUserIndex];
+      if (!user?.id || !currentProfile?.id) return;
+
+      if (soulCoins < 1000) {
+        Alert.alert(
+          'Not Enough Coins',
+          'You need 1,000 Coins () to send a Soul Diamond gift. Open Wallet to top up!',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Open Wallet', onPress: () => navigation.navigate('Wallet') }
+          ]
+        );
+        return;
+      }
+
+      const res = await sendGiftToCreator(supabase, user.id, currentProfile.id, 1000);
+      if (res?.success) {
+        Alert.alert(
+          '🎁 Gift Sent!',
+          You sent a  Soul Diamond to !\n\n• You got 100 Cashback Coins () back!\n• Creator earned .00!
+        );
+      } else {
+        Alert.alert('Gift Failed', res?.message || 'Unable to send gift');
+      }
+    } catch (error: any) {
+      Alert.alert('Error', error.message || 'Failed to send gift');
+    }
+  };
+
   const handlePass = () => {
     nextProfile();
   };
@@ -128,9 +161,9 @@ const DiscoveryScreen = ({ navigation }: any) => {
           style={styles.filterButton}
           onPress={() => setFilterModalVisible(true)}
         >
-          <Text style={styles.filterText}>🎚 Filters</Text>
+          <Text style={styles.filterText}>ðŸŽš Filters</Text>
         </TouchableOpacity>
-        <Text style={styles.likeCounter}>
+        <TouchableOpacity onPress={() => navigation.navigate('Wallet')}><Text style={styles.likeCounter}>💰 Wallet ({soulCoins} Coins) | </Text></TouchableOpacity><Text style={styles.likeCounter}>
           Likes: {likesRemaining}/10 {soulCoins > 0 && `| Coins: ${soulCoins}`}
         </Text>
       </View>
@@ -151,10 +184,10 @@ const DiscoveryScreen = ({ navigation }: any) => {
             <Text style={styles.name}>
               {currentProfile.full_name}, {currentProfile.age}
             </Text>
-            {currentProfile.is_verified && <Badge label="✓ Verified" variant="success" />}
+            {currentProfile.is_verified && <Badge label="âœ“ Verified" variant="success" />}
           </View>
 
-          <Text style={styles.location}>📍 {currentProfile.city}</Text>
+          <Text style={styles.location}>ðŸ“ {currentProfile.city}</Text>
 
           <View style={styles.tagsContainer}>
             {currentProfile.relationship_intent && (
@@ -191,28 +224,35 @@ const DiscoveryScreen = ({ navigation }: any) => {
           style={[styles.actionButton, styles.passButton]}
           onPress={handlePass}
         >
-          <Text style={styles.actionIcon}>✕</Text>
+          <Text style={styles.actionIcon}>âœ•</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.actionButton, styles.rewindButton]}
           onPress={handleRewind}
         >
-          <Text style={styles.actionIcon}>↺</Text>
+          <Text style={styles.actionIcon}>â†º</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.actionButton, styles.likeButton]}
           onPress={handleLike}
         >
-          <Text style={styles.actionIcon}>♥</Text>
+          <Text style={styles.actionIcon}>â™¥</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.actionButton, { backgroundColor: '#F59E0B' }]}
+          onPress={handleSendGift}
+        >
+          <Text style={styles.actionIcon}>🎁</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.actionButton, styles.superLikeButton]}
           onPress={handleSuperLike}
         >
-          <Text style={styles.actionIcon}>✨</Text>
+          <Text style={styles.actionIcon}>âœ¨</Text>
         </TouchableOpacity>
       </View>
 
@@ -243,7 +283,7 @@ const DiscoveryScreen = ({ navigation }: any) => {
       >
         <View style={styles.matchOverlay}>
           <View style={styles.matchModal}>
-            <Text style={styles.matchTitle}>🎉 It's a Match! 🎉</Text>
+            <Text style={styles.matchTitle}>ðŸŽ‰ It's a Match! ðŸŽ‰</Text>
             <Text style={styles.matchText}>
               You and {matchedUser?.full_name} like each other!
             </Text>
@@ -481,3 +521,4 @@ const styles = StyleSheet.create({
 });
 
 export default DiscoveryScreen;
+

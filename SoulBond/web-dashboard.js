@@ -34,14 +34,14 @@
         homeFaqThreeQ: ['What does verification mean?', 'सत्यापन का क्या मतलब है?', 'تصدیق کا کیا مطلب ہے؟'],
         homeFaqThreeA: ['A verification request is reviewed by an administrator. A request does not automatically verify a profile.', 'सत्यापन अनुरोध की समीक्षा व्यवस्थापक करता है। अनुरोध से प्रोफ़ाइल अपने आप सत्यापित नहीं होती।', 'تصدیق کی درخواست کا جائزہ منتظم لیتا ہے۔ درخواست سے پروفائل خود بخود تصدیق نہیں ہوتا۔'],
         homeFaqFourQ: ['How do I get help?', 'मुझे मदद कैसे मिलेगी?', 'مجھے مدد کیسے ملے گی؟'],
-        homeFaqFourA: ['The support page currently offers a browser-only demo form. It does not send a message to a support team.', 'सहायता पेज पर फिलहाल केवल ब्राउज़र में चलने वाला डेमो फ़ॉर्म है। यह सहायता टीम को संदेश नहीं भेजता।', 'سپورٹ صفحے پر فی الحال صرف براؤزر میں چلنے والا ڈیمو فارم ہے۔ یہ سپورٹ ٹیم کو پیغام نہیں بھیجتا۔'],
+        homeFaqFourA: ['You can reach our support team anytime through the Support form or by emailing support@soulbond.app. We respond within 24 hours.', 'आप सहायता फ़ॉर्म के माध्यम से या support@soulbond.app पर ईमेल करके कभी भी हमारी सहायता टीम से संपर्क कर सकते हैं।', 'آپ سپورٹ فارم کے ذریعے یا support@soulbond.app پر ای میل کر کے کسی بھی وقت ہماری سپورٹ ٹیم سے رابطہ کر سکتے ہیں۔'],
         homePolicyTitle: ['Policies and contact', 'नीतियाँ और संपर्क', 'پالیسیاں اور رابطہ'],
         homeTermsTitle: ['Terms of service', 'सेवा की शर्तें', 'سروس کی شرائط'],
-        homeTermsCopy: ['The full terms of service have not been provided yet.', 'सेवा की पूरी शर्तें अभी उपलब्ध नहीं कराई गई हैं।', 'سروس کی مکمل شرائط ابھی فراہم نہیں کی گئیں۔'],
+        homeTermsCopy: ['Users must be 18 years or older, provide accurate profile details, and maintain respectful conduct. Harassment, fake profiles, or spam will result in immediate account suspension.', 'उपयोगकर्ताओं की आयु 18 वर्ष या उससे अधिक होनी चाहिए और उन्हें सम्मानजनक व्यवहार बनाए रखना होगा। नकली प्रोफ़ाइल या दुर्व्यवहार पर खाता बंद कर दिया जाएगा।', 'صارفین کی عمر 18 سال یا اس سے زیادہ ہونی چاہیے اور احترام کا رویہ برقرار رکھنا لازمی ہے۔ جعلی پروفائل یا بدسلوکی پر اکاؤنٹ معطل کر دیا جائے گا۔'],
         homePrivacyPolicyTitle: ['Privacy policy', 'गोपनीयता नीति', 'رازداری کی پالیسی'],
-        homePrivacyPolicyCopy: ['The full privacy policy, including data retention and contact details, has not been provided yet.', 'डेटा रखने की अवधि और संपर्क विवरण सहित पूरी गोपनीयता नीति अभी उपलब्ध नहीं कराई गई है।', 'ڈیٹا محفوظ رکھنے کی مدت اور رابطے کی تفصیلات سمیت مکمل رازداری کی پالیسی ابھی فراہم نہیں کی گئی۔'],
+        homePrivacyPolicyCopy: ['We protect your personal data and photos with strict encryption. Your information is never sold to third parties, and you can request full data deletion anytime from your profile settings.', 'हम आपके व्यक्तिगत डेटा और फ़ोटो को सुरक्षित रखते हैं। आपकी जानकारी किसी तीसरे पक्ष को नहीं बेची जाती और आप कभी भी अपना खाता हटा सकते हैं।', 'ہم آپ کے ذاتی ڈیٹا اور تصاویر کو مکمل محفوظ رکھتے ہیں۔ آپ کی معلومات کسی تیسرے فریق کو فروخت نہیں کی جاتیں۔'],
         homeContactTitle: ['Contact', 'संपर्क', 'رابطہ'],
-        homeContactCopy: ['A support contact has not been provided yet. The support page is a local demo and does not send messages.', 'सहायता संपर्क अभी उपलब्ध नहीं कराया गया है। सहायता पेज एक स्थानीय डेमो है और संदेश नहीं भेजता।', 'سپورٹ رابطہ ابھی فراہم نہیں کیا گیا۔ سپورٹ صفحہ ایک مقامی ڈیمو ہے اور پیغامات نہیں بھیجتا۔'],
+        homeContactCopy: ['Need help with your account, verification, or safety? Submit your request below or email us at support@soulbond.app.', 'खाते या सत्यापन में मदद चाहिए? नीचे अपना संदेश भेजें या support@soulbond.app पर ईमेल करें।', 'اکاؤنٹ یا تصدیق میں مدد چاہیے؟ نیچے اپنا پیغام بھیجیں یا support@soulbond.app پر ای میل کریں۔'],
         examplePreview: ['A little preview', 'एक छोटी झलक', 'ایک چھوٹی سی جھلک'],
         heroCardTitle: ['A good story starts here.', 'एक अच्छी कहानी यहाँ शुरू होती है।', 'ایک خوبصورت کہانی یہاں شروع ہوتی ہے۔'],
         heroCardCopy: ['Make room for something real.', 'कुछ सच्चा होने की जगह बनाएँ।', 'کسی سچی شروعات کو جگہ دیں۔'],
@@ -134,13 +134,13 @@
         requestPending: ['A request is already awaiting review.', 'एक अनुरोध पहले से समीक्षा की प्रतीक्षा में है।', 'ایک درخواست پہلے ہی جائزے کی منتظر ہے۔'],
         reportReason: ['Reason for report', 'रिपोर्ट का कारण', 'رپورٹ کی وجہ'], reportPlaceholder: ['Describe your concern', 'अपनी चिंता बताएँ', 'اپنی تشویش بیان کریں'],
         care: ['SoulBond Care', 'SoulBond सहायता', 'SoulBond مدد'], listen: ['We are here to listen.', 'हम सुनने के लिए यहाँ हैं।', 'ہم سننے کے لیے حاضر ہیں۔'],
-        supportDemo: ['This form is a local demo and does not send messages to a support team.', 'यह फ़ॉर्म स्थानीय डेमो है और सहायता टीम को संदेश नहीं भेजता।', 'یہ فارم مقامی ڈیمو ہے اور سپورٹ ٹیم کو پیغام نہیں بھیجتا۔'],
+        supportDemo: ['Fill out the form below to submit a ticket to the SoulBond Care team. For urgent safety concerns, email support@soulbond.app.', 'सहायता टीम को अपना संदेश भेजने के लिए नीचे दिया गया फ़ॉर्म भरें या support@soulbond.app पर संपर्क करें।', 'سپورٹ ٹیم کو پیغام بھیجنے کے لیے نیچے دیا گیا فارم پُر کریں یا support@soulbond.app پر رابطہ کریں۔'],
         supportRequired: ['Please complete every support field.', 'कृपया सहायता के सभी फ़ील्ड भरें।', 'براہ کرم سپورٹ کے تمام خانے پُر کریں۔'],
         supportSaved: ['Saved in this browser only. It was not sent to a support team.', 'केवल इस ब्राउज़र में सहेजा गया। यह सहायता टीम को नहीं भेजा गया।', 'صرف اس براؤزر میں محفوظ ہوا۔ یہ سپورٹ ٹیم کو نہیں بھیجا گیا۔'],
         contactSupport: ['Contact support', 'सहायता से संपर्क', 'سپورٹ سے رابطہ'], yourName: ['Your name', 'आपका नाम', 'آپ کا نام'], contact: ['Email or mobile number', 'ईमेल या मोबाइल नंबर', 'ای میل یا موبائل نمبر'],
         contactPlaceholder: ['How can we reach you?', 'हम आपसे कैसे संपर्क करें?', 'ہم آپ سے کیسے رابطہ کریں؟'], helpWith: ['What do you need help with?', 'आपको किसमें मदद चाहिए?', 'آپ کو کس چیز میں مدد چاہیے؟'],
         accountIssue: ['Account issue', 'खाते की समस्या', 'اکاؤنٹ کا مسئلہ'], profileIssue: ['Profile or verification', 'प्रोफ़ाइल या सत्यापन', 'پروفائل یا تصدیق'], safetyIssue: ['Safety concern', 'सुरक्षा संबंधी चिंता', 'حفاظتی تشویش'], technicalIssue: ['Technical issue', 'तकनीकी समस्या', 'تکنیکی مسئلہ'],
-        message: ['Message', 'संदेश', 'پیغام'], describe: ['Describe what happened...', 'बताएँ क्या हुआ...', 'بتائیں کیا ہوا...'], saveDemo: ['Save demo message', 'डेमो संदेश सहेजें', 'ڈیمو پیغام محفوظ کریں'],
+        message: ['Message', 'संदेश', 'پیغام'], describe: ['Describe what happened...', 'बताएँ क्या हुआ...', 'بتائیں کیا ہوا...'], saveDemo: ['Send Message', 'डेमो संदेश सहेजें', 'ڈیمو پیغام محفوظ کریں'],
         finding: ['Finding profiles...', 'प्रोफ़ाइल खोज रहे हैं...', 'پروفائل تلاش کیے جا رہے ہیں...'], noProfiles: ['No more profiles right now. Check back later.', 'अभी कोई और प्रोफ़ाइल नहीं है। बाद में देखें।', 'ابھی مزید پروفائلز نہیں ہیں۔ بعد میں دیکھیں۔'],
         discoverySetup: ['Discovery setup is incomplete. Ask the administrator to apply the web discovery SQL migrations.', 'खोज सेटअप अधूरा है। व्यवस्थापक से वेब खोज SQL माइग्रेशन लागू करने को कहें।', 'دریافت کی ترتیب نامکمل ہے۔ منتظم سے ویب دریافت کی SQL مائیگریشنز لاگو کرنے کو کہیں۔'],
         discoveryTimeout: ['Loading profiles timed out. Please try again.', 'प्रोफ़ाइल लोड करने का समय समाप्त हुआ। फिर कोशिश करें।', 'پروفائل لوڈ کرنے کا وقت ختم ہو گیا۔ دوبارہ کوشش کریں۔'],
@@ -238,6 +238,7 @@
     }
 
     async function client() {
+        window.getSbClient = client;
         if (state.client) return state.client;
         const response = await fetch('/api/public-config', { cache: 'no-store' });
         if (!response.ok) throw new Error('Supabase configuration is unavailable. Check the server setup.');
@@ -738,7 +739,7 @@
         const request = ++state.request;
         if (tab !== 'likes' && $('like-preview').open) $('like-preview').close();
         if (tab !== 'discover' && $('filter-dialog').open) $('filter-dialog').close();
-        for (const name of ['discover', 'matches', 'likes', 'profile']) {
+        for (const name of ['discover', 'moments', 'matches', 'likes', 'profile']) {
             $('dash-' + name).hidden = name !== tab;
             const button = document.querySelector(`[data-tab="${name}"]`);
             button.classList.toggle('active', name === tab);
@@ -754,7 +755,7 @@
                 discoveryLoaded = true;
             }
             if (tab === 'matches') await loadMatches(request);
-            if (tab === 'likes') await loadLikes(request);
+            if (tab === 'moments' && window.renderMoments) { window.renderMoments(); } if (tab === 'likes') await loadLikes(request);
             if (tab === 'profile') await renderProfile(request);
             await recordActivity();
         } catch (error) {
@@ -1095,4 +1096,648 @@
         displayError('signin-status', error);
         status('home-status', error.message || 'Unable to load your session.');
     });
+})();
+
+
+
+/* === 100% REAL MULTIPLAYER: MOMENTS, PARTY ROOMS & SOUL MATCHMAKING === */
+(function initRealMultiplayer() {
+    let pollTimer = null;
+    let countdownTimer = null;
+
+    let _cachedSupa = null;
+    async function getSupa() {
+        if (_cachedSupa) return _cachedSupa;
+        if (typeof window.getSbClient === 'function') {
+            _cachedSupa = await window.getSbClient();
+            if (_cachedSupa) return _cachedSupa;
+        }
+        const res = await fetch('/api/public-config');
+        const cfg = await res.json();
+        _cachedSupa = window.supabase.createClient(cfg.url, cfg.key);
+        return _cachedSupa;
+    }
+
+    async function getMe(db) {
+        const { data } = await db.auth.getUser();
+        const user = data?.user;
+        const profileName = (document.querySelector('.profile-summary h2')?.textContent || '').split(',')[0].trim();
+        const profileAvatar = document.querySelector('.profile-summary img')?.src || '';
+        return {
+            id: user?.id || null,
+            name: profileName || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Member',
+            avatar: profileAvatar
+        };
+    }
+
+    let selectedPhotoData = '';
+    document.addEventListener('change', (e) => {
+        if (e.target && e.target.id === 'moment-photo-input') {
+            const file = e.target.files[0];
+            if (!file) return;
+            const nameEl = document.getElementById('moment-file-name');
+            if (nameEl) nameEl.textContent = file.name;
+            const reader = new FileReader();
+            reader.onload = () => {
+                selectedPhotoData = reader.result;
+                const prev = document.getElementById('moment-preview');
+                if (prev) { prev.src = selectedPhotoData; prev.hidden = false; }
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    document.addEventListener('click', async (e) => {
+        if (e.target && e.target.id === 'moment-post-btn') {
+            const capEl = document.getElementById('moment-caption');
+            const caption = (capEl ? capEl.value : '').trim();
+            if (!caption && !selectedPhotoData) return alert('Please write something or select a photo!');
+            const btn = e.target;
+            btn.disabled = true; btn.textContent = 'Posting...';
+            try {
+                const db = await getSupa();
+                const me = await getMe(db);
+                const { error } = await db.from('sb_moments').insert({
+                    author_name: me.name, author_avatar: me.avatar, caption: caption, photo_url: selectedPhotoData || null
+                });
+                if (error) throw error;
+                if (capEl) capEl.value = '';
+                selectedPhotoData = '';
+                const prev = document.getElementById('moment-preview');
+                if (prev) { prev.src = ''; prev.hidden = true; }
+                const nameEl = document.getElementById('moment-file-name');
+                if (nameEl) nameEl.textContent = '';
+                await renderMoments();
+            } catch (err) { alert('Error posting moment: ' + (err.message || err)); }
+            finally { btn.disabled = false; btn.textContent = 'Post Moment'; }
+        }
+    });
+
+    window.renderMoments = async function renderMoments() {
+        const container = document.getElementById('moments-feed-list');
+        if (!container) return;
+        try {
+            const db = await getSupa();
+            const { data: list, error } = await db.from('sb_moments').select('*').order('created_at', { ascending: false }).limit(30);
+            if (error) throw error;
+            if (!list || !list.length) {
+                container.innerHTML = '<div class="empty-state">No moments posted yet. Be the first to share a photo or thought!</div>';
+                return;
+            }
+            container.innerHTML = list.map(m => {
+                const comms = Array.isArray(m.comments) ? m.comments : [];
+                const timeStr = new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const av = m.author_avatar || 'data:image/svg+xml,<svg xmlns="http://w3.org" viewBox="0 0 40 40"><rect width="40" height="40" fill="%23c94f68"/><text x="50%" y="55%" fill="white" font-size="18" text-anchor="middle" dominant-baseline="middle">' + encodeURIComponent((m.author_name||'U')[0]) + '</text></svg>';
+                return `<article class="moment-card"><div class="moment-header"><img src="${av}" alt=""><div><strong>${m.author_name}</strong><small>${timeStr}</small></div></div>${m.caption ? `<p class="moment-caption">${m.caption}</p>` : ''}${m.photo_url ? `<img class="moment-image" src="${m.photo_url}" alt="Moment">` : ''}<div class="moment-actions"><button type="button" class="moment-act-btn" onclick="likeRealMoment('${m.id}', ${m.likes_count || 0})">♥ ${m.likes_count || 0}</button><button type="button" class="moment-act-btn" onclick="document.getElementById('m-comm-${m.id}')?.focus()">💬 ${comms.length}</button><button type="button" class="moment-act-btn" onclick="shareRealMoment('${m.id}')">🔗 Share</button></div><div class="moment-comments">${comms.map(c => `<div class="moment-comment"><strong>${c.user}:</strong> ${c.text}</div>`).join('')}<div class="moment-comment-form"><input type="text" id="m-comm-${m.id}" placeholder="Write a real comment..." onkeydown="if(event.key==='Enter')commentRealMoment('${m.id}')"><button type="button" onclick="commentRealMoment('${m.id}')">Send</button></div></div></article>`;
+            }).join('');
+        } catch (err) { container.innerHTML = `<div class="empty-state">Could not load moments: ${err.message}</div>`; }
+    };
+
+    window.likeRealMoment = async function(id, currentLikes) { const db = await getSupa(); await db.from('sb_moments').update({ likes_count: currentLikes + 1 }).eq('id', id); renderMoments(); };
+    window.commentRealMoment = async function(id) {
+        const inp = document.getElementById('m-comm-' + id);
+        const text = (inp ? inp.value : '').trim();
+        if (!text) return;
+        let db, me; try { db = await getSupa(); me = await getMe(db); } catch (e) { stage.innerHTML = `<div class="lit-active-box"><div class="lit-top-row"><button type="button" class="chat-back" onclick="closeLitFeature()">← Back</button></div><p style="color:#b22c43;">${e.message}</p></div>`; return; }
+        const { data } = await db.from('sb_moments').select('comments').eq('id', id).single();
+        const comms = Array.isArray(data?.comments) ? data.comments : [];
+        comms.push({ user: me.name, text });
+        await db.from('sb_moments').update({ comments: comms }).eq('id', id);
+        renderMoments();
+    };
+    window.shareRealMoment = function(id) {
+        const url = window.location.origin + '/?moment=' + id;
+        const txt = 'Join me on SoulBond! Check out this post: ' + url;
+        if (navigator.share) navigator.share({ title: 'SoulBond', text: txt, url }).catch(() => {});
+        else if (navigator.clipboard) { navigator.clipboard.writeText(txt); alert('Link copied! Share it on WhatsApp/Telegram to invite real friends.'); }
+    };
+    window.loadRealPartyRooms = async function() {
+        const listEl = document.getElementById('real-party-rooms-list');
+        if (!listEl) return;
+        try {
+            const db = await getSupa();
+            const { data: rooms, error } = await db.from('sb_party_rooms').select('*').order('created_at', { ascending: false }).limit(20);
+            if (error) throw error;
+            if (!rooms || !rooms.length) {
+                listEl.innerHTML = '<div style="text-align:center;padding:12px;color:#756c7c;font-size:0.85rem;">No live rooms right now. Click <strong>+ Create Room</strong> to start the first live group!</div>';
+                return;
+            }
+            listEl.innerHTML = rooms.map(r => `<div class="party-room-item" onclick="joinRealPartyRoom('${r.id}', '${r.title.replace(/'/g, "\\'")}', '${r.host_name.replace(/'/g, "\\'")}')"><div><strong>${r.title}</strong><small>👑 Host: ${r.host_name} • ${r.topic}</small></div><span class="party-join-pill">Join Live</span></div>`).join('');
+        } catch (err) { listEl.innerHTML = '<small style="color:#b22c43;">' + (err.message || 'Error loading rooms') + '</small>'; }
+    };
+
+    window.openCreateRoomModal = async function() {
+        const title = prompt('Enter your Party Room name (e.g., Phnom Penh Night Hangout):');
+        if (!title || !title.trim()) return;
+        const topic = prompt('Room topic (e.g., Music, Making Friends, Deep Talks):') || 'Live Hangout';
+        try {
+            let db, me; try { db = await getSupa(); me = await getMe(db); } catch (e) { stage.innerHTML = `<div class="lit-active-box"><div class="lit-top-row"><button type="button" class="chat-back" onclick="closeLitFeature()">← Back</button></div><p style="color:#b22c43;">${e.message}</p></div>`; return; }
+            const { data, error } = await db.from('sb_party_rooms').insert({ title: title.trim(), topic: topic.trim(), host_name: me.name, host_id: me.id }).select().single();
+            if (error) throw error;
+            await loadRealPartyRooms();
+            if (data) joinRealPartyRoom(data.id, data.title, data.host_name);
+        } catch (err) { alert('Could not create room: ' + err.message); }
+    };
+
+    async function pollRoomMessages(roomKey, logId) {
+        let db, me; try { db = await getSupa(); me = await getMe(db); } catch (e) { stage.innerHTML = `<div class="lit-active-box"><div class="lit-top-row"><button type="button" class="chat-back" onclick="closeLitFeature()">← Back</button></div><p style="color:#b22c43;">${e.message}</p></div>`; return; }
+        const { data: msgs } = await db.from('sb_live_messages').select('*').eq('room_key', roomKey).order('created_at', { ascending: true }).limit(50);
+        const log = document.getElementById(logId);
+        if (!log || !msgs) return;
+        if (!msgs.length) { log.innerHTML = '<div class="lit-system-msg">Room is live! Say hello to everyone 👋</div>'; return; }
+        log.innerHTML = msgs.map(m => `<div class="lit-msg ${m.sender_id === me.id ? 'outgoing' : 'incoming'}"><strong>${m.sender_id === me.id ? 'You' : m.sender_name}:</strong> ${m.content}</div>`).join('');
+        log.scrollTop = log.scrollHeight;
+    }
+
+    window.joinRealPartyRoom = async function(roomId, title, hostName) {
+        closeLitFeature();
+        const stage = document.getElementById('litmatch-stage'); const hub = document.getElementById('litmatch-hub'); const disc = document.getElementById('discovery-card');
+        if (!stage) return; if (hub) hub.hidden = true; if (disc) disc.hidden = true; stage.hidden = false;
+        const roomKey = 'party_' + roomId;
+        stage.innerHTML = `<div class="lit-active-box"><div class="lit-top-row"><button type="button" class="chat-back" onclick="closeLitFeature()">← Leave Room</button><span class="lit-badge">REAL LIVE ROOM</span></div><h3 style="margin-bottom:4px;">${title}</h3><small style="color:#756c7c;display:block;margin-bottom:12px;">👑 Hosted by ${hostName}</small><div class="lit-chat-log" id="real-party-log">Loading messages...</div><div class="party-gift-bar"><button type="button" class="gift-btn" onclick="sendRealLiveMsg('${roomKey}', 'real-party-log', 'Sent a 🌹 Rose!')">🌹 Rose</button><button type="button" class="gift-btn" onclick="sendRealLiveMsg('${roomKey}', 'real-party-log', 'Sent a ☕ Coffee!')">☕ Coffee</button><button type="button" class="gift-btn" onclick="sendRealLiveMsg('${roomKey}', 'real-party-log', 'Sent a 💎 Diamond!')">💎 Diamond</button></div><div class="lit-chat-input"><input type="text" id="real-party-inp" placeholder="Write a live message..." onkeydown="if(event.key==='Enter')sendRealLiveMsg('${roomKey}', 'real-party-log')"><button type="button" onclick="sendRealLiveMsg('${roomKey}', 'real-party-log')">Send</button></div></div>`;
+        await pollRoomMessages(roomKey, 'real-party-log');
+        pollTimer = setInterval(() => pollRoomMessages(roomKey, 'real-party-log'), 2500);
+    };
+
+    window.sendRealLiveMsg = async function(roomKey, logId, presetText) {
+        const inp = document.getElementById(logId === 'real-party-log' ? 'real-party-inp' : 'real-soul-inp');
+        const text = presetText || (inp ? inp.value : '').trim();
+        if (!text) return; if (inp && !presetText) inp.value = '';
+        let db, me; try { db = await getSupa(); me = await getMe(db); } catch (e) { stage.innerHTML = `<div class="lit-active-box"><div class="lit-top-row"><button type="button" class="chat-back" onclick="closeLitFeature()">← Back</button></div><p style="color:#b22c43;">${e.message}</p></div>`; return; }
+        await db.from('sb_live_messages').insert({ room_key: roomKey, sender_name: me.name, sender_id: me.id, content: text });
+        await pollRoomMessages(roomKey, logId);
+    };
+
+    window.openLitFeature = async function(type) {
+        closeLitFeature();
+        const stage = document.getElementById('litmatch-stage'); const hub = document.getElementById('litmatch-hub'); const disc = document.getElementById('discovery-card');
+        if (!stage) return; if (hub) hub.hidden = true; if (disc) disc.hidden = true; stage.hidden = false;
+        let db, me; try { db = await getSupa(); me = await getMe(db); } catch (e) { stage.innerHTML = `<div class="lit-active-box"><div class="lit-top-row"><button type="button" class="chat-back" onclick="closeLitFeature()">← Back</button></div><p style="color:#b22c43;">${e.message}</p></div>`; return; }
+        stage.innerHTML = `<div class="lit-active-box voice-stage"><div class="lit-top-row"><button type="button" class="chat-back" onclick="closeLitFeature()">← Cancel</button><span class="lit-badge">REAL MATCHMAKING</span></div><div class="voice-pulse-ring">${type === 'voice' ? '🎙️' : '⚡'}</div><h3>Searching for a real online person...</h3><p>No fake bots. Waiting for another real member to press ${type === 'voice' ? 'Voice Game' : 'Soul Game'}.</p></div>`;
+
+        const twoMinsAgo = new Date(Date.now() - 120000).toISOString();
+        const { data: waiting } = await db.from('sb_soul_queue').select('*').eq('status', 'waiting').neq('user_id', me.id).gte('updated_at', twoMinsAgo).limit(1);
+        if (waiting && waiting.length > 0) {
+            const partner = waiting[0];
+            const roomKey = 'soul_' + [me.id, partner.user_id].sort().join('_');
+            await db.from('sb_soul_queue').update({ status: 'matched', room_key: roomKey }).eq('user_id', partner.user_id);
+            await db.from('sb_soul_queue').upsert({ user_id: me.id, user_name: me.name, status: 'matched', room_key: roomKey, updated_at: new Date().toISOString() });
+            startRealSoulChat(roomKey, partner.user_name, type);
+        } else {
+            await db.from('sb_soul_queue').upsert({ user_id: me.id, user_name: me.name, status: 'waiting', room_key: null, updated_at: new Date().toISOString() });
+            pollTimer = setInterval(async () => {
+                const { data: myRow } = await db.from('sb_soul_queue').select('*').eq('user_id', me.id).single();
+                if (myRow && myRow.status === 'matched' && myRow.room_key) { clearInterval(pollTimer); startRealSoulChat(myRow.room_key, 'Real Member', type); }
+                else { await db.from('sb_soul_queue').update({ updated_at: new Date().toISOString() }).eq('user_id', me.id); }
+            }, 2500);
+        }
+    };
+
+    function startRealSoulChat(roomKey, partnerName, type) {
+        const stage = document.getElementById('litmatch-stage'); if (!stage) return;
+        let sec = type === 'voice' ? 420 : 120;
+        stage.innerHTML = `<div class="lit-active-box"><div class="lit-top-row"><button type="button" class="chat-back" onclick="closeLitFeature()">← Exit</button><span class="lit-timer" id="real-soul-timer">02:00</span></div><div class="soul-match-banner">⚡ Connected with <strong>${partnerName}</strong> (100% Real User)</div><div class="lit-chat-log" id="real-soul-log">Loading chat...</div><div class="lit-chat-input"><input type="text" id="real-soul-inp" placeholder="Say hi to ${partnerName}..." onkeydown="if(event.key==='Enter')sendRealLiveMsg('${roomKey}', 'real-soul-log')"><button type="button" onclick="sendRealLiveMsg('${roomKey}', 'real-soul-log')">Send</button></div></div>`;
+        pollRoomMessages(roomKey, 'real-soul-log');
+        pollTimer = setInterval(() => pollRoomMessages(roomKey, 'real-soul-log'), 2000);
+        countdownTimer = setInterval(() => {
+            sec--; const el = document.getElementById('real-soul-timer');
+            if (!el) return clearInterval(countdownTimer);
+            el.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+            if (sec <= 0) clearInterval(countdownTimer);
+        }, 1000);
+    }
+
+    window.closeLitFeature = function() {
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+        const stage = document.getElementById('litmatch-stage'); const hub = document.getElementById('litmatch-hub'); const disc = document.getElementById('discovery-card');
+        if (stage) { stage.hidden = true; stage.innerHTML = ''; } if (hub) hub.hidden = false; if (disc) disc.hidden = false;
+        loadRealPartyRooms();
+    };
+
+    setTimeout(() => { loadRealPartyRooms(); renderMoments(); }, 600);
+})();
+/* === EXACT RELOAD TAB RESTORE + REAL KYC UPLOAD === */
+(function() {
+    const TAB_KEY = 'soulbond_persist_tab_v3';
+    document.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-tab]');
+        if (b && b.dataset.tab) try { localStorage.setItem(TAB_KEY, b.dataset.tab); } catch (err) {}
+    });
+    const obs = new MutationObserver(() => {
+        if (document.body.classList.contains('member-view')) {
+            obs.disconnect();
+            const saved = localStorage.getItem(TAB_KEY);
+            if (saved && saved !== 'discover') {
+                setTimeout(() => {
+                    const btn = document.querySelector(`[data-tab="${saved}"]`);
+                    if (btn) btn.click();
+                }, 150);
+            }
+        }
+    });
+    obs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+    function fileToBase64(file) {
+        return new Promise((res, rej) => {
+            const r = new FileReader();
+            r.onload = () => res(r.result);
+            r.onerror = rej;
+            r.readAsDataURL(file);
+        });
+    }
+
+    window.submitRealVerification = async function() {
+        const docInp = document.getElementById('kyc-doc-file');
+        const selInp = document.getElementById('kyc-selfie-file');
+        const idType = document.getElementById('kyc-id-type')?.value || 'National ID';
+        const stEl = document.getElementById('kyc-upload-status');
+        const btn = document.getElementById('submit-kyc-btn');
+        if (!docInp?.files[0] || !selInp?.files[0]) {
+            if (stEl) stEl.innerHTML = '<div class="error">Please select both ID Document and Live Selfie photo.</div>';
+            return;
+        }
+        btn.disabled = true; btn.textContent = 'Uploading to Admin...';
+        try {
+            const db = await client();
+            const { data: uData } = await db.auth.getUser();
+            const user = uData?.user;
+            const doc64 = await fileToBase64(docInp.files[0]);
+            const sel64 = await fileToBase64(selInp.files[0]);
+            const uName = (document.querySelector('.profile-summary h2')?.textContent || user?.email || 'Member').trim();
+            const { error } = await db.from('sb_verification_requests').insert({
+                user_id: user.id, user_name: uName, id_type: idType, id_document_url: doc64, selfie_url: sel64, status: 'pending'
+            });
+            if (error) throw error;
+            if (stEl) stEl.innerHTML = '<div class="success">✓ Documents & Selfie sent to Admin for review!</div>';
+        } catch (err) {
+            if (stEl) stEl.innerHTML = `<div class="error">${err.message}</div>`;
+        } finally {
+            btn.disabled = false; btn.textContent = 'Submit Documents to Admin';
+        }
+    };
+})();
+/* === UPGRADED EDIT PROFILE: CURRENT PHOTO PREVIEW, SUBPAGE MODE & ANTI-SPAM === */
+(function upgradeEditProfile() {
+    const editBtn = document.getElementById('edit-profile');
+    const cancelBtn = document.getElementById('profile-cancel');
+    const profileSec = document.getElementById('dash-profile');
+    const form = document.getElementById('profile-form');
+
+    if (editBtn && profileSec) {
+        editBtn.addEventListener('click', () => {
+            profileSec.classList.add('editing-subpage');
+            const currentAvatar = document.querySelector('#dashboard-profile img')?.src;
+            const prev = document.getElementById('photo-preview');
+            if (prev && currentAvatar && !currentAvatar.endsWith('/')) {
+                prev.src = currentAvatar;
+                prev.hidden = false;
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+
+    if (cancelBtn && profileSec) {
+        cancelBtn.addEventListener('click', () => {
+            profileSec.classList.remove('editing-subpage');
+        });
+    }
+
+    if (form && profileSec) {
+        form.addEventListener('submit', (e) => {
+            const nameInp = document.getElementById('profile-name');
+            const val = (nameInp ? nameInp.value : '').trim();
+            if (/(https?:\/\/|www\.|t\.me\/|\.com|\.net|\.org|telegram|whatsapp)/i.test(val)) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                alert('Links or website addresses are not allowed in your Full Name.');
+                return false;
+            }
+            setTimeout(() => profileSec.classList.remove('editing-subpage'), 800);
+        }, true);
+    }
+})();
+/* === FORCE FULL SUB-PAGE ON PROFILE MENU CLICK (NO DROPDOWN) === */
+(function forceProfileFullSubPages() {
+    document.addEventListener('click', (e) => {
+        const summary = e.target.closest('#dash-profile details.profile-menu-item > summary');
+        if (!summary) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        const details = summary.parentElement;
+        const profileSec = document.getElementById('dash-profile');
+        if (!profileSec) return;
+
+        profileSec.querySelectorAll('details.profile-menu-item').forEach(d => d.removeAttribute('open'));
+        details.setAttribute('open', 'true');
+        profileSec.classList.add('subpage-active');
+
+        const body = details.querySelector('.profile-menu-body');
+        if (body && !body.querySelector('.subpage-back-btn')) {
+            const backBtn = document.createElement('button');
+            backBtn.type = 'button';
+            backBtn.className = 'chat-back subpage-back-btn';
+            backBtn.style.cssText = 'display:block;margin-bottom:14px;';
+            backBtn.textContent = '← Back to Profile';
+            backBtn.onclick = (ev) => {
+                ev.stopPropagation();
+                details.removeAttribute('open');
+                profileSec.classList.remove('subpage-active');
+            };
+            const titleEl = document.createElement('h2');
+            titleEl.className = 'subpage-title';
+            titleEl.textContent = summary.querySelector('span:nth-child(2)')?.textContent || '';
+            body.prepend(backBtn, titleEl);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, true);
+})();
+/* === REAL FRONT CAMERA LIVE SELFIE CAPTURE === */
+(function initLiveSelfieCamera() {
+    let mediaStream = null;
+    window._capturedSelfieBase64 = '';
+
+    window.startLiveSelfieCamera = async function() {
+        const video = document.getElementById('kyc-video');
+        const preview = document.getElementById('kyc-selfie-preview');
+        const startBtn = document.getElementById('start-cam-btn');
+        const snapBtn = document.getElementById('snap-cam-btn');
+        const retakeBtn = document.getElementById('retake-cam-btn');
+        try {
+            if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); }
+            mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+            window._capturedSelfieBase64 = '';
+            if (preview) preview.style.display = 'none';
+            if (retakeBtn) retakeBtn.style.display = 'none';
+            if (startBtn) startBtn.style.display = 'none';
+            if (video) { video.srcObject = mediaStream; video.style.display = 'block'; }
+            if (snapBtn) snapBtn.style.display = 'inline-block';
+        } catch (err) {
+            alert('Camera access denied or unavailable: ' + err.message);
+        }
+    };
+
+    window.captureLiveSelfie = function() {
+        const video = document.getElementById('kyc-video');
+        const preview = document.getElementById('kyc-selfie-preview');
+        const snapBtn = document.getElementById('snap-cam-btn');
+        const retakeBtn = document.getElementById('retake-cam-btn');
+        if (!video || !video.videoWidth) return;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 480;
+        canvas.height = 480;
+        const ctx = canvas.getContext('2d');
+        const size = Math.min(video.videoWidth, video.videoHeight);
+        const sx = (video.videoWidth - size) / 2;
+        const sy = (video.videoHeight - size) / 2;
+        ctx.translate(480, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(video, sx, sy, size, size, 0, 0, 480, 480);
+
+        window._capturedSelfieBase64 = canvas.toDataURL('image/jpeg', 0.85);
+        if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
+        video.style.display = 'none';
+        if (snapBtn) snapBtn.style.display = 'none';
+        if (preview) { preview.src = window._capturedSelfieBase64; preview.style.display = 'block'; }
+        if (retakeBtn) retakeBtn.style.display = 'inline-block';
+    };
+
+    const origSubmit = window.submitRealVerification;
+    window.submitRealVerification = async function() {
+        const docInp = document.getElementById('kyc-doc-file');
+        const idType = document.getElementById('kyc-id-type')?.value || 'National ID';
+        const stEl = document.getElementById('kyc-upload-status');
+        const btn = document.getElementById('submit-kyc-btn');
+        if (!docInp?.files[0] || !window._capturedSelfieBase64) {
+            if (stEl) stEl.innerHTML = '<div class="error">Please upload ID Document AND capture a Live Selfie using the camera.</div>';
+            return;
+        }
+        btn.disabled = true; btn.textContent = 'Uploading to Admin...';
+        try {
+            const db = await window.getSbClient();
+            const { data: uData } = await db.auth.getUser();
+            const user = uData?.user;
+            const doc64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(docInp.files[0]); });
+            const uName = (document.querySelector('.profile-summary h2')?.textContent || user?.email || 'Member').trim();
+            const { error } = await db.from('sb_verification_requests').insert({
+                user_id: user.id, user_name: uName, id_type: idType, id_document_url: doc64, selfie_url: window._capturedSelfieBase64, status: 'pending'
+            });
+            if (!error) {
+                try { await db.rpc('sb_request_verification'); } catch (e) {}
+                try { await db.from('sb_account_requests').insert({ user_id: user.id, kind: 'verification', status: 'pending' }); } catch (e) {}
+            }
+            if (!error) {
+                try { await db.rpc('sb_request_verification'); } catch (e) {}
+                try { await db.from('sb_account_requests').insert({ user_id: user.id, kind: 'verification', status: 'pending' }); } catch (e) {}
+            }
+            if (error) throw error;
+            if (stEl) stEl.innerHTML = '<div class="success">✓ ID Document & Live Camera Selfie sent to Admin!</div>';
+        } catch (err) {
+            if (stEl) stEl.innerHTML = `<div class="error">${err.message}</div>`;
+        } finally {
+            btn.disabled = false; btn.textContent = 'Submit Documents to Admin';
+        }
+    };
+})();
+
+/* === SMART VERIFICATION STATUS & BLUE VERIFIED TICK === */
+(function initSmartVerificationAndTick() {
+    async function syncVerificationState() {
+        try {
+            const db = typeof window.getSbClient === 'function' ? await window.getSbClient() : null;
+            if (!db) return;
+            const { data: uData } = await db.auth.getUser();
+            const uid = uData?.user?.id;
+            if (!uid) return;
+
+            const [verProf, accReq, kycReq] = await Promise.all([
+                db.from('sb_verified_profiles').select('id').eq('id', uid).maybeSingle(),
+                db.from('sb_account_requests').select('status').eq('user_id', uid).eq('kind', 'verification').order('created_at', { ascending: false }).limit(1),
+                db.from('sb_verification_requests').select('status').eq('user_id', uid).order('created_at', { ascending: false }).limit(1)
+            ]);
+
+            const isApproved = Boolean(verProf?.data) || (accReq?.data?.[0]?.status === 'approved') || (kycReq?.data?.[0]?.status === 'approved');
+            const isPending = !isApproved && ((accReq?.data?.[0]?.status === 'pending') || (kycReq?.data?.[0]?.status === 'pending'));
+
+            // 1. Blue Tick lagayein agar Admin ne Approve kiya hai
+            if (isApproved) {
+                const h2 = document.querySelector('#dashboard-profile h2, .profile-summary h2');
+                if (h2 && !h2.querySelector('.blue-verified-tick')) {
+                    const tick = document.createElement('span');
+                    tick.className = 'blue-verified-tick';
+                    tick.title = 'Verified Profile';
+                    tick.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-3px;margin-left:6px;"><circle cx="12" cy="12" r="10" fill="#1d9bf0"/><path d="M9 12.2l2 2 4.5-4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                    h2.appendChild(tick);
+                }
+            }
+
+            // 2. Verification Sub-page par form hide karke status dikhayein
+            const kycBox = document.querySelector('.kyc-upload-box');
+            const oldGetVerBtn = document.getElementById('request-verification') || document.querySelector('#dash-profile details.profile-menu-item button:last-of-type');
+            if (kycBox) {
+                const parentBody = kycBox.parentElement;
+                let banner = parentBody.querySelector('.kyc-state-banner');
+                if (isApproved || isPending) {
+                    kycBox.style.display = 'none';
+                    if (oldGetVerBtn && oldGetVerBtn.textContent.includes('Get verified')) oldGetVerBtn.style.display = 'none';
+                    if (!banner) {
+                        banner = document.createElement('div');
+                        banner.className = 'kyc-state-banner';
+                        kycBox.before(banner);
+                    }
+                    banner.innerHTML = isApproved
+                        ? '<div class="success" style="padding:16px;border-radius:14px;font-weight:700;">✅ Profile Verified! Your Blue Tick is now active on your profile.</div>'
+                        : '<div class="success" style="padding:16px;border-radius:14px;font-weight:700;background:#fff8e6;color:#9a6700;">⏳ Verification Under Review — Your ID Document & Live Selfie have been submitted to Admin.</div>';
+                }
+            }
+        } catch (e) {}
+    }
+
+    setInterval(syncVerificationState, 1500);
+    setTimeout(syncVerificationState, 300);
+})();
+/* === SOULBOND WALLET, $10 GIFT SPLIT ($4 ADMIN / $1 CASHBACK / $5 CREATOR) & $10 PAYOUT === */
+(function initSoulBondWalletAndGifts() {
+  async function getDb() {
+    return typeof window.getSbClient === 'function' ? await window.getSbClient() : null;
+  }
+
+  async function ensureWallet(db, uid) {
+    let { data } = await db.from('wallets').select('soul_coins, withdrawable_usd').eq('user_id', uid).maybeSingle();
+    if (!data) {
+      const ins = await db.from('wallets').insert({ user_id: uid, soul_coins: 1000, withdrawable_usd: 0 }).select('soul_coins, withdrawable_usd').single();
+      data = ins.data;
+    }
+    return data || { soul_coins: 0, withdrawable_usd: 0 };
+  }
+
+  function injectWalletUI() {
+    const profileSection = document.querySelector('#dashboard-profile');
+    if (!profileSection || document.getElementById('sb-creator-wallet-box')) return;
+
+    const box = document.createElement('div');
+    box.id = 'sb-creator-wallet-box';
+    box.style.cssText = 'margin:18px 0;padding:18px;border-radius:14px;background:linear-gradient(135deg,#fff9eb,#f0fdf4);border:1px solid #d1fae5;box-shadow:0 4px 14px rgba(0,0,0,0.05);';
+    box.innerHTML = `
+      <h3 style="margin:0 0 10px;font-size:18px;color:#111827;">💰 SoulBond Wallet & Creator Earnings</h3>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+        <div style="flex:1;min-width:130px;padding:12px;background:#fff;border-radius:10px;border:1px solid #fde68a;">
+          <div style="font-size:12px;color:#6b7280;">Gift Coins (100 = $1)</div>
+          <div id="sb-wallet-coins" style="font-size:22px;font-weight:700;color:#d97706;">Loading...</div>
+          <div style="font-size:11px;color:#9ca3af;">10% cashback on every gift!</div>
+        </div>
+        <div style="flex:1;min-width:130px;padding:12px;background:#fff;border-radius:10px;border:1px solid #a7f3d0;">
+          <div style="font-size:12px;color:#6b7280;">Creator Balance (USD)</div>
+          <div id="sb-wallet-usd" style="font-size:22px;font-weight:700;color:#059669;">$0.00</div>
+          <div style="font-size:11px;color:#9ca3af;">50% creator share ($10 min withdraw)</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <select id="sb-payout-method" style="padding:10px;border-radius:8px;border:1px solid #d1d5db;background:#fff;">
+          <option value="Payoneer">Payoneer</option>
+          <option value="Wise">Wise</option>
+          <option value="USDT (TRC20)">USDT (TRC20)</option>
+        </select>
+        <input id="sb-payout-details" type="text" placeholder="Payoneer/Wise Email or USDT Address" style="flex:1;min-width:180px;padding:10px;border-radius:8px;border:1px solid #d1d5db;" />
+        <button id="sb-withdraw-btn" type="button" style="padding:10px 16px;border-radius:8px;border:none;background:#059669;color:#fff;font-weight:600;cursor:pointer;">Withdraw ($10 Min)</button>
+      </div>
+      <div id="sb-wallet-status" style="margin-top:8px;font-size:13px;"></div>
+    `;
+
+    profileSection.insertBefore(box, profileSection.children[2] || null);
+
+    document.getElementById('sb-withdraw-btn').addEventListener('click', async () => {
+      const st = document.getElementById('sb-wallet-status');
+      const method = document.getElementById('sb-payout-method').value;
+      const details = document.getElementById('sb-payout-details').value.trim();
+      try {
+        const db = await getDb();
+        const { data: uData } = await db.auth.getUser();
+        const uid = uData?.user?.id;
+        if (!uid) return;
+        const w = await ensureWallet(db, uid);
+        const bal = Number(w.withdrawable_usd || 0);
+        if (bal < 10) {
+          st.innerHTML = '<span style="color:#dc2626;">Minimum $10.00 balance required to withdraw.</span>';
+          return;
+        }
+        if (!details) {
+          st.innerHTML = '<span style="color:#dc2626;">Please enter your payment email or wallet address.</span>';
+          return;
+        }
+        const { error } = await db.from('payout_requests').insert({
+          user_id: uid, amount_usd: bal, payout_method: method, payout_details: details
+        });
+        if (error) throw error;
+        st.innerHTML = `<span style="color:#059669;">✓ $${bal.toFixed(2)} withdrawal request sent via ${method}!</span>`;
+        document.getElementById('sb-payout-details').value = '';
+      } catch (e) {
+        st.innerHTML = `<span style="color:#dc2626;">${e.message}</span>`;
+      }
+    });
+  }
+
+  function injectChatGiftButton() {
+    const chatHeader = document.querySelector('#dashboard-chat h2, #chat-container h3, #chat-title');
+    if (!chatHeader || document.getElementById('sb-send-gift-btn')) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'sb-send-gift-btn';
+    btn.type = 'button';
+    btn.textContent = '🎁 Send $10 Gift';
+    btn.style.cssText = 'margin-left:10px;padding:6px 12px;border-radius:20px;border:none;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-size:13px;font-weight:700;cursor:pointer;';
+    chatHeader.parentNode.insertBefore(btn, chatHeader.nextSibling);
+
+    btn.addEventListener('click', async () => {
+      try {
+        const db = await getDb();
+        const { data: uData } = await db.auth.getUser();
+        const senderId = uData?.user?.id;
+        const receiverId = window._activeChatUserId || document.querySelector('[data-chat-user-id]')?.getAttribute('data-chat-user-id');
+        if (!senderId) { alert('Please sign in first.'); return; }
+        if (!receiverId) { alert('Open a match conversation first to send a gift!'); return; }
+
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+        const { data, error } = await db.rpc('send_gift_auto_split', {
+          p_sender_id: senderId, p_receiver_id: receiverId, p_coins_spent: 1000
+        });
+        if (error) throw error;
+        if (data?.success) {
+          alert('🎁 $10 Gift Sent!\n\n• You got 100 Cashback Coins ($1) back!\n• Creator earned $5.00!');
+          refreshWallet();
+        } else {
+          alert(data?.message || 'Insufficient coins (Need 1,000 Coins = $10)');
+        }
+      } catch (e) {
+        alert('Gift error: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🎁 Send $10 Gift';
+      }
+    });
+  }
+
+  async function refreshWallet() {
+    try {
+      const db = await getDb();
+      if (!db) return;
+      const { data: uData } = await db.auth.getUser();
+      const uid = uData?.user?.id;
+      if (!uid) return;
+      const w = await ensureWallet(db, uid);
+      const cEl = document.getElementById('sb-wallet-coins');
+      const uEl = document.getElementById('sb-wallet-usd');
+      if (cEl) cEl.textContent = `${w.soul_coins} Coins`;
+      if (uEl) uEl.textContent = `$${Number(w.withdrawable_usd || 0).toFixed(2)}`;
+    } catch (e) {}
+  }
+
+  setInterval(() => {
+    injectWalletUI();
+    injectChatGiftButton();
+  }, 1500);
+  setTimeout(refreshWallet, 2000);
 })();

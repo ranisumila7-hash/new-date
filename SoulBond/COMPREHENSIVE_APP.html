@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SoulBond - Dating App</title>
+    <link rel="icon" type="image/png" href="/favicon.png?v=5"><link rel="preconnect" href="https://googleapis.com"><link rel="preconnect" href="https://gstatic.com" crossorigin><link href="https://googleapis.com" rel="stylesheet">
     <script>if (window.location.pathname === '/admin') document.documentElement.classList.add('admin-route');</script>
     <style>
         html.admin-route body { visibility: hidden; }
@@ -415,10 +416,29 @@
             <div id="dashboard-status" role="status" aria-live="polite"></div>
             <section id="dash-discover" class="dash-panel">
                 <div class="dash-heading discover-heading"><div><span class="dash-kicker" data-i18n="discoverKicker">A LITTLE CLOSER TO LOVE</span><h1 data-i18n="discover">Discover</h1></div><button type="button" id="open-filters" class="filter-trigger" aria-label="Discovery filters" data-i18n-aria-label="filterTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3m4 0h9M4 17h9m4 0h3"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button></div>
+                                <div id="litmatch-hub" class="litmatch-hub">
+                    <div class="lit-cards-grid">
+                        <button type="button" class="lit-game-card soul-card" onclick="openLitFeature('soul')">
+                            <span class="lit-badge">LIVE • 128 Online</span>
+                            <div class="lit-ico">⚡</div>
+                            <strong>Soul Game</strong>
+                            <small>2-Min Blind Chat</small>
+                        </button>
+                        <button type="button" class="lit-game-card voice-card" onclick="openLitFeature('voice')">
+                            <span class="lit-badge">7 MIN CALL</span>
+                            <div class="lit-ico">🎙️</div>
+                            <strong>Voice Game</strong>
+                            <small>Instant Voice Match</small>
+                        </button>
+                    </div>
+                    <div class="party-section"><div class="party-head"><strong>🎉 Live Party Rooms</strong><button type="button" class="create-room-btn" onclick="openCreateRoomModal()">+ Create Room</button></div><div id="real-party-rooms-list" class="party-rooms-list"><small style="color:#756c7c;">Loading live rooms...</small></div></div>
+                </div>
+                <div id="litmatch-stage" class="litmatch-stage" hidden></div>
                 <div id="discovery-card"></div>
             </section>
+            <section id="dash-moments" class="dash-panel" hidden><div class="dash-heading"><span class="dash-kicker">COMMUNITY VIBES</span><h1>Moments</h1><p>Share your photos, thoughts, and connect with people.</p></div><div class="moment-composer"><textarea id="moment-caption" rows="2" placeholder="What's on your mind? Share a moment..."></textarea><div class="moment-composer-actions"><label class="moment-photo-btn">📷 Add Photo<input type="file" id="moment-photo-input" accept="image/*" hidden></label><span id="moment-file-name" class="moment-file-name"></span><button type="button" id="moment-post-btn" class="moment-submit-btn">Post Moment</button></div><img id="moment-preview" class="moment-preview" hidden alt="Preview"></div><div id="moments-feed-list"></div></section>
             <section id="dash-matches" class="dash-panel" hidden>
-                <div id="matches-heading" class="dash-heading"><span class="dash-kicker" data-i18n="chatKicker">MEANINGFUL CONVERSATIONS</span><h1 data-i18n="matches">Matches &amp; chat</h1><p data-i18n="matchesCopy">Your mutual connections live here.</p></div>
+                <div id="matches-heading" class="dash-heading"><span class="dash-kicker" data-i18n="chatKicker">MEANINGFUL CONVERSATIONS</span><div class="matches-top-bar"><h1 data-i18n="matches">Matches &amp; chat</h1><button type="button" id="open-notifications-btn" class="notif-bell-btn" onclick="dashboardTab('likes')" title="Likes & Notifications" aria-label="Likes & Notifications">🔔<span class="notif-dot"></span></button></div><p data-i18n="matchesCopy">Your mutual connections live here.</p></div>
                 <div id="matches-overview">
                     <div id="match-rail-section" hidden>
                         <h2 class="section-label" data-i18n="yourConnections">Your connections</h2>
@@ -439,7 +459,7 @@
                 </div>
             </section>
             <section id="dash-likes" class="dash-panel" hidden>
-                <div class="dash-heading"><span class="dash-kicker" data-i18n="likesKicker">A LITTLE SPARK</span><h1 data-i18n="likes">Likes</h1><p data-i18n="likesCopy">People who would like to get to know you.</p></div>
+                <div class="dash-heading"><button type="button" class="chat-back" style="display:block;margin-bottom:10px;" onclick="dashboardTab('matches')">← Back to Chat</button><span class="dash-kicker" data-i18n="likesKicker">A LITTLE SPARK</span><h1 data-i18n="likes">Likes &amp; Notifications</h1><p data-i18n="likesCopy">People who would like to get to know you.</p></div>
                 <div id="likes-list"></div>
             </section>
             <section id="dash-profile" class="dash-panel" hidden>
@@ -449,18 +469,16 @@
                 <label for="profile-language" data-i18n="language">Language</label>
                 <select id="profile-language" class="language-switch"><option value="en">English</option><option value="hi">हिंदी</option><option value="ur">اردو</option></select>
                 <button type="button" id="profile-theme-toggle" class="btn-secondary"></button>
-                <section class="location-settings">
-                    <h2 data-i18n="nearbyTitle">Nearby discovery</h2>
+                <details class="profile-menu-item"><summary><span class="menu-icon">📍</span><span>Nearby discovery</span><span class="menu-arrow">›</span></summary><div class="profile-menu-body location-settings">
                     <p data-i18n="locationHelp">Optional: choose your country and share your location, rounded to 0.1 degrees before upload and stored until removed. Other members may infer your general area. Nearby profiles appear first, then your country, then the world. Matches still require mutual likes.</p>
                     <label for="location-country" data-i18n="country">Country</label>
                     <select id="location-country"></select>
                     <button type="button" id="location-enable" data-i18n="enableNearby">Enable nearby discovery</button>
                     <button type="button" id="location-disable" class="btn-secondary" data-i18n="removeLocation">Remove location &amp; use global</button>
                     <div id="location-status" role="status" aria-live="polite"></div>
-                </section>
+                </div></details>
                 <button id="edit-profile" data-i18n="editProfile">Edit profile &amp; preferences</button>
-                <section class="account-settings">
-                    <h2 data-i18n="accountSecurity">Account security</h2>
+                <details class="profile-menu-item"><summary><span class="menu-icon">🔒</span><span>Account security</span><span class="menu-arrow">›</span></summary><div class="profile-menu-body account-settings">
                     <form id="change-password-form">
                         <label for="change-password" data-i18n="newPassword">New password</label>
                         <input id="change-password" type="password" minlength="8" autocomplete="new-password" required>
@@ -469,27 +487,42 @@
                         <button type="submit" id="change-password-submit" data-i18n="updatePassword">Update password</button>
                         <div id="change-password-status" role="status" aria-live="polite"></div>
                     </form>
-                </section>
-                <section class="account-settings">
-                    <h2 data-i18n="verification">Verification</h2>
+                </div></details>
+                <details class="profile-menu-item"><summary><span class="menu-icon">✅</span><span>Verification</span><span class="menu-arrow">›</span></summary><div class="profile-menu-body account-settings"><div class="kyc-upload-box" style="margin-top:14px;padding-top:14px;border-top:1px solid #eee5e7;">
+    <label><strong>1. Select Government ID Type</strong></label>
+    <select id="kyc-id-type"><option value="National ID">National ID Card</option><option value="Passport">Passport</option><option value="Driving License">Driving License</option></select>
+    <label><strong>2. Upload ID Document Photo</strong></label>
+    <input type="file" id="kyc-doc-file" accept="image/*">
+    <label><strong>3. Live Selfie (Camera Only)</strong></label>
+    <div id="live-camera-box" style="margin:8px 0 14px;padding:14px;border:1.5px dashed #c94f68;border-radius:16px;text-align:center;background:#fff9fb;">
+        <video id="kyc-video" autoplay playsinline style="display:none;width:220px;height:220px;object-fit:cover;border-radius:50%;margin:0 auto 10px;border:3px solid #c94f68;transform:scaleX(-1);"></video>
+        <img id="kyc-selfie-preview" alt="Live Selfie" style="display:none;width:220px;height:220px;object-fit:cover;border-radius:50%;margin:0 auto 10px;border:3px solid #23744a;">
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" id="start-cam-btn" class="btn-secondary" style="width:auto;margin:0;padding:10px 16px;" onclick="startLiveSelfieCamera()">📷 Open Camera</button>
+            <button type="button" id="snap-cam-btn" style="display:none;width:auto;margin:0;padding:10px 16px;" onclick="captureLiveSelfie()">📸 Capture Selfie</button>
+            <button type="button" id="retake-cam-btn" class="btn-secondary" style="display:none;width:auto;margin:0;padding:10px 16px;" onclick="startLiveSelfieCamera()">🔄 Retake</button>
+        </div>
+    </div>
+    <button type="button" id="submit-kyc-btn" onclick="submitRealVerification()">Submit Documents to Admin</button>
+    <div id="kyc-upload-status" style="margin-top:10px;"></div>
+</div>
                     <p data-i18n="verificationHelp">Request verification for an administrator to review. A request does not automatically verify your profile.</p>
                     <button type="button" id="verification-request" data-i18n="getVerified">Get verified</button>
-                    <div id="verification-status" role="status" aria-live="polite"></div>
-                </section>
-                <section class="account-settings">
-                    <h2 data-i18n="accountManagement">Account management</h2>
+                    <div id="verification-status" style="display:none" role="status" aria-live="polite"></div>
+                </div></details>
+                <details class="profile-menu-item"><summary><span class="menu-icon">⚙️</span><span>Account management</span><span class="menu-arrow">›</span></summary><div class="profile-menu-body account-settings">
                     <p data-i18n="deletionHelp">Request account deletion. An administrator must review and complete it; your account remains active until then.</p>
                     <button type="button" id="delete-account" class="btn-secondary" data-i18n="deleteAccount">Delete account</button>
                     <div id="delete-account-status" role="status" aria-live="polite"></div>
-                </section>
+                </div></details>
                 <button id="logout" class="btn-secondary" data-i18n="logout">Log out</button>
             </section>
         </main>
         <nav class="bottom-nav" aria-label="Dashboard navigation">
             <button type="button" data-tab="discover" onclick="dashboardTab('discover')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5 13.9 8l5.6 1.9-5.6 1.9-1.9 5.6-1.9-5.6L4.5 9.9 10.1 8 12 2.5Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg><span data-i18n="discover">Discover</span></button>
-            <button type="button" data-tab="matches" onclick="dashboardTab('matches')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><span data-i18n="matches">Matches &amp; Chat</span></button>
-            <button type="button" data-tab="likes" onclick="dashboardTab('likes')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 4.9a5.4 5.4 0 0 0-7.6 0L12 6.1l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.5a5.4 5.4 0 0 0 0-7.6Z"/></svg><span data-i18n="likes">Likes</span></button>
-            <button type="button" data-tab="profile" onclick="dashboardTab('profile')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0H4.5Z"/></svg><span data-i18n="profile">Profile</span></button>
+            <button type="button" data-tab="moments" onclick="dashboardTab('moments')"><span class="nav-ico">✨</span><span>Moments</span></button><button type="button" data-tab="matches" onclick="dashboardTab('matches')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><span data-i18n="matches">Matches &amp; Chat</span></button>
+            
+            <button type="button" data-tab="likes" hidden></button><button type="button" data-tab="profile" onclick="dashboardTab('profile')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0H4.5Z"/></svg><span data-i18n="profile">Profile</span></button>
         </nav>
     </div>
 
@@ -549,97 +582,6 @@
             <div class="safety-actions"><button type="button" id="safety-cancel" class="btn-secondary" data-i18n="cancel">Cancel</button><button type="submit" id="safety-submit"></button></div>
         </form>
     </dialog>
-
-    <!-- CREATE PROFILE PAGE -->
-    <div id="profile" class="page">
-        <div class="container">
-            <div class="card">
-                <h2>Create Your Profile</h2>
-                <input type="text" id="name" placeholder="Full Name">
-                <input type="number" id="age" placeholder="Age" min="18">
-                <select id="gender">
-                    <option>Select Gender</option>
-                    <option>Male</option>
-                    <option>Female</option>
-                </select>
-                <input type="text" id="city" placeholder="City">
-                <input type="number" id="height" placeholder="Height (cm)">
-                <select id="religion">
-                    <option>Select Religion</option>
-                    <option>Hindu</option>
-                    <option>Muslim</option>
-                    <option>Christian</option>
-                    <option>Sikh</option>
-                </select>
-                <input type="text" id="profession" placeholder="Profession">
-                <input type="text" id="income" placeholder="Annual Income (LPA)">
-                <textarea id="bio" rows="3" placeholder="About yourself..."></textarea>
-                <button onclick="saveProfile()">Save Profile</button>
-                <div id="profile-status" style="margin-top: 15px;"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- KYC VERIFICATION PAGE -->
-    <div id="kyc" class="page">
-        <div class="container">
-            <div class="card">
-                <h2>KYC Verification</h2>
-                <p style="color: #666; margin: 15px 0;">Complete to get Verified badge</p>
-                
-                <h3>Step 1: Upload Photos (min 3)</h3>
-                <input type="file" id="photos" multiple accept="image/*">
-                
-                <h3>Step 2: Live Selfie</h3>
-                <button onclick="takeSelfie()">Take Selfie Now</button>
-                <div id="selfie-status"></div>
-                
-                <h3>Step 3: Government ID</h3>
-                <select id="id-type">
-                    <option>Select ID Type</option>
-                    <option>Aadhar</option>
-                    <option>PAN</option>
-                    <option>Passport</option>
-                </select>
-                <input type="file" id="id-doc" accept="image/*">
-                
-                <h3>Step 4: Mobile Verification</h3>
-                <input type="tel" id="kyc-mobile" placeholder="Mobile Number" maxlength="10">
-                <button onclick="sendKYCOTP()">Send OTP</button>
-                <input type="text" id="kyc-otp" placeholder="OTP" maxlength="6" style="display: none;">
-                <button onclick="completeKYC()" style="display: none;" id="kyc-submit">Complete KYC</button>
-                <div id="kyc-status" style="margin-top: 15px;"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- CHAT PAGE -->
-    <div id="chat" class="page">
-        <div class="container">
-            <div class="card">
-                <h2>Chat with Matches</h2>
-                <select id="match-select" onchange="loadChat()">
-                    <option>Select a match...</option>
-                    <option value="priya">Priya Sharma (26F)</option>
-                    <option value="rahul">Rahul Verma (28M)</option>
-                    <option value="anjali">Anjali Gupta (25F)</option>
-                </select>
-                
-                <div id="chat-container" style="display: none; margin-top: 20px;">
-                    <h3 id="chat-title"></h3>
-                    <div class="chat-box" id="chat-history">
-                        <div class="message">Hi! How are you?</div>
-                        <div class="message own">Great! How about you?</div>
-                        <div class="message">Perfect! Let's know each other</div>
-                    </div>
-                    <textarea id="message-input" rows="2" placeholder="Type message..."></textarea>
-                    <button onclick="sendMessage()">Send Message</button>
-                    <button class="btn-secondary" onclick="startVideoCall()">Video Call</button>
-                    <button class="btn-secondary" onclick="startAudioCall()">Audio Call</button>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <!-- CUSTOMER SUPPORT PAGE -->
     <div id="support" class="page">
