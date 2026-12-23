@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
   'use strict';
   if (window.location.pathname !== '/admin') return;
 
@@ -16,12 +16,12 @@
   document.body.appendChild(root);
   const pageSize = 25;
   const navigation = [
-    ['dashboard', 'Overview', 'Dashboard', '▦'],
-    ['users', 'People', 'Users & Roles', '◎'],
-    ['verifications', 'People', 'Verifications', '◇'],
-    ['matches', 'Moderation', 'Matches & Activity', '♡'],
-    ['safety', 'Moderation', 'Safety & Reports', '⚑'],
-    ['deletions', 'Moderation', 'Deletion Requests', '▤']
+    ['dashboard', 'Overview', 'Dashboard', 'â–¦'],
+    ['users', 'People', 'Users & Roles', 'â—Ž'],
+    ['verifications', 'People', 'Verifications', 'â—‡'],
+    ['matches', 'Moderation', 'Matches & Activity', 'â™¡'],
+    ['safety', 'Moderation', 'Safety & Reports', 'âš‘'],
+    ['deletions', 'Moderation', 'Deletion Requests', 'â–¤']
   ];
   const state = { view: 'dashboard', userFilter: 'all', search: '', safety: 'reports', pages: {} };
   let db;
@@ -87,10 +87,10 @@
   function page(key) { return state.pages[key] || 0; }
   function paging(element, key, rows) {
     const controls = node('div', 'admin-pagination');
-    controls.append(button('← Previous', async () => { state.pages[key] = page(key) - 1; await render(); }, 'admin-button secondary'));
+    controls.append(button('â† Previous', async () => { state.pages[key] = page(key) - 1; await render(); }, 'admin-button secondary'));
     controls.firstChild.disabled = page(key) === 0;
     controls.append(node('span', '', `Page ${page(key) + 1}`));
-    const next = button('Next →', async () => { state.pages[key] = page(key) + 1; await render(); }, 'admin-button secondary');
+    const next = button('Next â†’', async () => { state.pages[key] = page(key) + 1; await render(); }, 'admin-button secondary');
     next.disabled = rows.length < pageSize;
     controls.append(next);
     element.append(controls);
@@ -145,7 +145,7 @@
     return checked(await query).count;
   }
   async function signedPhoto(path, className, alt) {
-    if (!path) return node('div', `${className} admin-photo-placeholder`, '—');
+    if (!path) return node('div', `${className} admin-photo-placeholder`, 'â€”');
     const photo = checked(await db.storage.from('soulbond-profile-photos').createSignedUrl(path, 300));
     const image = node('img', className);
     image.alt = alt;
@@ -215,7 +215,7 @@
     const top = node('header', 'admin-topbar');
     const current = navigation.find(item => item[0] === state.view);
     top.append(node('div', 'admin-breadcrumb', `Workspace  /  ${current[2]}`),
-      node('span', 'admin-top-badge', '●  Admin portal'));
+      node('span', 'admin-top-badge', 'â—  Admin portal'));
     content = node('div', 'admin-content');
     message = node('div', 'admin-message');
     message.hidden = true;
@@ -227,7 +227,7 @@
     const heading = node('div', 'admin-page-heading');
     const text = node('div');
     text.append(node('div', 'admin-eyebrow', 'SOULBOND ADMIN'), node('h1', '', title), node('p', '', description));
-    heading.append(text, button('↻  Refresh', render, 'admin-button secondary'));
+    heading.append(text, button('â†»  Refresh', render, 'admin-button secondary'));
     content.append(heading);
   }
   function bar(label, value, total, color) {
@@ -252,11 +252,11 @@
     ]);
     const stats = node('div', 'admin-stats');
     [
-      ['Total users', total, '◎', 'View members', 'users', 'all'],
-      ['Verified', verified, '✦', 'View verified members', 'users', 'verified'],
-      ['Matches', matches, '♡', 'View matches', 'matches'],
-      ['Pending verifications', pending, '◇', 'Review requests', 'verifications'],
-      ['Open reports', reports, '⚑', 'Review reports', 'safety']
+      ['Total users', total, 'â—Ž', 'View members', 'users', 'all'],
+      ['Verified', verified, 'âœ¦', 'View verified members', 'users', 'verified'],
+      ['Matches', matches, 'â™¡', 'View matches', 'matches'],
+      ['Pending verifications', pending, 'â—‡', 'Review requests', 'verifications'],
+      ['Open reports', reports, 'âš‘', 'Review reports', 'safety']
     ].forEach(([label, value, icon, caption, view, filter]) => {
       const card = button('', async () => {
         state.view = view;
@@ -280,7 +280,7 @@
     const signups = section('Recent signups', 'The newest members of your community');
     if (!recent.length) empty(signups, 'No signups yet.');
     for (const user of recent) {
-      const item = row(user.name, `${user.gender} · Joined ${date(user.created_at)}`);
+      const item = row(user.name, `${user.gender} Â· Joined ${date(user.created_at)}`);
       item.prepend(await signedPhoto(user.photo_path, 'admin-avatar', ''));
       item.append(node('span', `admin-pill ${user.is_banned ? 'warning' : 'success'}`, user.is_banned ? 'Banned' : 'Active'));
       signups.append(item);
@@ -328,7 +328,7 @@
     };
     overlay.onclick = event => { if (event.target === overlay) close(); };
     const head = node('div', 'admin-drawer-head');
-    head.append(node('h2', '', 'Member profile'), button('✕', close, 'admin-icon-button'));
+    head.append(node('h2', '', 'Member profile'), button('âœ•', close, 'admin-icon-button'));
     drawer.append(head, drawerMessage, await signedPhoto(user.photo_path, 'admin-profile-photo', `Photo of ${user.name}`),
       node('h2', 'admin-profile-name', `${user.name}, ${user.age}`),
       node('p', 'admin-profile-id', user.id));
@@ -406,9 +406,9 @@
     const list = await loadUsers(state.userFilter, page('users') * pageSize, pageSize, state.search);
     if (!list.length) empty(panel, 'No members found.');
     for (const user of list) {
-      const item = row(`${user.name}, ${user.age}`, `${user.gender} · ${user.role} · Joined ${date(user.created_at)}`);
+      const item = row(`${user.name}, ${user.age}`, `${user.gender} Â· ${user.role} Â· Joined ${date(user.created_at)}`);
       item.prepend(await signedPhoto(user.photo_path, 'admin-avatar', ''));
-      if (user.verified) item.append(node('span', 'admin-pill verified', '✦ Verified'));
+      if (user.verified) item.append(node('span', 'admin-pill verified', 'âœ¦ Verified'));
       item.append(node('span', `admin-pill ${user.is_banned ? 'warning' : 'success'}`, user.is_banned ? 'Banned' : 'Active'));
       item.append(button('View profile', () => profileDrawer(user), 'admin-button secondary'));
       panel.append(item);
@@ -427,7 +427,7 @@
     if (!list.length) empty(panel, 'No pending requests.');
     for (const request of list) {
       const profile = checked(await db.from('sb_profiles').select('id,name,photo_path').eq('id', request.user_id).maybeSingle()).data;
-      const item = row(profile ? profile.name : request.user_id, `Requested ${date(request.created_at)} · ${request.user_id}`);
+      const item = row(profile ? profile.name : request.user_id, `Requested ${date(request.created_at)} Â· ${request.user_id}`);
       if (verification && profile) item.prepend(await signedPhoto(profile.photo_path, 'admin-request-photo', `Photo of ${profile.name}`));
       if (verification) {
         const { data: kycDocs } = await db.from('sb_verification_requests').select('*').eq('user_id', request.user_id).order('created_at', { ascending: false }).limit(1);
@@ -481,7 +481,7 @@
     const byMatch = new Map(counts.map(item => [item.match_id, item.message_count]));
     if (!list.length) empty(panel, 'No matches yet.');
     for (const match of list) {
-      const item = row(`${match.user_1}  ↔  ${match.user_2}`, `Matched ${date(match.created_at)} · ${match.id}`);
+      const item = row(`${match.user_1}  â†”  ${match.user_2}`, `Matched ${date(match.created_at)} Â· ${match.id}`);
       item.append(node('span', 'admin-pill verified', `${byMatch.get(match.id) || 0} messages`));
       panel.append(item);
     }
@@ -506,7 +506,7 @@
     if (!list.length) empty(panel, reports ? 'No open reports.' : 'No blocks.');
     for (const entry of list) {
       if (reports) {
-        const item = row(entry.reason, `Reporter: ${entry.reporter_id} · Reported: ${entry.reported_id} · ${date(entry.created_at)}`);
+        const item = row(entry.reason, `Reporter: ${entry.reporter_id} Â· Reported: ${entry.reported_id} Â· ${date(entry.created_at)}`);
         for (const [label, status] of [['Resolve', 'resolved'], ['Dismiss', 'dismissed']]) {
           item.append(button(label, async () => {
             await updateOne('sb_reports', { status }, [['id', entry.id], ['status', 'open']]); await render();
@@ -515,7 +515,7 @@
         item.append(button('Ban reported', () => banReported(entry.reported_id), 'admin-button danger'));
         panel.append(item);
       } else {
-        const item = row('Blocked profile', `${entry.blocker_id} → ${entry.blocked_id} · ${date(entry.created_at)}`);
+        const item = row('Blocked profile', `${entry.blocker_id} â†’ ${entry.blocked_id} Â· ${date(entry.created_at)}`);
         item.append(button('Ban blocked user', () => banReported(entry.blocked_id), 'admin-button danger'));
         item.append(button('Remove block', async () => {
           if (!window.confirm('Remove this member-created block?')) return;
@@ -533,7 +533,7 @@
   async function render() {
     buildShell();
     const views = { dashboard, users, verifications: () => requests('verification'), matches, safety, deletions: () => requests('deletion') };
-    const loading = node('p', 'admin-loading', 'Loading…');
+    const loading = node('p', 'admin-loading', 'Loadingâ€¦');
     loading.setAttribute('role', 'status');
     content.append(loading);
     const buttons = navigationButtons;
@@ -563,7 +563,8 @@
   start();
 }());
 
-/* === ADMIN EARNINGS ($4 CUT) & $10 PAYOUT APPROVALS === */
+
+/* === ADMIN EARNINGS ($4 CUT), DEPOSITS, PAYOUTS & FREE COINS === */
 (function initAdminPayoutsAndEarnings() {
   async function getAdminDb() {
     if (window._sbAdminDb) return window._sbAdminDb;
@@ -573,6 +574,31 @@
     return window._sbAdminDb;
   }
 
+  window.adminGiveCoins = async function(userId, coins) {
+    const db = await getAdminDb();
+    let { data: w } = await db.from('wallets').select('soul_coins').eq('user_id', userId).maybeSingle();
+    if (!w) {
+      await db.from('wallets').insert({ user_id: userId, soul_coins: coins, withdrawable_usd: 0 });
+    } else {
+      await db.from('wallets').update({ soul_coins: Number(w.soul_coins || 0) + Number(coins) }).eq('user_id', userId);
+    }
+  };
+
+  window.approveDeposit = async function(depId, userId, coins) {
+    if (!confirm(`Confirm USDT received & credit ${coins} Coins to user?`)) return;
+    const db = await getAdminDb();
+    await window.adminGiveCoins(userId, coins);
+    await db.from('deposit_requests').update({ status: 'approved' }).eq('id', depId);
+    alert(`✓ ${coins} Coins credited!`);
+    document.getElementById('nav-payouts-earnings')?.click();
+  };
+
+  window.markPayoutPaid = async function(id) {
+    if (!confirm('Confirm that you have sent the USDT/Payout to this creator?')) return;
+    const db = await getAdminDb();
+    await db.from('payout_requests').update({ status: 'paid' }).eq('id', id);
+    document.getElementById('nav-payouts-earnings')?.click();
+  };
   function injectAdminTab() {
     const nav = document.querySelector('aside nav, .admin-sidebar nav, nav');
     const content = document.querySelector('main, .admin-content');
@@ -586,33 +612,69 @@
     nav.appendChild(btn);
 
     btn.addEventListener('click', async () => {
-      content.innerHTML = '<div style="padding:24px;"><h2>💰 Admin Earnings ($4 Cut) & Creator Payouts ($10 Min)</h2><p>Loading data...</p></div>';
+      content.innerHTML = '<div style="padding:24px;"><h2>💰 Admin Earnings, Deposits & Free Coins</h2><p>Loading...</p></div>';
       try {
         const db = await getAdminDb();
-        const [{ data: gifts }, { data: payouts }] = await Promise.all([
+        const [{ data: gifts }, { data: deposits }, { data: payouts }, { data: users }] = await Promise.all([
           db.from('user_gifts').select('*').order('created_at', { ascending: false }),
-          db.from('payout_requests').select('*').order('created_at', { ascending: false })
+          db.from('deposit_requests').select('*').order('created_at', { ascending: false }),
+          db.from('payout_requests').select('*').order('created_at', { ascending: false }),
+          db.from('sb_profiles').select('id, full_name, email').limit(100)
         ]);
 
         const totalAdminUsd = (gifts || []).reduce((sum, g) => sum + Number(g.admin_cut_usd || 0), 0);
         const totalCreatorUsd = (gifts || []).reduce((sum, g) => sum + Number(g.creator_earned_usd || 0), 0);
+        const userOptions = (users || []).map(u => `<option value="${u.id}">${u.full_name || u.email || u.id}</option>`).join('');
 
         let html = `
           <div style="padding:24px;max-width:900px;">
-            <h2 style="margin-bottom:16px;">💰 Admin Earnings ($4 Cut) & Creator Payouts</h2>
+            <h2 style="margin-bottom:16px;">💰 Admin Earnings ($4 Cut), Deposits & Payouts</h2>
             <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:24px;">
-              <div style="flex:1;min-width:200px;padding:18px;background:#ecfdf5;border:1px solid #10b981;border-radius:12px;">
-                <div style="font-size:13px;color:#065f46;">Total Admin Profit ($4 / $10 Gift)</div>
-                <div style="font-size:28px;font-weight:700;color:#059669;">$${totalAdminUsd.toFixed(2)}</div>
+              <div style="flex:1;min-width:180px;padding:16px;background:#ecfdf5;border:1px solid #10b981;border-radius:12px;">
+                <div style="font-size:12px;color:#065f46;">Admin Profit ($4 / $10 Gift)</div>
+                <div style="font-size:26px;font-weight:700;color:#059669;">$${totalAdminUsd.toFixed(2)}</div>
               </div>
-              <div style="flex:1;min-width:200px;padding:18px;background:#fffbeb;border:1px solid #f59e0b;border-radius:12px;">
-                <div style="font-size:13px;color:#92400e;">Total Creator Share ($5 / $10 Gift)</div>
-                <div style="font-size:28px;font-weight:700;color:#d97706;">$${totalCreatorUsd.toFixed(2)}</div>
+              <div style="flex:1;min-width:180px;padding:16px;background:#fffbeb;border:1px solid #f59e0b;border-radius:12px;">
+                <div style="font-size:12px;color:#92400e;">Creator Earnings ($5 / $10 Gift)</div>
+                <div style="font-size:26px;font-weight:700;color:#d97706;">$${totalCreatorUsd.toFixed(2)}</div>
               </div>
             </div>
-            <h3>Creator Withdrawal Requests ($10.00 Minimum)</h3>
-            <div id="admin-payouts-list" style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+
+            <!-- SEND FREE COINS TO ANY USER -->
+            <div style="padding:18px;background:#eff6ff;border:1px solid #93c5fd;border-radius:12px;margin-bottom:24px;">
+              <h3 style="margin:0 0 10px;font-size:16px;color:#1e3a8a;">🎁 Send Free Bonus Coins to User</h3>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <select id="admin-free-user" style="flex:2;min-width:180px;padding:10px;border-radius:8px;border:1px solid #bfdbfe;background:#fff;">
+                  <option value="">-- Select User --</option>
+                  ${userOptions}
+                </select>
+                <input id="admin-free-coins" type="number" value="1000" min="1" placeholder="Coins (e.g. 1000)" style="flex:1;min-width:110px;padding:10px;border-radius:8px;border:1px solid #bfdbfe;" />
+                <button id="admin-send-free-btn" type="button" style="padding:10px 18px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;">+ Send Free Coins</button>
+              </div>
+            </div>
+
+            <!-- PENDING USDT DEPOSITS -->
+            <h3>🪙 User USDT Deposit Requests</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;margin:10px 0 24px;">
         `;
+
+        if (!deposits || !deposits.length) {
+          html += '<p style="color:#6b7280;">No deposit requests yet.</p>';
+        } else {
+          for (const d of deposits) {
+            html += `
+              <div style="padding:14px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                <div>
+                  <strong>${d.coins_amount} Coins ($${Number(d.amount_usd).toFixed(2)})</strong> via <b>${d.payment_network}</b><br/>
+                  <span style="font-size:12px;color:#4b5563;">TxID: <code>${d.tx_id}</code> | Status: <b>${d.status.toUpperCase()}</b></span>
+                </div>
+                ${d.status === 'pending' ? `<button onclick="window.approveDeposit('${d.id}','${d.user_id}',${d.coins_amount})" style="padding:8px 14px;background:#2563eb;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600;">✓ Approve & Add Coins</button>` : '<span style="color:#059669;font-weight:600;">✓ Approved</span>'}
+              </div>
+            `;
+          }
+        }
+
+        html += `</div><h3>💸 Creator Withdrawal Requests ($10.00 Minimum)</h3><div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">`;
 
         if (!payouts || !payouts.length) {
           html += '<p style="color:#6b7280;">No withdrawal requests yet.</p>';
@@ -622,27 +684,43 @@
               <div style="padding:14px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
                 <div>
                   <strong>$${Number(p.amount_usd).toFixed(2)} USD</strong> via <b>${p.payout_method}</b><br/>
-                  <span style="font-size:13px;color:#4b5563;">Account: ${p.payout_details} | Status: <b>${p.status.toUpperCase()}</b></span>
+                  <span style="font-size:12px;color:#4b5563;">Account: <code>${p.payout_details}</code> | Status: <b>${p.status.toUpperCase()}</b></span>
                 </div>
                 ${p.status === 'pending' ? `<button onclick="window.markPayoutPaid('${p.id}')" style="padding:8px 14px;background:#059669;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600;">✓ Mark Paid</button>` : '<span style="color:#059669;font-weight:600;">✓ Paid</span>'}
               </div>
             `;
           }
         }
+
         html += '</div></div>';
         content.innerHTML = html;
+
+        document.getElementById('admin-send-free-btn').addEventListener('click', async () => {
+          const uid = document.getElementById('admin-free-user').value;
+          const coins = Number(document.getElementById('admin-free-coins').value);
+          if (!uid || coins <= 0) { alert('Select a user and enter valid coins!'); return; }
+          await window.adminGiveCoins(uid, coins);
+          alert(`🎁 ${coins} Free Coins added to user wallet!`);
+        });
       } catch (err) {
         content.innerHTML = `<div style="padding:24px;color:red;">Error: ${err.message}</div>`;
       }
     });
   }
 
-  window.markPayoutPaid = async function(id) {
-    if (!confirm('Confirm that you have sent the payment via Payoneer/Wise/USDT?')) return;
-    const db = await getAdminDb();
-    await db.from('payout_requests').update({ status: 'paid' }).eq('id', id);
-    document.getElementById('nav-payouts-earnings')?.click();
-  };
-
   setInterval(injectAdminTab, 1200);
+  setInterval(async () => {
+    try {
+      const btn = document.getElementById('nav-payouts-earnings');
+      if (!btn) return;
+      const db = await getAdminDb();
+      const [{ count: pCount }, { count: dCount }] = await Promise.all([
+        db.from('payout_requests').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
+        db.from('deposit_requests').select('*', { count: 'exact', head: true }).eq('status', 'pending')
+      ]);
+      const totalPending = (pCount || 0) + (dCount || 0);
+      btn.textContent = totalPending > 0 ? `💰 Earnings & Payouts (${totalPending})` : '💰 Earnings & Payouts';
+      btn.style.color = totalPending > 0 ? '#dc2626' : '';
+    } catch (e) {}
+  }, 5000);
 })();
